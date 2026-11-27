@@ -23,6 +23,14 @@
     return { scheduledDate: date || "", scheduledTime: time || "", scheduledEndDate: end?.slice(0, 10) || date || "", scheduledEndTime: end?.slice(11) || "" };
   }
   function invalid(field, message) { const error = new Error(message); error.field = field; return error; }
+  function formatField(name, value, locale) {
+    const dateField = name === "scheduledDate" || name === "scheduledEndDate";
+    const time = dateField ? stamp(value, "12:00") : stamp("2000-01-01", value);
+    if (time === null) return "";
+    return new Intl.DateTimeFormat(locale, dateField
+      ? { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }
+      : { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(time));
+  }
   function read(values) {
     if (fields.every(field => !values[field])) return { scheduledStart: null, durationMinutes: duration(values.durationMinutes) };
     if (!values.scheduledDate || stamp(values.scheduledDate, "00:00") === null) throw invalid("scheduledDate", "Choose a valid start date for your work.");
@@ -40,6 +48,14 @@
   function createEditor(form) {
     let minutes = 45;
     const values = () => Object.fromEntries([...fields, "durationMinutes"].map(name => [name, form.elements[name].value]));
+    function present() {
+      for (const label of form.querySelectorAll?.("[data-work-value]") || []) {
+        const name = label.dataset.workValue, input = form.elements[name];
+        label.textContent = formatField(name, input.value);
+        label.hidden = !label.textContent;
+        input.dataset.workPresented = String(Boolean(label.textContent));
+      }
+    }
     function reset(date, time, savedDuration, savedEnd) {
       minutes = duration(savedDuration);
       const range = fromStart(date, time, minutes);
@@ -49,6 +65,7 @@
       }
       for (const [name, value] of Object.entries(range)) form.elements[name].value = value;
       form.elements.durationMinutes.value = String(minutes);
+      present();
     }
     form.addEventListener("input", event => {
       if (!fields.includes(event.target.name)) return;
@@ -60,6 +77,7 @@
         }
       }
       try { const next = read(values()); minutes = next.durationMinutes; form.elements.durationMinutes.value = String(minutes); } catch { /* Save reports the exact invalid endpoint. */ }
+      present();
     });
     form.addEventListener("click", event => {
       if (!event.target.closest?.("[data-clear-work-time]")) return;
@@ -68,5 +86,5 @@
     });
     return { reset, read: () => read(values()) };
   }
-  return { fromStart, read, createEditor };
+  return { fromStart, read, createEditor, formatField };
 });

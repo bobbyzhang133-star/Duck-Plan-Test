@@ -1,0 +1,7 @@
+{
+  "landing/index.html": "549f9440235051de116d6a41d2f24aebabbc11f9ce4765b484d2e92643d9045f",
+  "landing/task-editor.css": "0b951fa4b528b6c1f07bac72f586cca8f42c0633b45f8be1f70771050082a6df",
+  "landing/work-time-range.js": "ecf6f1c74476dd29d44af2a539917d20bcfe77a31f44d3ffc6f8ac36097f30b1",
+  "landing/service-worker.js": "2301de4cd6cca037e6639deca28417b6fd8913c3fa137db8a070832ecddc287a",
+  "tests/work-time-range.test.cjs": "a5e69ec10847c4b710ccd79feddafc7a895686979beca31c5d1e657505c88349"
+}

@@ -1,0 +1,390 @@
+{
+  "runtime": "158.0.8127.38",
+  "source": "6c2ba5a + mobile-reference work rows; cache163",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 34,
+          "y": 204,
+          "width": 123,
+          "height": 44,
+          "right": 157,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 163,
+          "y": 204,
+          "width": 123,
+          "height": 44,
+          "right": 286,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 34,
+          "y": 272,
+          "width": 123,
+          "height": 44,
+          "right": 157,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 163,
+          "y": 272,
+          "width": 123,
+          "height": 44,
+          "right": 286,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 204,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 204,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 40,
+          "y": 272,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 272,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 224,
+          "y": 204,
+          "width": 211.625,
+          "height": 44,
+          "right": 435.625,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 443.625,
+          "y": 204,
+          "width": 176.375,
+          "height": 44,
+          "right": 620,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 224,
+          "y": 272,
+          "width": 211.625,
+          "height": 44,
+          "right": 435.625,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 443.625,
+          "y": 272,
+          "width": 176.375,
+          "height": 44,
+          "right": 620,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 219.5,
+          "y": 204,
+          "width": 211.625,
+          "height": 44,
+          "right": 431.125,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 439.125,
+          "y": 204,
+          "width": 176.375,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 219.5,
+          "y": 272,
+          "width": 211.625,
+          "height": 44,
+          "right": 431.125,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 439.125,
+          "y": 272,
+          "width": 176.375,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "mode": "local browser storage",
+      "input": "mouse + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 442,
+          "y": 192,
+          "width": 211.625,
+          "height": 44,
+          "right": 653.625,
+          "bottom": 236
+        },
+        "startTime": {
+          "x": 661.625,
+          "y": 192,
+          "width": 176.375,
+          "height": 44,
+          "right": 838,
+          "bottom": 236
+        },
+        "endDate": {
+          "x": 442,
+          "y": 260,
+          "width": 211.625,
+          "height": 44,
+          "right": 653.625,
+          "bottom": 304
+        },
+        "endTime": {
+          "x": 661.625,
+          "y": 260,
+          "width": 176.375,
+          "height": 44,
+          "right": 838,
+          "bottom": 304
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "dark-reduced",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 204,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 204,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 40,
+          "y": 272,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 272,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "signed-in",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "signed-in isolated Worker/D1",
+      "input": "emulated touch + keyboard",
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 204,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 248
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 204,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 248
+        },
+        "endDate": {
+          "x": 40,
+          "y": 272,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 316
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 272,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 316
+        }
+      },
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "failedSaveRetry": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    }
+  ],
+  "passed": true,
+  "productionWrites": false,
+  "physicalSafari": "NOT RUN",
+  "nativeApp": "NOT RUN: frozen checkpoint",
+  "physicalKeyboard": "NOT RUN"
+}

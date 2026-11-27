@@ -1,6 +1,8 @@
 # Google Calendar mobile formatting — comparison record
 
-## Current verdict: BLOCKED
+## Historical verdict: BLOCKED before online references were authorized
+
+Update, November26: the user requested existing online sources instead of phone mirroring. Published Google mobile-editor screenshots were inspected, the local Work formatting was refined, and the same sources were revisited after each revision. See [the subsequent comparison and verification record](../google-calendar-online-format-20261126/comparison.md). The static formatting work no longer needs phone access; exact live native interaction remains unverified. The original investigation below is retained as history, rather than a current request for a user-uploaded screenshot.
 
 The user confirmed Google Calendar's **mobile app** as the reference, rather than its desktop editor, mobile website or help documentation. The phone-app Start/End date/time editor has not been inspected. No formatting match is claimed and no UI changes were made during this reference-comparison pass. DuckPlan remains at 64bda5f/cache 161.
 

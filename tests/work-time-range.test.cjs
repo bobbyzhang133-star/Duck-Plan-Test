@@ -3,6 +3,15 @@ const assert = require("node:assert/strict");
 const Range = require("../landing/work-time-range.js");
 const values = (start, end, durationMinutes = 45) => ({ scheduledDate:start.slice(0,10),scheduledTime:start.slice(11),scheduledEndDate:end.slice(0,10),scheduledEndTime:end.slice(11),durationMinutes });
 
+test("compact field labels format civil dates and minute-exact times in the user's locale", () => {
+  assert.equal(Range.formatField("scheduledDate", "2030-05-02", "en-US"), "Thu, May 2");
+  assert.equal(Range.formatField("scheduledEndDate", "2028-02-29", "en-US"), "Tue, Feb 29");
+  assert.equal(Range.formatField("scheduledTime", "23:39", "en-US"), "11:39 PM");
+  assert.equal(Range.formatField("scheduledEndTime", "00:47", "en-GB"), "0:47");
+  assert.equal(Range.formatField("scheduledDate", "2030-02-30", "en-US"), "");
+  assert.equal(Range.formatField("scheduledTime", "", "en-US"), "");
+});
+
 test("explicit endpoints derive existing storage fields for custom, overnight and full-day work", () => {
   for (const [start,end,minutes] of [["2030-05-02T13:15","2030-05-02T14:32",77],["2030-12-31T23:30","2031-01-01T01:00",90],["2030-05-02T10:00","2030-05-03T10:00",1440],["2030-05-02T23:55","2030-05-03T00:00",5]]) {
     assert.deepEqual(Range.read(values(start,end)),{scheduledStart:start,durationMinutes:minutes});
