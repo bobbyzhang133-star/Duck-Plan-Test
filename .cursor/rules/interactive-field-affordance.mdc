@@ -1,0 +1,15 @@
+---
+description: Make editable and clickable fields visibly interactive at rest while preserving their section colors.
+alwaysApply: true
+---
+
+# Visible Interactive Fields
+
+- Date/time selectors, picker launchers, dropdowns and comparable editable fields must be distinguishable from surrounding informational content BEFORE hover, focus or tapping.
+- Give the actual hit area a persistent contrasting tint within its section's palette, with a visible boundary or another non-color cue. Text that looks like plain static copy is insufficient.
+- Preserve semantic layers: a task's overall tint, Work blue and Due red must remain independent. Use a deeper blue field inside Work and a deeper red/pink field inside Due; never recolor the whole section to indicate one clickable field.
+- Reuse existing field/material tokens and comparable working controls before inventing a new visual treatment. Example: Work section `#e8f0fe`, editable field `#dce8fc`; dark Work section `#243a56`, field `#2e486a`.
+- Hover must visibly strengthen the tint; activation must give immediate press feedback; keyboard focus needs a clear focus indicator. Preserve the two button families in `button-interactions.mdc`.
+- Touch users must see the affordance without hover. Keep usable hit targets, accessible names, readable values and native input/keyboard/picker behavior. Disabled/read-only controls must remain distinguishable from editable ones.
+- Reference-based simplification must retain these affordances. A user's explicit interaction/readability requirement overrides a flatter reference appearance; record that difference in the reference comparison rather than removing the cue.
+- Verify resting, hover, held press, focus, picker-open, empty and invalid states in proportion to the change, including light/dark and required phone layouts. Opening/closing transitions, reduced motion and existing publication/native release gates still apply.

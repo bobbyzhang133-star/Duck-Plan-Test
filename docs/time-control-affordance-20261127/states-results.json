@@ -1,0 +1,72 @@
+{
+  "runtime": "158.0.8127.38",
+  "input": "mouse/keyboard in isolated local browser storage",
+  "results": [
+    {
+      "theme": "light",
+      "rest": {
+        "background": "rgb(220, 232, 252)",
+        "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(232, 240, 254)"
+      },
+      "hover": {
+        "background": "color(srgb 0.792549 0.834902 0.90549)",
+        "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(232, 240, 254)"
+      },
+      "press": {
+        "background": "color(srgb 0.792549 0.834902 0.90549)",
+        "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "brightness(0.94)",
+        "section": "rgb(232, 240, 254)"
+      },
+      "focus": {
+        "focused": true,
+        "outline": "solid",
+        "color": "rgb(41, 41, 41)"
+      },
+      "empty": {
+        "background": "rgb(220, 232, 252)",
+        "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(232, 240, 254)"
+      },
+      "status": "PASS"
+    },
+    {
+      "theme": "dark",
+      "rest": {
+        "background": "rgb(46, 72, 106)",
+        "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(36, 58, 86)"
+      },
+      "hover": {
+        "background": "color(srgb 0.259216 0.349412 0.465098)",
+        "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(36, 58, 86)"
+      },
+      "press": {
+        "background": "color(srgb 0.259216 0.349412 0.465098)",
+        "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "brightness(0.94)",
+        "section": "rgb(36, 58, 86)"
+      },
+      "focus": {
+        "focused": true,
+        "outline": "solid",
+        "color": "rgb(247, 243, 232)"
+      },
+      "empty": {
+        "background": "rgb(46, 72, 106)",
+        "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+        "filter": "none",
+        "section": "rgb(36, 58, 86)"
+      },
+      "status": "PASS"
+    }
+  ]
+}

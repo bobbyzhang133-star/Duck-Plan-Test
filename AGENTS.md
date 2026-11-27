@@ -22,6 +22,8 @@ All UI editing must include transitions for both expansion/opening and collapse/
 
 ## Mandatory Mobile UI Verification
 
+Editable fields and picker launchers must have a persistent tint/boundary distinct from their surrounding section before hover or tapping. Preserve Work-blue/Due-red section identities, add stronger hover/press and visible keyboard focus, and retain this affordance when adapting a reference. Follow `.cursor/rules/interactive-field-affordance.mdc`.
+
 After every UI change, check the affected phone UI at 320×568 and 390×844 portrait and 844×390 landscape, including rendered alignment, clipping/overlap, sticky/bottom navigation, touch/focus and applicable form/motion states. Fix observed mobile positioning defects and repeat the checks before calling the change complete. Record real runtime/input and screenshot evidence; viewport emulation is not physical-device verification. Follow `.cursor/rules/mobile-ui-verification.mdc` and the platform testing procedure. Preserve tablet/desktop layouts and the native/public release gates.
 
 ## Reference-Site Comparison

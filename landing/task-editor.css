@@ -53,15 +53,16 @@
 .motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 0; }
 .motion-preview .task-modal .work-endpoint-label { padding-inline: 4px; color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 500; }
 .motion-preview .task-modal .work-endpoint-fields { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 8px; }
-.motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; }
+.motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; border-radius: 6px; background: var(--task-editor-field); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--ink-deep) 12%,transparent); transition: background-color 140ms ease; }
 .motion-preview .task-modal .work-endpoint-fields input { height: 44px; min-height: 44px; padding-inline: 4px; background: transparent; font-size: 16px; }
 .motion-preview .task-modal .work-field-value { position: absolute; inset: 0 4px; display: flex; align-items: center; pointer-events: none; font-size: 16px; line-height: 20px; font-weight: 400; }
 .motion-preview .task-modal .work-endpoint-fields label:last-child .work-field-value { justify-content: flex-end; }
 .motion-preview .task-modal .work-endpoint-fields input[data-work-presented="true"]:not(:focus) { color: transparent; }
 .motion-preview .task-modal .work-endpoint-fields input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .motion-preview .task-modal .work-endpoint-fields input:focus + .work-field-value { visibility: hidden; }
-.motion-preview .task-modal .work-endpoint-fields label:is(:hover,:focus-within) { border-radius: 6px; background: var(--task-editor-field); }
+.motion-preview .task-modal .work-endpoint-fields label:is(:hover,:focus-within) { background: color-mix(in srgb,var(--task-editor-field) 90%,var(--ink-deep)); }
 .motion-preview .task-modal .work-endpoint-fields label:active { filter: brightness(.94); }
+@media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .work-endpoint-fields label { transition: none; } }
 .motion-preview .task-modal #task-work-fields { padding-inline: 10px; }
 .motion-preview .task-modal .work-clear-button { min-height: 44px; margin-top: 4px; padding: 6px 4px; font-size: 12px; }
 .motion-preview .task-modal .form-section { margin: 0; padding: 4px 10px 10px 42px; border: 0; border-radius: 0; background: transparent; }

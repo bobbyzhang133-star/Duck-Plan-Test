@@ -32,6 +32,8 @@ Use this rule for every native button, role-based button, tab, disclosure, task/
 
 ## Shared requirements
 
+- Editable fields and picker launchers also follow `interactive-field-affordance.mdc`: their resting hit areas must remain visibly distinct from surrounding content, with stronger interaction states.
+
 - Every enabled control in either family must have visible hover, activation, keyboard-focus, and reduced-motion feedback. Disabled controls show none of the interaction effects and look unavailable.
 - Glass remains the planner material with crisp native labels and icons. Fur remains opt-in inside its dedicated labs; do not mount WebGL fur in the planner.
 - Preserve semantic labels and accessible names. Icon-only controls require explicit `aria-label` text.

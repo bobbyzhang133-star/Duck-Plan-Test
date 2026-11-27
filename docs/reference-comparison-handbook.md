@@ -10,6 +10,8 @@ For example, “match Google Calendar on mobile” must identify the phone app o
 
 Agree observable checks for the requested component: control order/grouping, date/time presentation, spacing and alignment, field size and touch targets, hierarchy, colors/borders, focus/error states, interaction and both motion directions. Preserve unrelated approved identity/layout and any explicit user override. Record those overrides as differences, rather than claiming a literal whole-screen clone.
 
+Retain persistent resting-state cues for editable/clickable fields when simplifying a reference. A flatter reference does not override the user's requirement for visibly tinted selection areas; follow `.cursor/rules/interactive-field-affordance.mdc` and record that intentional difference.
+
 ## 2. Inspect and capture the actual reference first
 
 ### Find mobile references online before using a phone
