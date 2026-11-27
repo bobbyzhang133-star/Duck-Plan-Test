@@ -19,3 +19,10 @@ alwaysApply: true
 - Without that authorization, an embed or alternate source supports investigation only. A failed reproduction does not disprove behavior the user observes in another browser; native/compositor motion may require rendered-frame inspection rather than DOM coordinates.
 - Report honestly whether the requested reference behavior was reproduced and matched. Do not claim a verified match or completed reference-based work when the comparison is blocked.
 - Inspect reference UI without modifying the user's records or sending messages to others.
+
+## Required comparison record
+
+- Read `docs/reference-comparison-handbook.md` before reference-based UI work and complete `docs/templates/reference-comparison-record.md` in the change's evidence directory.
+- Record original app/device separately from desktop responsive emulation or help documentation; no silent substitution.
+- Track each UI source revision and its later revisit to the original reference. A newer affected revision without a revisit is NOT RUN, never PASS.
+- Before a final match claim, inspect rendered evidence and check the final source identity, unresolved differences and required mobile states. Test/build passes alone do not satisfy this gate.
