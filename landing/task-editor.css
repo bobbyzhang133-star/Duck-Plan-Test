@@ -49,10 +49,9 @@
 .motion-preview .task-modal .editor-summary-label { display: grid; flex: 1 1 auto; min-width: 0; gap: 0; text-align: left; color: var(--ink-deep); font-size: 14px; line-height: 20px; font-weight: 500; }
 .motion-preview .task-modal .editor-summary-copy { display: block; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 400; }
 .motion-preview .task-modal .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; margin-top: 8px; }
-.motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin-top: 0; }
+.motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; margin-top: 0; }
 .motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 0; }
-.motion-preview .task-modal .work-endpoint-label { padding-inline: 4px; color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 500; }
-.motion-preview .task-modal .work-endpoint-fields { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 8px; }
+.motion-preview .task-modal .work-endpoint-fields { display: grid; grid-template-columns: minmax(0,1fr) 108px; gap: 8px; }
 .motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; border-radius: 6px; background: var(--task-editor-field); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--ink-deep) 12%,transparent); transition: background-color 140ms ease; }
 .motion-preview .task-modal .work-endpoint-fields input { height: 44px; min-height: 44px; padding-inline: 4px; background: transparent; font-size: 16px; }
 .motion-preview .task-modal .work-field-value { position: absolute; inset: 0 4px; display: flex; align-items: center; pointer-events: none; font-size: 16px; line-height: 20px; font-weight: 400; }
@@ -62,6 +61,14 @@
 .motion-preview .task-modal .work-endpoint-fields input:focus + .work-field-value { visibility: hidden; }
 .motion-preview .task-modal .work-endpoint-fields label:is(:hover,:focus-within) { background: color-mix(in srgb,var(--task-editor-field) 90%,var(--ink-deep)); }
 .motion-preview .task-modal .work-endpoint-fields label:active { filter: brightness(.94); }
+/* Chromium anchors its native time popup to the input's left edge. Inset that
+   anchor while clipping hit-testing/text to the original tinted field, so all
+   popup columns fit a 320px viewport without moving either visible column. */
+@supports selector(input::-webkit-calendar-picker-indicator) {
+  .motion-preview .task-modal .work-endpoint-fields input[type="time"] { position: relative; left: -44px; width: calc(100% + 44px); padding-left: 48px; clip-path: inset(-4px -4px -4px 44px); }
+  .motion-preview .task-modal .work-endpoint-fields label:last-child:focus-within { outline: 2px solid var(--accent-strong,var(--accent)); outline-offset: 1px; }
+  .motion-preview .task-modal .work-endpoint-fields input[type="time"]:focus-visible { outline: none; }
+}
 @media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .work-endpoint-fields label { transition: none; } }
 .motion-preview .task-modal #task-work-fields { padding-inline: 10px; }
 .motion-preview .task-modal .work-clear-button { min-height: 44px; margin-top: 4px; padding: 6px 4px; font-size: 12px; }
@@ -104,7 +111,7 @@
 }
 @media (max-width: 380px) {
   .motion-preview .task-modal #task-work-fields { padding-inline: 4px; }
-  .motion-preview .task-modal .work-endpoint-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .motion-preview .task-modal .work-endpoint-fields { gap: 6px; }
   .motion-preview .task-modal .work-endpoint-fields input { padding-inline: 4px; }
   .motion-preview .task-modal .editor-deadline-fields { grid-template-columns: minmax(0,1fr); }
   .motion-preview .task-modal .modal-actions { gap: 4px; padding-inline: 12px; }

@@ -1,0 +1,102 @@
+{
+  "runtime": "158.0.8127.38",
+  "input": "emulated touch and keyboard; synthetic local data",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "hits": [
+        {
+          "name": "scheduledDate",
+          "left": "scheduledDate",
+          "right": "scheduledDate"
+        },
+        {
+          "name": "scheduledTime",
+          "left": "scheduledTime",
+          "right": "scheduledTime"
+        },
+        {
+          "name": "scheduledEndDate",
+          "left": "scheduledEndDate",
+          "right": "scheduledEndDate"
+        },
+        {
+          "name": "scheduledEndTime",
+          "left": "scheduledEndTime",
+          "right": "scheduledEndTime"
+        }
+      ],
+      "before": "11:00",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 10000ms exceeded."
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "hits": [
+        {
+          "name": "scheduledDate",
+          "left": "scheduledDate",
+          "right": "scheduledDate"
+        },
+        {
+          "name": "scheduledTime",
+          "left": "scheduledTime",
+          "right": "scheduledTime"
+        },
+        {
+          "name": "scheduledEndDate",
+          "left": "scheduledEndDate",
+          "right": "scheduledEndDate"
+        },
+        {
+          "name": "scheduledEndTime",
+          "left": "scheduledEndTime",
+          "right": "scheduledEndTime"
+        }
+      ],
+      "before": "11:00",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 10000ms exceeded."
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "hits": [
+        {
+          "name": "scheduledDate",
+          "left": "scheduledDate",
+          "right": "scheduledDate"
+        },
+        {
+          "name": "scheduledTime",
+          "left": "scheduledTime",
+          "right": "scheduledTime"
+        },
+        {
+          "name": "scheduledEndDate",
+          "left": "scheduledEndDate",
+          "right": "scheduledEndDate"
+        },
+        {
+          "name": "scheduledEndTime",
+          "left": "scheduledEndTime",
+          "right": "scheduledEndTime"
+        }
+      ],
+      "before": "11:00",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 10000ms exceeded."
+    }
+  ]
+}

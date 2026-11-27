@@ -27,9 +27,13 @@
     const dateField = name === "scheduledDate" || name === "scheduledEndDate";
     const time = dateField ? stamp(value, "12:00") : stamp("2000-01-01", value);
     if (time === null) return "";
-    return new Intl.DateTimeFormat(locale, dateField
-      ? { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }
-      : { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(time));
+    if (dateField) return new Intl.DateTimeFormat(locale, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(time));
+    const hour12 = new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }).resolvedOptions().hour12;
+    const options = { hour: hour12 ? "numeric" : "2-digit", timeZone: "UTC" };
+    if (!hour12 || !value.endsWith(":00")) options.minute = "2-digit";
+    const parts = new Intl.DateTimeFormat(locale, options).formatToParts(new Date(time));
+    return parts.map((part, index) => part.type === "literal" && /^\s+$/u.test(part.value)
+      && (parts[index - 1]?.type === "dayPeriod" || parts[index + 1]?.type === "dayPeriod") ? "" : part.value).join("");
   }
   function read(values) {
     if (fields.every(field => !values[field])) return { scheduledStart: null, durationMinutes: duration(values.durationMinutes) };

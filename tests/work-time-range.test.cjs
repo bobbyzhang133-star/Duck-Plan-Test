@@ -4,10 +4,15 @@ const Range = require("../landing/work-time-range.js");
 const values = (start, end, durationMinutes = 45) => ({ scheduledDate:start.slice(0,10),scheduledTime:start.slice(11),scheduledEndDate:end.slice(0,10),scheduledEndTime:end.slice(11),durationMinutes });
 
 test("compact field labels format civil dates and minute-exact times in the user's locale", () => {
-  assert.equal(Range.formatField("scheduledDate", "2030-05-02", "en-US"), "Thu, May 2");
-  assert.equal(Range.formatField("scheduledEndDate", "2028-02-29", "en-US"), "Tue, Feb 29");
-  assert.equal(Range.formatField("scheduledTime", "23:39", "en-US"), "11:39 PM");
-  assert.equal(Range.formatField("scheduledEndTime", "00:47", "en-GB"), "0:47");
+  assert.equal(Range.formatField("scheduledDate", "2030-05-02", "en-US"), "Thursday, May 2");
+  assert.equal(Range.formatField("scheduledEndDate", "2028-02-29", "en-US"), "Tuesday, Feb 29");
+  assert.equal(Range.formatField("scheduledDate", "2026-11-27", "en-US"), "Friday, Nov 27");
+  assert.equal(Range.formatField("scheduledTime", "11:00", "en-US"), "11AM");
+  assert.equal(Range.formatField("scheduledEndTime", "12:00", "en-US"), "12PM");
+  assert.equal(Range.formatField("scheduledTime", "00:00", "en-US"), "12AM");
+  assert.equal(Range.formatField("scheduledTime", "23:39", "en-US"), "11:39PM");
+  assert.equal(Range.formatField("scheduledEndTime", "00:47", "en-GB"), "00:47");
+  assert.equal(Range.formatField("scheduledTime", "11:00", "en-GB"), "11:00");
   assert.equal(Range.formatField("scheduledDate", "2030-02-30", "en-US"), "");
   assert.equal(Range.formatField("scheduledTime", "", "en-US"), "");
 });

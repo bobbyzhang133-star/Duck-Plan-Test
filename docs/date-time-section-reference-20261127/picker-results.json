@@ -1,0 +1,18 @@
+{
+  "Start date": {
+    "focused": true,
+    "inputValue": "2030-05-02",
+    "inputFocus": false,
+    "textColor": "rgba(0, 0, 0, 0)",
+    "readoutVisible": "visible"
+  },
+  "Start time": {
+    "focused": true,
+    "inputValue": "23:30",
+    "inputFocus": false,
+    "textColor": "rgba(0, 0, 0, 0)",
+    "readoutVisible": "visible"
+  },
+  "accessibleLabelsKeyboardEdit": "PASS",
+  "minutePrecision": "11:39PM"
+}
