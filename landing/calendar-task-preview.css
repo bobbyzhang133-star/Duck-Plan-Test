@@ -11,7 +11,7 @@
   --calendar-preview-surface: var(--calendar-event-fill);
   color: var(--calendar-event-title);
 }
-.calendar-task-preview[data-assignment-kind="work"] :is(.calendar-preview-kicker,.calendar-preview-meta,.calendar-preview-status:not([data-completed="true"]),.calendar-preview-dates dt,.calendar-preview-notes h3) { color: var(--calendar-event-secondary); }
+.calendar-task-preview[data-assignment-kind="work"] :is(.calendar-preview-kicker,.calendar-preview-meta,.calendar-preview-status:not([data-completed="true"]),.calendar-preview-notes h3) { color: var(--calendar-event-secondary); }
 .calendar-task-preview[data-assignment-kind="task"] { --calendar-preview-surface: var(--task-card-surface); }
 .calendar-task-preview[data-assignment-kind="deadline"] {
   --calendar-preview-surface: var(--timed-deadline-surface);
@@ -32,8 +32,14 @@
 .calendar-preview-status { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .calendar-preview-status[data-completed="true"] { color: var(--green); }
 .calendar-preview-dates { display: grid; gap: 12px; margin: 0; padding: 16px 0; border-block: 1px solid var(--line); }
-.calendar-preview-dates > div { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 14px; font-size: 14px; line-height: 1.6; }
-.calendar-preview-dates dt { color: var(--muted); font-weight: 600; }
+.calendar-preview-dates > div { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 14px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+/* Timing sections keep their editor materials independently of the outer
+   task/status/class tint, including when the task is completed. */
+.calendar-preview-work { background: #e8f0fe; color: #24466f; }
+.calendar-preview-due { background: #fbeeed; color: #7b332d; }
+:root[data-theme="dark"] .calendar-preview-work { background: #243a56; color: #dce8fc; }
+:root[data-theme="dark"] .calendar-preview-due { background: #4a302e; color: #f6dedd; }
+.calendar-preview-dates dt { color: inherit; font-weight: 600; }
 .calendar-preview-dates dd { margin: 0; overflow-wrap: anywhere; }
 .calendar-preview-warning, .calendar-preview-error { margin: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--ink) 15%, var(--line)); border-radius: 10px; background: var(--coral-soft, var(--card)); color: var(--ink); font-size: 13px; line-height: 1.5; }
 .calendar-preview-warning { background: var(--yellow-soft, var(--card)); }

@@ -1,0 +1,422 @@
+{
+  "runtime": "158.0.8127.38",
+  "origin": "http://127.0.0.1:8798",
+  "cases": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "input": "emulated touch",
+      "theme": "light",
+      "reducedMotion": false,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.922784 0.956 0.933137)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "rgb(255, 243, 191)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "rgb(255, 240, 235)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(232, 240, 254)",
+        "due": "rgb(251, 238, 237)"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch",
+      "theme": "light",
+      "reducedMotion": false,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.922784 0.956 0.933137)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "rgb(255, 243, 191)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "rgb(255, 240, 235)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(232, 240, 254)",
+        "due": "rgb(251, 238, 237)"
+      },
+      "missingComponentActions": "PASS",
+      "completeReloadSameIdentity": "PASS",
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "input": "emulated touch",
+      "theme": "light",
+      "reducedMotion": false,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.922784 0.956 0.933137)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "rgb(255, 243, 191)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "rgb(255, 240, 235)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(232, 240, 254)",
+        "due": "rgb(251, 238, 237)"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "input": "emulated touch",
+      "theme": "light",
+      "reducedMotion": false,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.922784 0.956 0.933137)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "rgb(255, 243, 191)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "rgb(255, 240, 235)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(232, 240, 254)",
+        "due": "rgb(251, 238, 237)"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse/keyboard",
+      "theme": "light",
+      "reducedMotion": false,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.922784 0.956 0.933137)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "rgb(255, 243, 191)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "rgb(255, 240, 235)",
+        "rows": [
+          {
+            "background": "rgb(232, 240, 254)",
+            "color": "rgb(36, 70, 111)",
+            "label": "rgb(36, 70, 111)"
+          },
+          {
+            "background": "rgb(251, 238, 237)",
+            "color": "rgb(123, 51, 45)",
+            "label": "rgb(123, 51, 45)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(232, 240, 254)",
+        "due": "rgb(251, 238, 237)"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "dark-reduced",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch",
+      "theme": "dark",
+      "reducedMotion": true,
+      "mode": "isolated local storage",
+      "errors": [],
+      "colors": {
+        "kind": "task",
+        "tone": "completed",
+        "outer": "color(srgb 0.182863 0.216078 0.168784)",
+        "rows": [
+          {
+            "background": "rgb(36, 58, 86)",
+            "color": "rgb(220, 232, 252)",
+            "label": "rgb(220, 232, 252)"
+          },
+          {
+            "background": "rgb(74, 48, 46)",
+            "color": "rgb(246, 222, 221)",
+            "label": "rgb(246, 222, 221)"
+          }
+        ],
+        "overflow": false
+      },
+      "work": {
+        "kind": "work",
+        "outer": "color(srgb 0.338902 0.29098 0.136078)",
+        "rows": [
+          {
+            "background": "rgb(36, 58, 86)",
+            "color": "rgb(220, 232, 252)",
+            "label": "rgb(220, 232, 252)"
+          },
+          {
+            "background": "rgb(74, 48, 46)",
+            "color": "rgb(246, 222, 221)",
+            "label": "rgb(246, 222, 221)"
+          }
+        ],
+        "overflow": false
+      },
+      "deadline": {
+        "kind": "deadline",
+        "outer": "color(srgb 0.268863 0.20251 0.168706)",
+        "rows": [
+          {
+            "background": "rgb(36, 58, 86)",
+            "color": "rgb(220, 232, 252)",
+            "label": "rgb(220, 232, 252)"
+          },
+          {
+            "background": "rgb(74, 48, 46)",
+            "color": "rgb(246, 222, 221)",
+            "label": "rgb(246, 222, 221)"
+          }
+        ],
+        "overflow": false
+      },
+      "editor": {
+        "work": "rgb(36, 58, 86)",
+        "due": "rgb(74, 48, 46)"
+      },
+      "status": "PASS"
+    }
+  ]
+}

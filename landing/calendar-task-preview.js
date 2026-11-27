@@ -338,7 +338,7 @@
       const workValue = node("span"), dueValue = node("span"), addWork = node("button", "secondary-button calendar-preview-add", "Add work time"), addDue = node("button", "secondary-button calendar-preview-add", "Add due date");
       for (const [button, name] of [[addWork, "add-work"], [addDue, "add-due"]]) { button.type = "button"; button.id = `calendar-preview-${name}`; button.dataset.buttonIcon = "plus"; button.dataset.buttonTone = "quiet"; }
       work.append(workValue, addWork); due.append(dueValue, addDue);
-      for (const [label, value] of [["Work", work], ["Due", due]]) { const row = node("div"); row.append(node("dt", "", label), value); dates.append(row); }
+      for (const [label, value, kind] of [["Work", work, "work"], ["Due", due, "due"]]) { const row = node("div", `calendar-preview-${kind}`); row.append(node("dt", "", label), value); dates.append(row); }
       const warning = node("p", "calendar-preview-warning"); warning.setAttribute("role", "status");
       const notesSection = node("section", "calendar-preview-notes"), notes = node("p"); notesSection.append(node("h3", "", "Notes"), notes);
       const error = node("p", "calendar-preview-error"); error.setAttribute("role", "alert"); error.hidden = true;
