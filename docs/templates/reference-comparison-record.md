@@ -6,6 +6,7 @@ Status: NOT RUN (change only when supported by recorded evidence).
 
 - User request/component:
 - Exact reference URL or app/screen:
+- Mobile online search first: search terms, official/store/demo and reliable first-hand sources checked, selected source URL/author/date/version, or the specific necessary state still missing:
 - Original platform/version and device:
 - Viewport/orientation, zoom/DPR and input:
 - Account/access state and privacy precautions:
@@ -46,6 +47,7 @@ Record actual runtime/mode/source, input, screenshots and PASS/FAIL/BLOCKED/NOT 
 
 - Reference verdict and exact scope:
 - Original reference versus any explicitly authorized alternate:
+- For mobile sources: which visible states online evidence established, and why any requested device access was still necessary:
 - Evidence established / not established:
 - Outstanding material differences or blockers and next dependency:
 - Publication/native synchronization status:

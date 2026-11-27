@@ -4,7 +4,7 @@ This procedure applies throughout DuckPlan whenever a user asks to use or match 
 
 ## 1. Establish the reference contract before changing UI
 
-Record the exact component, source URL or app/screen, reference platform/version, viewport/orientation, input method, account state and DuckPlan checkout. A phone app, a mobile website, a desktop website at narrow width and a help article are distinct references. Do not silently substitute one for another. When the user's requested source cannot be inspected, identify the access/recording needed and keep the dependent comparison BLOCKED. Continue independent work.
+Record the exact component, source URL or app/screen, reference platform/version, viewport/orientation, input method, account state and DuckPlan checkout. A phone app, a mobile website, a desktop website at narrow width and a help article are distinct references. Do not silently substitute one for another. Follow section2's public mobile search before requesting device access. If a specific necessary state still cannot be inspected, identify the missing recording/access and mark only that check BLOCKED. Continue supported formatting work.
 
 For example, “match Google Calendar on mobile” must identify the phone app or mobile web editor. A desktop event page plus a public help article is not evidence of the phone editor's formatting. If a platform distinction is materially ambiguous, ask once before implementing the dependent change. Reuse the answer.
 
@@ -12,7 +12,17 @@ Agree observable checks for the requested component: control order/grouping, dat
 
 ## 2. Inspect and capture the actual reference first
 
-Use Playwright MCP for browser comparisons when available. If the required authenticated/device runtime is unavailable there, use the available authorized native/device controls and record the exact fallback and its limits. Do not copy credentials/cookies into a test runtime or bypass access/approval restrictions. Obtain required permission for private-data access; prefer a blank unsaved editor and avoid unrelated records.
+### Find mobile references online before using a phone
+
+For every mobile layout reference, search public sources first. Prefer official product screenshots, App Store/Google Play media and product demos; then reliable walkthroughs or first-hand screenshots/videos of the requested screen. Inspect the images/frames themselves, rather than relying on search snippets. Record the search terms, selected URL, source author, publication date/app version when available, product, iOS/Android and phone app/mobile web. Label unknown details honestly. Reject unrelated screens, narrow desktop pages, generic help text without the pictured state, concept mockups and generated images as visual evidence.
+
+Published captures of the requested app are an authorized reference for their visible states, without a new approval question. Screenshots support formatting; recordings support only the gestures and motion shown. Do not require phone mirroring, a connected device, account access or a user upload for layout already adequately visible online. If those public sources are insufficient, record exactly which necessary state is missing before requesting a device/recording. A failed device connection must not block independent layout work supported by public captures. Different products/platforms or an explicitly required private/live screen still need the applicable clarification/access boundary.
+
+For example, Google Calendar's published phone editor captures can establish its stacked date-left/time-right layout. They do not establish the current app build on the user's phone or an unrecorded native picker animation. Compare the shown layout now; keep only the unobserved interaction check BLOCKED.
+
+Use Playwright MCP to inspect and capture selected online references and to reopen the SAME source/frame after every implementation revision. For a static source, reinspection of the same image is the repeatable comparison action; never describe it as exercising a live app. For a video, replay the same segment and capture matching states.
+
+If a required live state remains unavailable after this search, use authorized native/device controls only for that missing observation and record their limits. Do not copy credentials/cookies into a test runtime or bypass access/approval restrictions. Obtain required permission for private-data access; prefer a blank unsaved editor and avoid unrelated records.
 
 Repeat the relevant interaction. Record the baseline image/frame evidence and factual observations, not remembered conventions. Motion requires rendered frames at takeoff, intermediate travel, release and settling; element coordinates alone cannot establish native/compositor movement. Record original-source access separately from test execution.
 

@@ -5,6 +5,18 @@ alwaysApply: true
 
 # Reference-Site Comparison
 
+## Mobile reference discovery — search online first
+
+- For mobile layout references, search public online sources before requesting screenshots, phone mirroring, device connection or account access. This is the default for future DuckPlan reference work.
+- Prefer official product screenshots, App Store/Google Play listings and published product demos; then use reliable walkthroughs or first-hand screenshots/videos that show the exact requested mobile screen.
+- Verify the product, phone app versus mobile website, iOS versus Android, relevant state and available publication/app-version details. A narrow desktop page, generic help text, concept mockup or AI-generated image is not evidence of the actual mobile app.
+- Published captures of the requested app are authorized layout references without another permission question. Record their URLs/provenance and limits; changing product/platform or replacing an explicitly required private/live screen still needs clarification where materially different.
+- Use screenshots for visible layout and video frames for shown transitions. Do not demand live phone access for formatting already visible online, or claim unshown interactions/current-device equivalence from static images.
+- If device access fails, continue the online search and implement/compare the supported static states. Ask for a recording/device only for a specific necessary state that adequate public sources do not show; mark only that unsupported check BLOCKED.
+- After each revision, reopen the same selected source and inspect the same screenshot/frame/state against DuckPlan. Keep the existing responsive, evidence and publication gates.
+
+## Comparison and evidence
+
 - Unless the user explicitly requests review only, "use this as a reference" authorizes implementing the requested element and completing the corrective comparison loop. An audit or a list of differences alone does not complete the task.
 - Before tuning, define observable acceptance checks for the requested element, with tolerances appropriate to rendered pixels and frame sampling. Preserve unrelated approved design choices; do not broaden the task to copying the entire reference site.
 - Implement → compare with Playwright MCP → identify remaining mismatches → correct → return to the same reference and compare again. Continue until the requested requirements pass. Do not stop merely because it is "close" or because tests pass while a material reference mismatch remains; do not loosen criteria to manufacture a pass.
@@ -14,9 +26,9 @@ alwaysApply: true
 - After each implementation or revision, return to that same reference site, repeat the relevant action, then compare it with DuckPlan. An earlier visit, memory, a screenshot, an embed or a related article does not replace this return visit.
 - For motion, compare the trigger and first gesture, direction, travel/resistance, release delay, return speed, rebound/overshoot and stationary elements. Match browser, input method and viewport where they affect the behavior.
 - Record the reference URL, date, before/after observations, tested runtime/input and remaining differences. Mark the comparison PASS, FAIL or BLOCKED according to actual evidence.
-- If the exact page requires unavailable sign-in/access, or the available input/runtime cannot reproduce the effect, explain that specific limitation and request the recording or access needed. Continue independent work, but leave the dependent implementation/comparison pending instead of guessing a match.
+- After the mobile online search above, if a necessary live state still requires unavailable access or cannot be reproduced, explain that specific limitation and request only the missing recording/access. Continue supported layout work; leave only the unobserved check pending instead of guessing a match.
 - If the user explicitly authorizes alternate reference pages, identify the alternate page and apply the same before/after inspection to it. Label its scope; matching a public demo is not proof of equivalence to the private page.
-- Without that authorization, an embed or alternate source supports investigation only. A failed reproduction does not disprove behavior the user observes in another browser; native/compositor motion may require rendered-frame inspection rather than DOM coordinates.
+- For substitutions outside the authorized same-app mobile sources above, an unapproved embed or alternate supports investigation only. A failed reproduction does not disprove behavior the user observes in another browser; native/compositor motion may require rendered-frame inspection rather than DOM coordinates.
 - Report honestly whether the requested reference behavior was reproduced and matched. Do not claim a verified match or completed reference-based work when the comparison is blocked.
 - Inspect reference UI without modifying the user's records or sending messages to others.
 
