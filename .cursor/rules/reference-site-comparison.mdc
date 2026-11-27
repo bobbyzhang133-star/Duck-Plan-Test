@@ -19,6 +19,7 @@ alwaysApply: true
 
 - Unless the user explicitly requests review only, "use this as a reference" authorizes implementing the requested element and completing the corrective comparison loop. An audit or a list of differences alone does not complete the task.
 - Before tuning, define observable acceptance checks for the requested element, with tolerances appropriate to rendered pixels and frame sampling. Preserve unrelated approved design choices; do not broaden the task to copying the entire reference site.
+- Compare EVERY visible aspect of the agreed component, not a selected subset: element inventory/order, labels/values, typography, spacing/alignment/dimensions, icons, colors/materials, borders/corners/shadows, hit areas and responsive placement. Also account for available resting/hover/press/focus, empty/error/disabled, picker/window and motion states. Record user-approved differences and unobservable states explicitly; do not omit them to obtain PASS.
 - Implement → compare with Playwright MCP → identify remaining mismatches → correct → return to the same reference and compare again. Continue until the requested requirements pass. Do not stop merely because it is "close" or because tests pass while a material reference mismatch remains; do not loosen criteria to manufacture a pass.
 - Finish with evidence of the final comparison and regression checks. Distinguish a verified visual/interaction match from untested physical-device equivalence. A specific access/runtime blocker must be reported honestly; it is not a completed match.
 - Use Playwright MCP for browser-based reference checks when available. Record the tool, actual served version, viewport, input and capture method; use rendered frames for native/compositor rebound instead of relying only on DOM coordinates.
@@ -38,3 +39,4 @@ alwaysApply: true
 - Record original app/device separately from desktop responsive emulation or help documentation; no silent substitution.
 - Track each UI source revision and its later revisit to the original reference. A newer affected revision without a revisit is NOT RUN, never PASS.
 - Before a final match claim, inspect rendered evidence and check the final source identity, unresolved differences and required mobile states. Test/build passes alone do not satisfy this gate.
+- Complete a full component matrix before a final claim. Text/order checks or functional tests alone cannot establish a complete visual match; no narrower check may stand in for the unexamined remainder.

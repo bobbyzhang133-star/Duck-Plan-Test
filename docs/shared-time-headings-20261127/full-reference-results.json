@@ -1,0 +1,2185 @@
+{
+  "runtime": "158.0.8127.38",
+  "input": "matched viewports; emulated touch or mouse; mouse hover/press and keyboard focus states",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 260,
+            "height": 300,
+            "right": 290
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 34,
+              "y": 204,
+              "width": 123,
+              "height": 44,
+              "right": 157,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 163,
+              "y": 204,
+              "width": 123,
+              "height": 44,
+              "right": 286,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 34,
+              "y": 272,
+              "width": 123,
+              "height": 44,
+              "right": 157,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 163,
+              "y": 272,
+              "width": 123,
+              "height": 44,
+              "right": 286,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 260,
+            "height": 286,
+            "right": 290
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 34,
+              "y": 208,
+              "width": 123,
+              "height": 44,
+              "right": 157,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 163,
+              "y": 208,
+              "width": 123,
+              "height": 44,
+              "right": 286,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 34,
+              "y": 258,
+              "width": 123,
+              "height": 44,
+              "right": 157,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 163,
+              "y": 258,
+              "width": 123,
+              "height": 44,
+              "right": 286,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 300,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 204,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 204,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 272,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 272,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 286,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 208,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 208,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 258,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 258,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 214,
+            "y": 132,
+            "width": 416,
+            "height": 283,
+            "right": 630
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 224,
+              "y": 204,
+              "width": 211.625,
+              "height": 44,
+              "right": 435.625,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 443.625,
+              "y": 204,
+              "width": 176.375,
+              "height": 44,
+              "right": 620,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 224,
+              "y": 272,
+              "width": 211.625,
+              "height": 44,
+              "right": 435.625,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 443.625,
+              "y": 272,
+              "width": 176.375,
+              "height": 44,
+              "right": 620,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 214,
+            "y": 132,
+            "width": 416,
+            "height": 269,
+            "right": 630
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 224,
+              "y": 208,
+              "width": 211.625,
+              "height": 44,
+              "right": 435.625,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 443.625,
+              "y": 208,
+              "width": 176.375,
+              "height": 44,
+              "right": 620,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 224,
+              "y": 258,
+              "width": 211.625,
+              "height": 44,
+              "right": 435.625,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 443.625,
+              "y": 258,
+              "width": 176.375,
+              "height": 44,
+              "right": 620,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 209.5,
+            "y": 132,
+            "width": 416,
+            "height": 283,
+            "right": 625.5
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 219.5,
+              "y": 204,
+              "width": 211.625,
+              "height": 44,
+              "right": 431.125,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 439.125,
+              "y": 204,
+              "width": 176.375,
+              "height": 44,
+              "right": 615.5,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 219.5,
+              "y": 272,
+              "width": 211.625,
+              "height": 44,
+              "right": 431.125,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 439.125,
+              "y": 272,
+              "width": 176.375,
+              "height": 44,
+              "right": 615.5,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 209.5,
+            "y": 132,
+            "width": 416,
+            "height": 269,
+            "right": 625.5
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 219.5,
+              "y": 208,
+              "width": 211.625,
+              "height": 44,
+              "right": 431.125,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 439.125,
+              "y": 208,
+              "width": 176.375,
+              "height": 44,
+              "right": 615.5,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 219.5,
+              "y": 258,
+              "width": 211.625,
+              "height": 44,
+              "right": 431.125,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 439.125,
+              "y": 258,
+              "width": 176.375,
+              "height": 44,
+              "right": 615.5,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 432,
+            "y": 120,
+            "width": 416,
+            "height": 283,
+            "right": 848
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 442,
+              "y": 192,
+              "width": 211.625,
+              "height": 44,
+              "right": 653.625,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 661.625,
+              "y": 192,
+              "width": 176.375,
+              "height": 44,
+              "right": 838,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 442,
+              "y": 260,
+              "width": 211.625,
+              "height": 44,
+              "right": 653.625,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 661.625,
+              "y": 260,
+              "width": 176.375,
+              "height": 44,
+              "right": 838,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          },
+          "hover": {
+            "background": "color(srgb 0.792549 0.834902 0.90549)",
+            "filter": "none",
+            "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "press": {
+            "background": "color(srgb 0.792549 0.834902 0.90549)",
+            "filter": "brightness(0.94)",
+            "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "focus": {
+            "outline": "solid",
+            "outlineColor": "rgb(133, 98, 11)",
+            "color": "rgb(41, 41, 41)",
+            "value": "2030-05-02"
+          },
+          "error": "End time must be after start time. For overnight work, choose the next end date.",
+          "empty": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 432,
+            "y": 120,
+            "width": 416,
+            "height": 269,
+            "right": 848
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 442,
+              "y": 196,
+              "width": 211.625,
+              "height": 44,
+              "right": 653.625,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 661.625,
+              "y": 196,
+              "width": 176.375,
+              "height": 44,
+              "right": 838,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 442,
+              "y": 246,
+              "width": 211.625,
+              "height": 44,
+              "right": 653.625,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 661.625,
+              "y": 246,
+              "width": 176.375,
+              "height": 44,
+              "right": 838,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          },
+          "hover": {
+            "background": "color(srgb 0.792549 0.834902 0.90549)",
+            "filter": "none",
+            "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "press": {
+            "background": "color(srgb 0.792549 0.834902 0.90549)",
+            "filter": "brightness(0.94)",
+            "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "focus": {
+            "outline": "solid",
+            "outlineColor": "rgb(133, 98, 11)",
+            "color": "rgb(41, 41, 41)",
+            "value": "2030-05-02"
+          },
+          "error": "End time must be after start time. For overnight work, choose the next end date.",
+          "empty": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(36, 58, 86)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 300,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(247, 243, 232)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(189, 184, 168)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(189, 184, 168)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 204,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 204,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 272,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 272,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(189, 184, 168)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(243, 211, 119)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(74, 48, 46)",
+            "borderRadius": "10px"
+          },
+          "hover": {
+            "background": "color(srgb 0.259216 0.349412 0.465098)",
+            "filter": "none",
+            "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "press": {
+            "background": "color(srgb 0.259216 0.349412 0.465098)",
+            "filter": "brightness(0.94)",
+            "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "focus": {
+            "outline": "solid",
+            "outlineColor": "rgb(243, 211, 119)",
+            "color": "rgb(247, 243, 232)",
+            "value": "2030-05-02"
+          },
+          "error": "End time must be after start time. For overnight work, choose the next end date.",
+          "empty": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(36, 58, 86)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 286,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(247, 243, 232)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(189, 184, 168)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(189, 184, 168)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 208,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 208,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 258,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(46, 72, 106)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 258,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(222, 219, 207)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(189, 184, 168)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(243, 211, 119)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(74, 48, 46)",
+            "borderRadius": "10px"
+          },
+          "hover": {
+            "background": "color(srgb 0.259216 0.349412 0.465098)",
+            "filter": "none",
+            "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "press": {
+            "background": "color(srgb 0.259216 0.349412 0.465098)",
+            "filter": "brightness(0.94)",
+            "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+          },
+          "focus": {
+            "outline": "solid",
+            "outlineColor": "rgb(243, 211, 119)",
+            "color": "rgb(247, 243, 232)",
+            "value": "2030-05-02"
+          },
+          "error": "End time must be after start time. For overnight work, choose the next end date.",
+          "empty": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "reduced",
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "referenceBuild": "a4d1076",
+      "mode": "isolated local storage",
+      "sources": {
+        "reference": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 300,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Start",
+            "End"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 204,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 204,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 272,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 272,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        },
+        "current": {
+          "section": {
+            "backgroundColor": "rgb(232, 240, 254)",
+            "borderRadius": "10px",
+            "borderWidth": "0px",
+            "boxShadow": "none",
+            "x": 30,
+            "y": 132,
+            "width": 330,
+            "height": 286,
+            "right": 360
+          },
+          "summary": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "500",
+            "lineHeight": "20px",
+            "color": "rgb(41, 41, 41)"
+          },
+          "icon": {
+            "width": "20px",
+            "height": "20px",
+            "color": "rgb(104, 103, 94)",
+            "strokeWidth": "1.6px"
+          },
+          "caption": {
+            "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "fontWeight": "500",
+            "lineHeight": "18px",
+            "color": "rgb(104, 103, 94)"
+          },
+          "captions": [
+            "Date",
+            "Time"
+          ],
+          "fields": [
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 208,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Thu, May 2",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 208,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "11:30 PM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "Start time"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 40,
+              "y": 258,
+              "width": 164.71875,
+              "height": 44,
+              "right": 204.71875,
+              "value": "Fri, May 3",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End date"
+            },
+            {
+              "backgroundColor": "rgb(220, 232, 252)",
+              "borderRadius": "6px",
+              "boxShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset",
+              "x": 212.71875,
+              "y": 258,
+              "width": 137.265625,
+              "height": 44,
+              "right": 349.984375,
+              "value": "12:47 AM",
+              "typography": {
+                "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+                "fontSize": "16px",
+                "fontWeight": "400",
+                "lineHeight": "20px",
+                "color": "rgb(69, 68, 61)"
+              },
+              "name": "End time"
+            }
+          ],
+          "helper": {
+            "text": "Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "17px",
+              "color": "rgb(104, 103, 94)"
+            }
+          },
+          "clear": {
+            "text": "Clear work time",
+            "style": {
+              "fontFamily": "-apple-system, \"system-ui\", \"SF Pro Text\", \"Segoe UI\", sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "550",
+              "lineHeight": "18.6px",
+              "color": "rgb(133, 98, 11)"
+            }
+          },
+          "due": {
+            "backgroundColor": "rgb(251, 238, 237)",
+            "borderRadius": "10px"
+          }
+        }
+      },
+      "approvedDifferences": {
+        "captions": "Single Date/Time heading replaces Start/End",
+        "sectionHeightDelta": -14,
+        "row1YDelta": 4,
+        "row2YDelta": -14,
+        "nativePicker": "Retains current narrow-screen anchor fix"
+      },
+      "status": "PASS"
+    }
+  ],
+  "physicalDevices": "NOT RUN"
+}

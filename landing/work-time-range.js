@@ -17,8 +17,8 @@
     if (!Number.isFinite(value) || date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return null;
     return `${String(date.getUTCFullYear()).padStart(4, "0")}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
   }
-  function duration(value) { const n = Number(value); return Number.isInteger(n) && n >= 5 && n <= 1440 ? n : 45; }
-  function fromStart(date, time, minutes = 45) {
+  function duration(value) { const n = Number(value); return Number.isInteger(n) && n >= 5 && n <= 1440 ? n : 60; }
+  function fromStart(date, time, minutes = 60) {
     const start = stamp(date, time), end = start === null ? null : wall(start + duration(minutes) * 60000);
     return { scheduledDate: date || "", scheduledTime: time || "", scheduledEndDate: end?.slice(0, 10) || date || "", scheduledEndTime: end?.slice(11) || "" };
   }
@@ -27,13 +27,9 @@
     const dateField = name === "scheduledDate" || name === "scheduledEndDate";
     const time = dateField ? stamp(value, "12:00") : stamp("2000-01-01", value);
     if (time === null) return "";
-    if (dateField) return new Intl.DateTimeFormat(locale, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(time));
-    const hour12 = new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }).resolvedOptions().hour12;
-    const options = { hour: hour12 ? "numeric" : "2-digit", timeZone: "UTC" };
-    if (!hour12 || !value.endsWith(":00")) options.minute = "2-digit";
-    const parts = new Intl.DateTimeFormat(locale, options).formatToParts(new Date(time));
-    return parts.map((part, index) => part.type === "literal" && /^\s+$/u.test(part.value)
-      && (parts[index - 1]?.type === "dayPeriod" || parts[index + 1]?.type === "dayPeriod") ? "" : part.value).join("");
+    return new Intl.DateTimeFormat(locale, dateField
+      ? { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }
+      : { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(time));
   }
   function read(values) {
     if (fields.every(field => !values[field])) return { scheduledStart: null, durationMinutes: duration(values.durationMinutes) };
@@ -50,7 +46,7 @@
     return { scheduledStart: `${values.scheduledDate}T${values.scheduledTime}`, durationMinutes: minutes };
   }
   function createEditor(form) {
-    let minutes = 45;
+    let minutes = 60;
     const values = () => Object.fromEntries([...fields, "durationMinutes"].map(name => [name, form.elements[name].value]));
     function present() {
       for (const label of form.querySelectorAll?.("[data-work-value]") || []) {

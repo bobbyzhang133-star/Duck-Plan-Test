@@ -1,0 +1,22 @@
+{
+  "runtime": "158.0.8127.38",
+  "input": "emulated touch + keyboard",
+  "results": [
+    {
+      "mode": "local storage",
+      "newHourSaveReload": true,
+      "endResizeAndLaterStart": true,
+      "existing45Preserved": true,
+      "calendarSlotDefault": true,
+      "status": "PASS"
+    },
+    {
+      "mode": "signed-in isolated Worker/D1",
+      "newHourSaveReload": true,
+      "endResizeAndLaterStart": true,
+      "existing45Preserved": true,
+      "status": "PASS"
+    }
+  ],
+  "productionWrites": false
+}

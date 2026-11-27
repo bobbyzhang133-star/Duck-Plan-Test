@@ -34,8 +34,13 @@ A reference visit before a revision is not its post-revision revisit. A later af
 | Check | Reference observation/evidence | Final DuckPlan observation/evidence | Result and remaining differences |
 | --- | --- | --- | --- |
 | Exact component/platform | | | NOT RUN |
-| Formatting and hierarchy | | | NOT RUN |
-| Input/focus/error states | | | NOT RUN |
+| Complete element inventory, order and grouping | | | NOT RUN |
+| Labels, displayed values, typography and line heights | | | NOT RUN |
+| Every gap, gutter, alignment, dimension and responsive placement | | | NOT RUN |
+| Icons, colors/materials, borders/corners/shadows | | | NOT RUN |
+| Resting affordance, hit areas, hover, held press and keyboard focus | | | NOT RUN |
+| Empty, invalid, disabled/read-only and loading states | | | NOT RUN |
+| Picker/window placement and keyboard/viewport behavior | | | NOT RUN |
 | Opening AND closing / reversal | | | NOT RUN |
 | Reduced motion | | | NOT RUN |
 
@@ -53,3 +58,5 @@ Record actual runtime/mode/source, input, screenshots and PASS/FAIL/BLOCKED/NOT 
 - Publication/native synchronization status:
 
 Do not copy template checkboxes into a completion claim without performing the corresponding work.
+
+Every visible dimension of the agreed component needs an explicit result or approved difference. Unshown states stay NOT RUN/unobservable, not PASS. Repeat the complete matrix after the final revision; checking only the last fix or passing functional tests is insufficient.

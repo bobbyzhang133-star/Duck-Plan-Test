@@ -1,0 +1,628 @@
+{
+  "runtime": "158.0.8127.38",
+  "source": "bac9c21 + restored layout/shared headings/new-hour default; cache167",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 34,
+          "y": 208,
+          "width": 123,
+          "height": 44,
+          "right": 157,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 163,
+          "y": 208,
+          "width": 123,
+          "height": 44,
+          "right": 286,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 34,
+          "y": 258,
+          "width": 123,
+          "height": 44,
+          "right": 157,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 163,
+          "y": 258,
+          "width": 123,
+          "height": 44,
+          "right": 286,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 38,
+          "field": 38
+        },
+        {
+          "heading": 167,
+          "field": 167
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 208,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 258,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 216.71875,
+          "field": 216.71875
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 224,
+          "y": 208,
+          "width": 211.625,
+          "height": 44,
+          "right": 435.625,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 443.625,
+          "y": 208,
+          "width": 176.375,
+          "height": 44,
+          "right": 620,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 224,
+          "y": 258,
+          "width": 211.625,
+          "height": 44,
+          "right": 435.625,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 443.625,
+          "y": 258,
+          "width": 176.375,
+          "height": 44,
+          "right": 620,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 228,
+          "field": 228
+        },
+        {
+          "heading": 447.625,
+          "field": 447.625
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 219.5,
+          "y": 208,
+          "width": 211.625,
+          "height": 44,
+          "right": 431.125,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 439.125,
+          "y": 208,
+          "width": 176.375,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 219.5,
+          "y": 258,
+          "width": 211.625,
+          "height": 44,
+          "right": 431.125,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 439.125,
+          "y": 258,
+          "width": 176.375,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 223.5,
+          "field": 223.5
+        },
+        {
+          "heading": 443.125,
+          "field": 443.125
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "mode": "local browser storage",
+      "input": "mouse + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 442,
+          "y": 196,
+          "width": 211.625,
+          "height": 44,
+          "right": 653.625,
+          "bottom": 240
+        },
+        "startTime": {
+          "x": 661.625,
+          "y": 196,
+          "width": 176.375,
+          "height": 44,
+          "right": 838,
+          "bottom": 240
+        },
+        "endDate": {
+          "x": 442,
+          "y": 246,
+          "width": 211.625,
+          "height": 44,
+          "right": 653.625,
+          "bottom": 290
+        },
+        "endTime": {
+          "x": 661.625,
+          "y": 246,
+          "width": 176.375,
+          "height": 44,
+          "right": 838,
+          "bottom": 290
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 446,
+          "field": 446
+        },
+        {
+          "heading": 665.625,
+          "field": 665.625
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "dark-reduced",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 208,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 258,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 216.71875,
+          "field": 216.71875
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "signed-in",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "signed-in isolated Worker/D1",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 212.71875,
+          "y": 208,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 164.71875,
+          "height": 44,
+          "right": 204.71875,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 212.71875,
+          "y": 258,
+          "width": 137.265625,
+          "height": 44,
+          "right": 349.984375,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 216.71875,
+          "field": 216.71875
+        }
+      ],
+      "fieldMaterials": [
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        },
+        {
+          "field": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.12) 0px 0px 0px 1px inset"
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "failedSaveRetry": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    }
+  ],
+  "passed": true,
+  "productionWrites": false,
+  "physicalSafari": "NOT RUN",
+  "nativeApp": "NOT RUN: frozen checkpoint",
+  "physicalKeyboard": "NOT RUN"
+}

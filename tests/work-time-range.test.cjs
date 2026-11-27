@@ -4,17 +4,39 @@ const Range = require("../landing/work-time-range.js");
 const values = (start, end, durationMinutes = 45) => ({ scheduledDate:start.slice(0,10),scheduledTime:start.slice(11),scheduledEndDate:end.slice(0,10),scheduledEndTime:end.slice(11),durationMinutes });
 
 test("compact field labels format civil dates and minute-exact times in the user's locale", () => {
-  assert.equal(Range.formatField("scheduledDate", "2030-05-02", "en-US"), "Thursday, May 2");
-  assert.equal(Range.formatField("scheduledEndDate", "2028-02-29", "en-US"), "Tuesday, Feb 29");
-  assert.equal(Range.formatField("scheduledDate", "2026-11-27", "en-US"), "Friday, Nov 27");
-  assert.equal(Range.formatField("scheduledTime", "11:00", "en-US"), "11AM");
-  assert.equal(Range.formatField("scheduledEndTime", "12:00", "en-US"), "12PM");
-  assert.equal(Range.formatField("scheduledTime", "00:00", "en-US"), "12AM");
-  assert.equal(Range.formatField("scheduledTime", "23:39", "en-US"), "11:39PM");
-  assert.equal(Range.formatField("scheduledEndTime", "00:47", "en-GB"), "00:47");
+  assert.equal(Range.formatField("scheduledDate", "2030-05-02", "en-US"), "Thu, May 2");
+  assert.equal(Range.formatField("scheduledEndDate", "2028-02-29", "en-US"), "Tue, Feb 29");
+  assert.equal(Range.formatField("scheduledDate", "2026-11-27", "en-US"), "Fri, Nov 27");
+  assert.equal(Range.formatField("scheduledTime", "11:00", "en-US"), "11:00 AM");
+  assert.equal(Range.formatField("scheduledEndTime", "12:00", "en-US"), "12:00 PM");
+  assert.equal(Range.formatField("scheduledTime", "00:00", "en-US"), "12:00 AM");
+  assert.equal(Range.formatField("scheduledTime", "23:39", "en-US"), "11:39 PM");
+  assert.equal(Range.formatField("scheduledEndTime", "00:47", "en-GB"), "0:47");
   assert.equal(Range.formatField("scheduledTime", "11:00", "en-GB"), "11:00");
   assert.equal(Range.formatField("scheduledDate", "2030-02-30", "en-US"), "");
   assert.equal(Range.formatField("scheduledTime", "", "en-US"), "");
+});
+
+test("new work defaults to one hour, including across midnight, without replacing explicit lengths", () => {
+  assert.equal(Range.fromStart("2030-05-02", "09:00").scheduledEndTime, "10:00");
+  assert.deepEqual(Range.fromStart("2030-12-31", "23:30"), { scheduledDate: "2030-12-31", scheduledTime: "23:30", scheduledEndDate: "2031-01-01", scheduledEndTime: "00:30" });
+  assert.deepEqual(Range.read({}), { scheduledStart: null, durationMinutes: 60 });
+  assert.equal(Range.fromStart("2030-05-02", "09:00", 45).scheduledEndTime, "09:45");
+  assert.equal(Range.fromStart("2030-05-02", "09:00", 77).scheduledEndTime, "10:17");
+});
+
+test("new editor shifts End with Start, while editing End changes the length and keeps Start fixed", () => {
+  const events = {}, elements = Object.fromEntries(["scheduledDate", "scheduledTime", "scheduledEndDate", "scheduledEndTime", "durationMinutes"].map(name => [name, { value: "" }]));
+  const editor = Range.createEditor({ elements, addEventListener(name, fn) { events[name] = fn; } });
+  const input = (name, value) => { elements[name].value = value; events.input({ target: { name } }); };
+  editor.reset("2030-05-02", "09:00");
+  assert.equal(elements.scheduledEndTime.value, "10:00");
+  input("scheduledTime", "23:30");
+  assert.equal(elements.scheduledEndDate.value, "2030-05-03"); assert.equal(elements.scheduledEndTime.value, "00:30");
+  input("scheduledEndTime", "01:00");
+  assert.equal(elements.scheduledTime.value, "23:30"); assert.equal(editor.read().durationMinutes, 90);
+  input("scheduledTime", "21:00");
+  assert.equal(elements.scheduledEndDate.value, "2030-05-02"); assert.equal(elements.scheduledEndTime.value, "22:30");
 });
 
 test("explicit endpoints derive existing storage fields for custom, overnight and full-day work", () => {

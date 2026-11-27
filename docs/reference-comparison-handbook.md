@@ -14,6 +14,12 @@ Retain persistent resting-state cues for editable/clickable fields when simplify
 
 ## 2. Inspect and capture the actual reference first
 
+### Compare the whole agreed component
+
+Inventory every visible element and build a complete comparison matrix before tuning. Include order/grouping, labels and displayed values, typography/line height/weight, spacing/gutters/alignment/dimensions, icons, colors/materials, borders/corners/shadows, hit areas and responsive placement. Account for resting/hover/held-press/focus, empty/invalid/disabled/read-only/loading, picker/window placement, opening/closing/reversal and reduced motion where the source shows them. For every dimension, record observed evidence, a user-approved difference, or an explicit unobservable/NOT RUN status. Never leave an aspect unexamined while calling the whole component matched.
+
+Repeat this full inventory check on the final revision, not only the last corrected property. Functional tests do not establish visual equivalence. Do not narrow acceptance to text/order, ignore a spacing defect, or reinterpret missing states as passes. Keep the user's agreed component scope and explicit overrides; comparing everything inside it does not authorize redesigning unrelated sections or inventing app features.
+
 ### Find mobile references online before using a phone
 
 For every mobile layout reference, search public sources first. Prefer official product screenshots, App Store/Google Play media and product demos; then reliable walkthroughs or first-hand screenshots/videos of the requested screen. Inspect the images/frames themselves, rather than relying on search snippets. Record the search terms, selected URL, source author, publication date/app version when available, product, iOS/Android and phone app/mobile web. Label unknown details honestly. Reject unrelated screens, narrow desktop pages, generic help text without the pictured state, concept mockups and generated images as visual evidence.

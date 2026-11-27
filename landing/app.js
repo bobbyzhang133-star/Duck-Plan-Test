@@ -1682,7 +1682,7 @@ function openModal(prefill = {}) {
   els.form.elements.notes.value = values.notes || "";
   els.form.elements.importance.value = values.importance || "";
   els.form.elements.urgency.value = values.urgency || "auto";
-  workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", values.durationMinutes || prefill.durationMinutes || 45, Model.scheduledEndAt(values));
+  workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", values.durationMinutes || prefill.durationMinutes || (task ? 45 : 60), Model.scheduledEndAt(values));
   const choice = values.reminderChoice;
   els.form.elements.reminderChoice.value = taskReminderChoices.includes(choice) ? choice : "default";
   els.form.elements.actualMinutes.value = task?.actualMinutes ?? "";

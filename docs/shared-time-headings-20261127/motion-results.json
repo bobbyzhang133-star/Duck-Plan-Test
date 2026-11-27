@@ -1,0 +1,50 @@
+{
+  "runtime": "158.0.8127.38",
+  "input": "desktop mouse / emulated touch",
+  "results": [
+    {
+      "name": "desktop-reference",
+      "reduced": false,
+      "reference": true,
+      "closing": {
+        "open": true,
+        "phase": "closing",
+        "contentPresent": true
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-current",
+      "reduced": false,
+      "reference": false,
+      "closing": {
+        "open": true,
+        "phase": "closing",
+        "contentPresent": true
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "reduced-reference",
+      "reduced": true,
+      "reference": true,
+      "closing": {
+        "open": false,
+        "phase": null,
+        "contentPresent": true
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "reduced-current",
+      "reduced": true,
+      "reference": false,
+      "closing": {
+        "open": false,
+        "phase": null,
+        "contentPresent": true
+      },
+      "status": "PASS"
+    }
+  ]
+}

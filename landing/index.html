@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
     <link rel="stylesheet" href="./calendar-date-clarity.css?v=assignment-tints-20261126" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=independent-timing-tints-20261126" />
-    <link rel="stylesheet" href="./task-editor.css?v=repeat-reference-alignment-20261127" />
+    <link rel="stylesheet" href="./task-editor.css?v=shared-time-headings-20261127" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
     <link rel="stylesheet" href="./planner-actions.css?v=mobile-ui-20261124" />
     <meta name="application-name" content="DuckPlan" />
@@ -236,6 +236,7 @@
       <label class="task-editor-title"><span class="sr-only">Task name (required)</span><input name="title" required maxlength="80" placeholder="Add title" /></label>
       <details class="schedule-disclosure editor-work" id="task-schedule-options"><summary role="button" aria-controls="task-work-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="editor-summary-label"><span id="task-work-label">Add work time</span><span class="editor-summary-copy" id="task-work-summary">Optional</span></span></summary>
         <fieldset class="form-section" id="task-work-fields"><legend class="sr-only">Scheduled work</legend>
+          <div class="work-column-headings" aria-hidden="true"><span>Date</span><span>Time</span></div>
           <div class="schedule-grid">
             <div class="work-endpoint" role="group" aria-labelledby="task-work-start-label">
               <span class="sr-only" id="task-work-start-label">Start</span>
@@ -252,7 +253,7 @@
               </div>
             </div>
           </div>
-          <input name="durationMinutes" type="hidden" value="45" />
+          <input name="durationMinutes" type="hidden" value="60" />
           <p class="field-help" id="work-range-help">Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.</p>
           <button type="button" class="text-link work-clear-button" data-clear-work-time>Clear work time</button>
         </fieldset>
@@ -284,7 +285,7 @@
     <aside class="completion-note" id="completion-note" role="status" aria-live="polite" hidden><div class="completion-note-duck" data-duck-state="celebrating" aria-hidden="true"></div><div><strong>Today’s plan is complete!</strong><p id="completion-note-copy"></p></div><button type="button" id="dismiss-celebration" aria-label="Dismiss celebration">×</button></aside>
     <div class="completion-effects" id="completion-effects" aria-hidden="true"></div>
     <script src="./planner-model.js?v=fold-counts-20261117"></script>
-    <script src="./work-time-range.js?v=date-time-reference-20261127"></script>
+    <script src="./work-time-range.js?v=shared-time-headings-20261127"></script>
     <script src="./calendar-viewport.js?v=immediate-working-spring-20261119"></script>
     <script src="./calendar-swipe.js?v=calendar-swipe-20261120-final"></script>
     <script src="./calendar-date-presentation.js?v=day-summary-windows-20261120-final"></script>
@@ -320,7 +321,7 @@
     <script src="./completion-demo.js?v=section-fade-20261122"></script>
     <script src="./task-list-groups.js?v=task-categories-20261122"></script>
     <script src="./task-pages.js?v=large-task-lists-20261125"></script>
-    <script src="./app.js?v=optional-timing-20261126"></script>
+    <script src="./app.js?v=one-hour-new-work-20261127"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=optional-timing-20261126"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
