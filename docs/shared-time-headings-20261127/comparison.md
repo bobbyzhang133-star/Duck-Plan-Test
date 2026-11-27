@@ -1,5 +1,7 @@
 # Restored work-time fields — comparison record
 
+Subsequent user correction: the separate date/time boxes were too strong, and Google Calendar mobile remained the intended external reference. This historical pass compared the earlier DuckPlan fields; it did not establish a full Google-mobile match. See [the continuous-row correction and actual mobile-reference revisit](../continuous-time-rows-20261127/comparison.md).
+
 Date: November 27, 2026. Reference result: **PASS for the agreed web component and tested states, with the explicit differences below.** Physical-device equivalence is NOT RUN.
 
 ## Contract and source

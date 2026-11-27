@@ -1,0 +1,815 @@
+{
+  "runtime": "158.0.8127.38",
+  "source": "3d70aaf + continuous tinted rows; cache168",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 34,
+          "y": 208,
+          "width": 126,
+          "height": 44,
+          "right": 160,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 160,
+          "y": 208,
+          "width": 126,
+          "height": 44,
+          "right": 286,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 34,
+          "y": 258,
+          "width": 126,
+          "height": 44,
+          "right": 160,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 160,
+          "y": 258,
+          "width": 126,
+          "height": 44,
+          "right": 286,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 38,
+          "field": 38
+        },
+        {
+          "heading": 164,
+          "field": 164
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 209.078125,
+          "y": 208,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 209.078125,
+          "y": 258,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 213.078125,
+          "field": 213.078125
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 224,
+          "y": 208,
+          "width": 216,
+          "height": 44,
+          "right": 440,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 440,
+          "y": 208,
+          "width": 180,
+          "height": 44,
+          "right": 620,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 224,
+          "y": 258,
+          "width": 216,
+          "height": 44,
+          "right": 440,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 440,
+          "y": 258,
+          "width": 180,
+          "height": 44,
+          "right": 620,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 228,
+          "field": 228
+        },
+        {
+          "heading": 444,
+          "field": 444
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 219.5,
+          "y": 208,
+          "width": 216,
+          "height": 44,
+          "right": 435.5,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 435.5,
+          "y": 208,
+          "width": 180,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 219.5,
+          "y": 258,
+          "width": 216,
+          "height": 44,
+          "right": 435.5,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 435.5,
+          "y": 258,
+          "width": 180,
+          "height": 44,
+          "right": 615.5,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 223.5,
+          "field": 223.5
+        },
+        {
+          "heading": 439.5,
+          "field": 439.5
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "mode": "local browser storage",
+      "input": "mouse + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 442,
+          "y": 196,
+          "width": 216,
+          "height": 44,
+          "right": 658,
+          "bottom": 240
+        },
+        "startTime": {
+          "x": 658,
+          "y": 196,
+          "width": 180,
+          "height": 44,
+          "right": 838,
+          "bottom": 240
+        },
+        "endDate": {
+          "x": 442,
+          "y": 246,
+          "width": 216,
+          "height": 44,
+          "right": 658,
+          "bottom": 290
+        },
+        "endTime": {
+          "x": 658,
+          "y": 246,
+          "width": 180,
+          "height": 44,
+          "right": 838,
+          "bottom": 290
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 446,
+          "field": 446
+        },
+        {
+          "heading": 662,
+          "field": 662
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "dark-reduced",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "local browser storage",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 209.078125,
+          "y": 208,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 209.078125,
+          "y": 258,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 213.078125,
+          "field": 213.078125
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(46, 72, 106)",
+          "section": "rgb(36, 58, 86)",
+          "boundary": "color(srgb 0.968627 0.952941 0.909804 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    },
+    {
+      "name": "signed-in",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "signed-in isolated Worker/D1",
+      "input": "emulated touch + keyboard",
+      "status": "FAIL",
+      "stage": "setup",
+      "error": "apiRequestContext.post: connect ECONNREFUSED 127.0.0.1:18814\nCall log:\n  - → POST http://127.0.0.1:18814/api/auth/sign-up\n    - user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\n    - accept: */*\n    - accept-encoding: gzip,deflate,br\n    - Origin: http://127.0.0.1:18814\n    - content-type: application/json\n    - content-length: 104\n"
+    }
+  ],
+  "passed": false,
+  "productionWrites": false,
+  "physicalSafari": "NOT RUN",
+  "nativeApp": "NOT RUN: frozen checkpoint",
+  "physicalKeyboard": "NOT RUN"
+}

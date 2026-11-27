@@ -1,0 +1,144 @@
+{
+  "runtime": "158.0.8127.38",
+  "source": "3d70aaf + continuous tinted rows; cache168",
+  "results": [
+    {
+      "name": "signed-in",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "signed-in isolated Worker/D1",
+      "input": "emulated touch + keyboard",
+      "accessibleInputNames": true,
+      "sharedHeadings": true,
+      "geometry": {
+        "names": [
+          "scheduledDate",
+          "scheduledTime",
+          "scheduledEndDate",
+          "scheduledEndTime"
+        ],
+        "startDate": {
+          "x": 40,
+          "y": 208,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 252
+        },
+        "startTime": {
+          "x": 209.078125,
+          "y": 208,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 252
+        },
+        "endDate": {
+          "x": 40,
+          "y": 258,
+          "width": 169.078125,
+          "height": 44,
+          "right": 209.078125,
+          "bottom": 302
+        },
+        "endTime": {
+          "x": 209.078125,
+          "y": 258,
+          "width": 140.921875,
+          "height": 44,
+          "right": 350,
+          "bottom": 302
+        }
+      },
+      "headerAlignment": [
+        {
+          "heading": 44,
+          "field": 44
+        },
+        {
+          "heading": 213.078125,
+          "field": 213.078125
+        }
+      ],
+      "rowMaterials": [
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        },
+        {
+          "row": "rgb(220, 232, 252)",
+          "section": "rgb(232, 240, 254)",
+          "boundary": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+          "gap": "0px",
+          "labels": [
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            },
+            {
+              "bg": "rgba(0, 0, 0, 0)",
+              "shadow": "none"
+            }
+          ],
+          "centerGap": 0
+        }
+      ],
+      "hitAreas": [
+        {
+          "expected": "scheduledDate",
+          "names": [
+            "scheduledDate",
+            "scheduledDate"
+          ]
+        },
+        {
+          "expected": "scheduledTime",
+          "names": [
+            "scheduledTime",
+            "scheduledTime"
+          ]
+        },
+        {
+          "expected": "scheduledEndDate",
+          "names": [
+            "scheduledEndDate",
+            "scheduledEndDate"
+          ]
+        },
+        {
+          "expected": "scheduledEndTime",
+          "names": [
+            "scheduledEndTime",
+            "scheduledEndTime"
+          ]
+        }
+      ],
+      "readableValues": true,
+      "startChangeRetainsDuration": true,
+      "failedSaveRetry": true,
+      "saveReloadPreservesTask": true,
+      "bothMotionDirections": true,
+      "status": "PASS"
+    }
+  ],
+  "passed": true,
+  "productionWrites": false,
+  "physicalSafari": "NOT RUN",
+  "nativeApp": "NOT RUN: frozen checkpoint",
+  "physicalKeyboard": "NOT RUN"
+}

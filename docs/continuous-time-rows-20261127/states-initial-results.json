@@ -1,0 +1,48 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "reduced": false,
+      "rest": "rgba(0, 0, 0, 0)",
+      "hover": "color(srgb 0.792549 0.834902 0.90549)",
+      "press": "color(srgb 0.750431 0.789961 0.855843)",
+      "focus": "none",
+      "status": "FAIL",
+      "error": "Focus ring missing"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "reduced": false,
+      "rest": "rgba(0, 0, 0, 0)",
+      "hover": "color(srgb 0.792549 0.834902 0.90549)",
+      "press": "color(srgb 0.750431 0.789961 0.855843)",
+      "focus": "none",
+      "status": "FAIL",
+      "error": "Focus ring missing"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "reduced": true,
+      "rest": "rgba(0, 0, 0, 0)",
+      "hover": "color(srgb 0.259216 0.349412 0.465098)",
+      "press": "color(srgb 0.30651 0.389647 0.494745)",
+      "status": "FAIL",
+      "error": "locator.screenshot: Timeout 9994.0270000007ms exceeded.\nCall log:\n  - taking element screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n  - attempting scroll into view action\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    - waiting 20ms\n    2 × waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n      - waiting 100ms\n    19 × waiting for element to be stable\n       - element is not visible\n     - retrying scroll into view action\n       - waiting 500ms\n"
+    }
+  ],
+  "mode": "synthetic local storage; emulated touch/mouse and keyboard",
+  "physicalDevices": "NOT RUN"
+}
