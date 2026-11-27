@@ -1,0 +1,22 @@
+{
+  "headingX": 72,
+  "dateXs": [
+    72,
+    72
+  ],
+  "timeRights": [
+    356,
+    356
+  ],
+  "values": [
+    "Friday, Nov 27",
+    "11AM",
+    "Friday, Nov 27",
+    "12PM"
+  ],
+  "rowPitch": 48,
+  "work": "rgb(232, 240, 254)",
+  "due": "rgb(251, 238, 237)",
+  "status": "PASS",
+  "reference": "Same supplied screenshot reopened after all regression checks; no subsequent source edit"
+}

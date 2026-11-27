@@ -1,0 +1,138 @@
+{
+  "runtime": "158.0.8127.38",
+  "mode": "isolated local browser storage; emulated touch and keyboard",
+  "results": [
+    {
+      "name": "small-reference",
+      "viewport": [
+        320,
+        568
+      ],
+      "locale": "en-US",
+      "labels": [
+        "Friday, Nov 27",
+        "11AM",
+        "Friday, Nov 27",
+        "12PM"
+      ],
+      "textBounds": [
+        {
+          "text": "Wednesday, Nov 27",
+          "contained": true
+        },
+        {
+          "text": "11:39PM",
+          "contained": true
+        },
+        {
+          "text": "Thursday, Nov 28",
+          "contained": true
+        },
+        {
+          "text": "12:39AM",
+          "contained": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phone-reference",
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "en-US",
+      "labels": [
+        "Friday, Nov 27",
+        "11AM",
+        "Friday, Nov 27",
+        "12PM"
+      ],
+      "textBounds": [
+        {
+          "text": "Wednesday, Nov 27",
+          "contained": true
+        },
+        {
+          "text": "11:39PM",
+          "contained": true
+        },
+        {
+          "text": "Thursday, Nov 28",
+          "contained": true
+        },
+        {
+          "text": "12:39AM",
+          "contained": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "landscape-reference",
+      "viewport": [
+        844,
+        390
+      ],
+      "locale": "en-US",
+      "labels": [
+        "Friday, Nov 27",
+        "11AM",
+        "Friday, Nov 27",
+        "12PM"
+      ],
+      "textBounds": [
+        {
+          "text": "Wednesday, Nov 27",
+          "contained": true
+        },
+        {
+          "text": "11:39PM",
+          "contained": true
+        },
+        {
+          "text": "Thursday, Nov 28",
+          "contained": true
+        },
+        {
+          "text": "12:39AM",
+          "contained": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phone-24h",
+      "viewport": [
+        390,
+        844
+      ],
+      "locale": "en-GB",
+      "labels": [
+        "Friday 27 Nov",
+        "11:00",
+        "Friday 27 Nov",
+        "12:00"
+      ],
+      "textBounds": [
+        {
+          "text": "Wednesday 27 Nov",
+          "contained": true
+        },
+        {
+          "text": "23:39",
+          "contained": true
+        },
+        {
+          "text": "Thursday 28 Nov",
+          "contained": true
+        },
+        {
+          "text": "00:39",
+          "contained": true
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}
