@@ -1,5 +1,7 @@
 # Continuous date/time row comparison — November 27, 2026
 
+Subsequent user direction replaced the continuous filled row with small borderless value highlights, using DuckPlan's Due controls as the reference. See [the later correction and comparison](../work-value-highlights-20261127/comparison.md). This record remains evidence of the earlier version.
+
 Result: **PASS for the confirmed continuous-row change and tested browser actions.** This is a comparison with a published Google Calendar iPhone screenshot, not a claim of pixel-identical native UI or unobserved native behavior.
 
 ## Contract and repeat cycle

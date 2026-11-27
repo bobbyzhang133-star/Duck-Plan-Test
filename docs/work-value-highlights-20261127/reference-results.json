@@ -1,0 +1,58 @@
+{
+  "runtime": "158.0.8127.38",
+  "reference": "Local DuckPlan Due date and Due time controls",
+  "viewport": [
+    390,
+    844
+  ],
+  "values": [
+    "Fri, Nov 27",
+    "11:00 AM",
+    "Fri, Nov 27",
+    "12:00 PM"
+  ],
+  "due": [
+    {
+      "background": "rgb(246, 222, 221)",
+      "shadow": "none",
+      "border": "rgba(0, 0, 0, 0)",
+      "radius": "6px"
+    },
+    {
+      "background": "rgb(246, 222, 221)",
+      "shadow": "none",
+      "border": "rgba(0, 0, 0, 0)",
+      "radius": "6px"
+    }
+  ],
+  "work": [
+    {
+      "background": "rgb(220, 232, 252)",
+      "shadow": "none",
+      "radius": "6px",
+      "width": 85.96875,
+      "height": 32
+    },
+    {
+      "background": "rgb(220, 232, 252)",
+      "shadow": "none",
+      "radius": "6px",
+      "width": 74.515625,
+      "height": 32
+    },
+    {
+      "background": "rgb(220, 232, 252)",
+      "shadow": "none",
+      "radius": "6px",
+      "width": 85.96875,
+      "height": 32
+    },
+    {
+      "background": "rgb(220, 232, 252)",
+      "shadow": "none",
+      "radius": "6px",
+      "width": 76.140625,
+      "height": 32
+    }
+  ]
+}

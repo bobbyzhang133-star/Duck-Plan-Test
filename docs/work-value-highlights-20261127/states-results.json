@@ -1,0 +1,73 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "reduced": false,
+      "rest": "rgb(220, 232, 252)",
+      "hover": "color(srgb 0.792549 0.834902 0.90549)",
+      "press": "color(srgb 0.750431 0.789961 0.855843)",
+      "focus": "solid",
+      "emptyPrompts": [
+        "\"Choose date\"",
+        "\"Choose time\"",
+        "\"Choose date\"",
+        "\"Choose time\""
+      ],
+      "textFits": true,
+      "reversal": true,
+      "closePreservesData": true,
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "reduced": false,
+      "rest": "rgb(220, 232, 252)",
+      "hover": "color(srgb 0.792549 0.834902 0.90549)",
+      "press": "color(srgb 0.750431 0.789961 0.855843)",
+      "focus": "solid",
+      "emptyPrompts": [
+        "\"Choose date\"",
+        "\"Choose time\"",
+        "\"Choose date\"",
+        "\"Choose time\""
+      ],
+      "textFits": true,
+      "reversal": true,
+      "closePreservesData": true,
+      "status": "PASS"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "reduced": true,
+      "rest": "rgb(46, 72, 106)",
+      "hover": "color(srgb 0.259216 0.349412 0.465098)",
+      "press": "color(srgb 0.30651 0.389647 0.494745)",
+      "focus": "solid",
+      "emptyPrompts": [
+        "\"Choose date\"",
+        "\"Choose time\"",
+        "\"Choose date\"",
+        "\"Choose time\""
+      ],
+      "textFits": true,
+      "reversal": true,
+      "closePreservesData": true,
+      "status": "PASS"
+    }
+  ],
+  "mode": "synthetic local storage; emulated touch/mouse and keyboard",
+  "physicalDevices": "NOT RUN"
+}
