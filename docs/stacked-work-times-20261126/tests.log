@@ -1,0 +1,34 @@
+✔ Reschedule overrides native default Close/form/dialog/title autofocus with the work-date field (5.578166ms)
+✔ ordinary Add/Edit still focus the title after native dialog autofocus (1.62975ms)
+✔ a deliberately focused control survives an unfinished Reschedule entrance (1.971125ms)
+✔ pointer, keyboard or input intent also prevents delayed focus when the active default has not changed (1.009125ms)
+✔ reduced-motion synchronous opening still places initial focus without leaving listeners (0.686542ms)
+✔ closed, closing, newer-editor and changed-owner callbacks cannot move focus (1.591625ms)
+✔ cancelled entrances retire listeners immediately and cannot refocus a later editor (0.509958ms)
+✔ opening another editor retires the previous entrance's listener set and callback (0.44775ms)
+✔ initial focus reveals only the form scrollport for targets below, above or already inside its visible bounds (1.480667ms)
+✔ Add/Edit reveal their title after Reschedule has scrolled, while early user choice causes no delayed scroll (0.976292ms)
+✔ Add due date focuses its date field without overriding early user intent (1.118417ms)
+✔ editor summaries are read-only and distinguish unscheduled work and zero logged minutes (1.969375ms)
+✔ work summaries show the start/end range without using the deadline (32.287167ms)
+✔ late programmatic hydration refreshes alert summaries without changing saved preferences (0.650083ms)
+✔ reset summaries wait for the form's new values and labels remain plain text (0.529167ms)
+✔ optional timing labels follow each section independently without inventing dates (0.470833ms)
+✔ late legacy hydration preserves the edited alarm time and the untouched normal custom time (35.3125ms)
+✔ sound-only and snooze-only edits retain that same channel's legacy manual time and other settings (1.452375ms)
+✔ an early switch edit preserves its same-channel legacy time and an explicit relink remains intentional (1.244666ms)
+✔ Save waits for captured hydration and builds its payload from the merged preferences and latest form fields once (3.56425ms)
+✔ late hydration or Save cannot cross an editor close, a new editor or an owner change (2.209084ms)
+✔ a failed initial hydration prevents saving defaults over unknown legacy settings (0.559958ms)
+✔ explicit endpoints derive existing storage fields for custom, overnight and full-day work (2.995292ms)
+✔ floating civil endpoints preserve the existing duration model across DST and leap days (0.3575ms)
+✔ invalid, partial, reversed, too short and over-limit ranges identify the exact endpoint (1.351042ms)
+✔ editor initializes saved custom lengths, moves the end with the start and honors an edited end (0.517958ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 233.760917

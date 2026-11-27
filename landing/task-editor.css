@@ -49,8 +49,12 @@
 .motion-preview .task-modal .editor-summary-label { display: grid; flex: 1 1 auto; min-width: 0; gap: 0; text-align: left; color: var(--ink-deep); font-size: 14px; line-height: 20px; font-weight: 500; }
 .motion-preview .task-modal .editor-summary-copy { display: block; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 400; }
 .motion-preview .task-modal .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; margin-top: 8px; }
-.motion-preview .task-modal .schedule-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 0; }
-.motion-preview .task-modal .schedule-grid .work-date-field { grid-column: 1 / -1; }
+.motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; margin-top: 0; }
+.motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 5px; }
+.motion-preview .task-modal .work-endpoint + .work-endpoint { padding-top: 12px; border-top: 1px solid color-mix(in srgb,currentColor 12%,transparent); }
+.motion-preview .task-modal .work-endpoint-label { font-size: 13px; line-height: 18px; font-weight: 650; }
+.motion-preview .task-modal .work-endpoint-fields { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 8px; }
+.motion-preview .task-modal #task-work-fields { padding-inline: 10px; }
 .motion-preview .task-modal .work-clear-button { min-height: 44px; margin-top: 4px; padding: 6px 4px; font-size: 12px; }
 .motion-preview .task-modal .form-section { margin: 0; padding: 4px 10px 10px 42px; border: 0; border-radius: 0; background: transparent; }
 .motion-preview .task-modal .form-section > legend:not(.sr-only) { float: none; margin: 0 0 8px; padding: 0; font-size: 13px; font-weight: 600; }
@@ -88,11 +92,11 @@
   .motion-preview .task-modal .task-editor-title input { font-size: 22px; }
   .motion-preview .task-modal .modal-actions button,.motion-preview .task-modal .work-alert-link button { min-height: 44px; }
   .motion-preview .task-modal #task-alarm-options .work-alert-toggle { min-height: 44px; }
-  .motion-preview .task-modal .schedule-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .motion-preview .task-modal .schedule-grid > label:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 380px) {
-  .motion-preview .task-modal .schedule-grid > label { grid-column: 1 / -1; }
+  .motion-preview .task-modal #task-work-fields { padding-inline: 4px; }
+  .motion-preview .task-modal .work-endpoint-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .motion-preview .task-modal .work-endpoint-fields input { padding-inline: 4px; }
   .motion-preview .task-modal .editor-deadline-fields { grid-template-columns: minmax(0,1fr); }
   .motion-preview .task-modal .modal-actions { gap: 4px; padding-inline: 12px; }
   .motion-preview .task-modal .modal-actions button { padding-inline: 12px; }

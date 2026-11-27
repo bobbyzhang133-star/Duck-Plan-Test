@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
     <link rel="stylesheet" href="./calendar-date-clarity.css?v=assignment-tints-20261126" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=optional-timing-20261126" />
-    <link rel="stylesheet" href="./task-editor.css?v=optional-timing-20261126" />
+    <link rel="stylesheet" href="./task-editor.css?v=stacked-times-20261126" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
     <link rel="stylesheet" href="./planner-actions.css?v=mobile-ui-20261124" />
     <meta name="application-name" content="DuckPlan" />
@@ -236,11 +236,21 @@
       <label class="task-editor-title"><span class="sr-only">Task name (required)</span><input name="title" required maxlength="80" placeholder="Add title" /></label>
       <details class="schedule-disclosure editor-work" id="task-schedule-options"><summary role="button" aria-controls="task-work-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="editor-summary-label"><span id="task-work-label">Add work time</span><span class="editor-summary-copy" id="task-work-summary">Optional</span></span></summary>
         <fieldset class="form-section" id="task-work-fields"><legend class="sr-only">Scheduled work</legend>
-          <div class="form-grid schedule-grid">
-            <label class="work-date-field">Start date<input name="scheduledDate" type="date" /></label>
-            <label>Start time<input name="scheduledTime" type="time" /></label>
-            <label>End time<input name="scheduledEndTime" type="time" /></label>
-            <label class="work-date-field">End date<input name="scheduledEndDate" type="date" /></label>
+          <div class="schedule-grid">
+            <div class="work-endpoint" role="group" aria-labelledby="task-work-start-label">
+              <span class="work-endpoint-label" id="task-work-start-label">Start</span>
+              <div class="work-endpoint-fields">
+                <label><span><span class="sr-only">Start </span>Date</span><input name="scheduledDate" type="date" /></label>
+                <label><span><span class="sr-only">Start </span>Time</span><input name="scheduledTime" type="time" /></label>
+              </div>
+            </div>
+            <div class="work-endpoint" role="group" aria-labelledby="task-work-end-label">
+              <span class="work-endpoint-label" id="task-work-end-label">End</span>
+              <div class="work-endpoint-fields">
+                <label><span><span class="sr-only">End </span>Date</span><input name="scheduledEndDate" type="date" /></label>
+                <label><span><span class="sr-only">End </span>Time</span><input name="scheduledEndTime" type="time" /></label>
+              </div>
+            </div>
           </div>
           <input name="durationMinutes" type="hidden" value="45" />
           <p class="field-help" id="work-range-help">Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.</p>

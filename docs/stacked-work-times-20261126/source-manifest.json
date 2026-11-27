@@ -1,0 +1,11 @@
+{
+  "base": "3427acb",
+  "cache": 161,
+  "sha256": {
+    "landing/index.html": "0a8bbe02be379be809c15157f02105599c946275f1fccd5f2a4878ee232ec798",
+    "landing/task-editor.css": "6a7214659c2874df4552cbfb2f227ce1bbd1af87983c34d19942651bce221dfc",
+    "landing/service-worker.js": "dd2afe76335a5b3c078993649c487b6819d37ea514f39e6e3038811bb90d4f2a"
+  },
+  "backend": "unchanged, isolated local Worker/D1 for signed-in QA",
+  "native": "unchanged"
+}
