@@ -6,7 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { handleRequest } from "../cloudflare/src/index.js";
 import { syncDueConnections } from "../cloudflare/src/axis.js";
-import { ORIGIN, createCtx, createFakeEnv, repoRoot } from "./support/fake-cloudflare.mjs";
+import { ORIGIN, createCtx, createFakeD1, createFakeEnv, repoRoot } from "./support/fake-cloudflare.mjs";
 
 const require = createRequire(import.meta.url);
 const Store = require("../landing/planner-store.js");
@@ -64,6 +64,48 @@ test("signed-in all-day work survives reload and legacy edits without inventing 
   assert.equal((await put(created.data.item)).data.item.work_all_day, 1, "A returned D1 row can be round-tripped");
   assert.equal((await put({ ...draft, title: "Legacy title edit" })).data.item.work_all_day, 1);
   assert.equal((await put({ ...draft, scheduled_start: "2028-02-29T10:00" })).data.item.work_all_day, 0);
+});
+
+test("repeating work upgrades in place, persists a single deadline and remains owner scoped", async () => {
+  const app = setup({ DB: createFakeD1({ through: 14 }) });
+  const owner = await app.signIn("repeat-owner@example.test"), other = await app.signIn("repeat-other@example.test");
+  const id = uuid(7961), itemPath = `/api/items/${id}`;
+  const draft = { title: "Study", scheduled_start: "2028-02-29T10:38", duration_minutes: 77, due_date: "2028-03-01", due_time: "16:15" };
+  const rule = { frequency: "weekly", interval: 2, weekdays: [2, 4], until: "2028-03-30" };
+  const put = (body, cookie = owner.cookie) => app.call(itemPath, { method: "PUT", body, cookie });
+  assert.equal((await put(draft)).status, 200);
+  const before = (await app.call("/api/planner", { cookie: owner.cookie })).data;
+  assert.equal(before.work_repeat_supported, false);
+  assert.equal((await put({ ...draft, work_repeat: rule })).status, 409);
+
+  const migration = fs.readFileSync(path.join(repoRoot, "cloudflare/migrations/0015_work_repeat.sql"), "utf8");
+  app.env.DB.raw.exec(migration);
+  const upgraded = (await app.call(`/api/planner?since=${encodeURIComponent(before.planner_version)}`, { cookie: owner.cookie })).data;
+  assert.equal(upgraded.work_repeat_supported, true);
+  assert.equal(upgraded.items.length, 1);
+  assert.equal(upgraded.items[0].work_repeat, null);
+  for (const body of [
+    { ...draft, scheduled_start: null, work_repeat: rule },
+    { ...draft, work_repeat: { ...rule, until: "2028-02-28" } },
+    { ...draft, work_repeat: "not json" },
+  ]) assert.equal((await put(body)).status, 400);
+
+  const saved = await put({ ...draft, work_repeat: rule });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.deepEqual(Store.rowToTask(saved.data.item).workRepeat, rule);
+  assert.deepEqual(Store.rowToTask((await put(saved.data.item)).data.item).workRepeat, rule);
+  const olderSave = await put({ ...draft, title: "Study edited", scheduled_start: "2028-02-29T10:39" });
+  assert.deepEqual(Store.rowToTask(olderSave.data.item).workRepeat, rule);
+  assert.equal((await put({ ...draft, work_repeat: null }, other.cookie)).status, 404);
+  const complete = await app.call(itemPath, { method: "PATCH", cookie: owner.cookie, body: { completed: true } });
+  assert.deepEqual(Store.rowToTask(complete.data.item).workRepeat, rule);
+  const snapshot = (await app.call("/api/planner", { cookie: owner.cookie })).data;
+  assert.equal(snapshot.items.length, 1);
+  assert.equal(snapshot.items[0].due_date, draft.due_date);
+  assert.equal(snapshot.items[0].due_time, draft.due_time);
+  assert.equal((await put({ ...draft, work_repeat: null })).data.item.work_repeat, null);
+  assert.equal((await put({ ...draft, work_repeat: rule })).status, 200);
+  assert.equal((await put({ ...draft, scheduled_start: null })).data.item.work_repeat, null);
 });
 
 test("bulk overdue completion is owner-scoped, conditional, compact and preserves all other fields", async () => {
@@ -232,9 +274,9 @@ test("user A can't read or change user B's rows (replaces the Postgres RLS test)
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "PUT", cookie: a.cookie, body: { title: "A's task", class_id: uuid(10) } })).status, 200);
 
   const bView = await app.call("/api/planner", { cookie: b.cookie });
-  assert.match(bView.data.planner_version, /^4:[a-f0-9]{32}:\d+$/);
+  assert.match(bView.data.planner_version, /^8:[a-f0-9]{32}:\d+$/);
   const { planner_version, ...bPlanner } = bView.data;
-  assert.deepEqual(bPlanner, { classes: [], items: [], templates: [], resources: [], organization: { urgency_days: 2 }, goals: [], habits: [], habit_checkins: [], notes: [], work_alerts_supported: true, task_details_supported: true, settings_adoption_supported: true, bulk_completion_supported: true, all_day_work_supported: true, additional_work_alerts_supported: true });
+  assert.deepEqual(bPlanner, { classes: [], items: [], templates: [], resources: [], organization: { urgency_days: 2 }, goals: [], habits: [], habit_checkins: [], notes: [], work_alerts_supported: true, task_details_supported: true, settings_adoption_supported: true, bulk_completion_supported: true, all_day_work_supported: true, additional_work_alerts_supported: true, work_repeat_supported: true });
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "PUT", cookie: b.cookie, body: { title: "hijack" } })).status, 404);
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "PATCH", cookie: b.cookie, body: { completed: true } })).status, 404);
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "DELETE", cookie: b.cookie })).status, 200);
@@ -493,6 +535,37 @@ test("browser store: creating an account signs in, imports local tasks once, and
   assert.deepEqual(rows.map((row) => [row.title, row.priority, row.due_time, row.completed]), [["Essay", "high", "23:59", 1]]);
 });
 
+test("browser store imports a local repeat rule and reloads it as one signed-in task", async () => {
+  const app = setup(), storage = memoryStorage(), cookieJar = { value: null };
+  const client = () => browserStore(app, { cookieJar, storage }).store;
+  const local = client();
+  await local.init();
+  assert.equal(local.supportsWorkRepeat, true);
+  const rule = { frequency: "daily", interval: 3, count: 12 };
+  const draft = { title: "Study and review", scheduledStart: "2028-02-29T10:38", durationMinutes: 77, dueDate: "2028-03-01", dueTime: "16:15" };
+  await assert.rejects(local.upsertItem({ ...draft, scheduledStart: null, workRepeat: rule }), /choose a work date/i);
+  await local.upsertItem({ ...draft, workRepeat: rule });
+  const store = client();
+  await store.init();
+  const replay = store.listItems().find(item => item.title === draft.title);
+  assert.deepEqual(replay.workRepeat, rule);
+  await store.signUp("repeat-import@example.test", PASSWORD);
+  assert.equal(store.supportsWorkRepeat, true);
+  assert.equal(await store.importLocalTasks(), 2);
+
+  const account = client();
+  await account.init();
+  const matches = account.listItems().filter(item => item.title === draft.title);
+  assert.equal(matches.length, 1);
+  assert.deepEqual(matches[0].workRepeat, rule);
+  assert.equal(matches[0].dueDate, draft.dueDate);
+  assert.equal(matches[0].dueTime, draft.dueTime);
+  assert.equal(matches[0].durationMinutes, 77);
+  const cleared = await account.upsertItem({ ...matches[0], workRepeat: null });
+  assert.equal(cleared.workRepeat, null);
+  assert.equal(cleared.dueDate, draft.dueDate);
+});
+
 test("browser store: live messages from another device update the cache, and failed writes roll back", async () => {
   const app = setup();
   const a = await app.signIn("a@a.test");
@@ -559,7 +632,7 @@ test("10,000 tasks: 50 unchanged refreshes read only owner version, never planne
   app.env.DB.raw.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<10000)
     INSERT INTO items(id,user_id,title) SELECT 'budget-'||i, ?, 'Task '||i FROM n`).run(a.user.id);
   const initial = (await app.call("/api/planner", { cookie: a.cookie })).data;
-  assert.equal(initial.items.length, 10000); assert.match(initial.planner_version, /^4:[a-f0-9]{32}:\d+$/);
+  assert.equal(initial.items.length, 10000); assert.match(initial.planner_version, /^8:[a-f0-9]{32}:\d+$/);
   const queries = [], prepare = app.env.DB.prepare;
   app.env.DB.prepare = sql => { queries.push(sql); return prepare(sql); };
   for (let i=0; i<50; i++) {
@@ -615,7 +688,7 @@ test("a snapshot interleaved with a database write never acknowledges a stable v
   };
   const snapshot=(await app.call('/api/planner',{cookie:a.cookie})).data;
   assert.ok(injected); assert.equal(snapshot.planner_version,null);
-  assert.match((await app.call('/api/planner',{cookie:a.cookie})).data.planner_version,/^4:/);
+  assert.match((await app.call('/api/planner',{cookie:a.cookie})).data.planner_version,/^8:/);
 });
 
 test("browser unchanged refreshes skip collection scans and compact peer completion preserves fields",async()=>{

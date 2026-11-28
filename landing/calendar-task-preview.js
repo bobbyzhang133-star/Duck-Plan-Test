@@ -25,6 +25,9 @@
       return element;
     };
     const sourceKind = source => source?.dataset?.calendarKind || source?.dataset?.calendarTaskKind || (source?.dataset?.dayList === "due" ? "deadline" : source?.dataset?.dayList === "work" ? "work" : source?.dataset?.timedDeadlineGroup || source?.classList?.contains("deadline-chip") ? "deadline" : source?.classList?.contains("calendar-event-block") ? "work" : source?.closest?.("#daily-task-panel,#view-tasks") && source.closest(".daily-task-card,.all-task-row") ? "task" : "");
+    const sourceWorkDate = source => source?.dataset?.workOccurrenceDate
+      || source?.closest?.("[data-work-occurrence-date]")?.dataset.workOccurrenceDate
+      || (source?.dataset?.dayList === "work" ? source.dataset.summaryDate : null);
     function daySource(date, kind, phone = false) {
       const root = doc.querySelector("#view-calendar") || doc.querySelector("#planner-calendar");
       const sources = [...(root?.querySelectorAll("[data-day-list]") || [])]
@@ -43,7 +46,8 @@
       const root = doc.querySelector(`#view-${context.view}`) || doc.querySelector("#planner-calendar");
       return [...(root?.querySelectorAll("[data-edit-task],[data-calendar-preview-task],[data-calendar-drag-task]") || [])]
         .find(element => [element.dataset.editTask, element.dataset.calendarPreviewTask, element.dataset.calendarDragTask].some(id => String(id) === context.id)
-          && (!context.kind || sourceKind(element) === context.kind) && (!context.launcherClass || element.classList.contains(context.launcherClass)))
+          && (!context.kind || sourceKind(element) === context.kind) && (!context.launcherClass || element.classList.contains(context.launcherClass))
+          && (!context.workDate || sourceWorkDate(element) === context.workDate))
         || (context.returnGroup ? groupSource(context.returnGroup.key, context.returnGroup.date) : null)
         || (context.returnDayList ? daySource(context.returnDayList.date, context.returnDayList.kind, context.returnDayList.phone) : null);
     }
@@ -88,7 +92,8 @@
     }
     function render(context, task) {
       const fields = context.fields, info = host.classInfo?.(task) || {};
-      const timing = model.taskTiming(task);
+      const occurrence = context.workDate ? model.workForDate(task, context.workDate) || task : task;
+      const timing = model.taskTiming(occurrence);
       context.element.dataset.assignmentKind = ["deadline", "task"].includes(context.kind) ? context.kind : "work";
       if (context.kind === "task") context.element.dataset.taskTone = host.taskStatusTone?.(task, timing) || (task.completed ? "completed" : "neutral");
       context.element.style.setProperty("--course-color", info.color || "#d2a31f");
@@ -98,16 +103,20 @@
       fields.meta.style.setProperty("--calendar-preview-class-color", info.color || "var(--muted)");
       text(fields.status, context.busy ? context.pendingCompleted ? "Marking complete…" : "Marking incomplete…" : task.completed ? "Completed" : "Not completed");
       fields.status.dataset.completed = String(Boolean(task.completed));
-      text(fields.workValue, workLabel(timing, task));
+      text(fields.workValue, workLabel(timing, occurrence));
       fields.workValue.hidden = !timing.workStart; fields.addWork.hidden = Boolean(timing.workStart);
-      fields.reschedule.hidden = !timing.workStart;
+      fields.series.hidden = !task.workRepeat;
+      fields.reschedule.hidden = !timing.workStart || Boolean(task.workRepeat);
       const dueDate = timing.deadlineAt?.split("T")[0], dueTime = timing.deadlineAt?.split("T")[1];
       fields.dueValue.hidden = !dueDate; fields.addDue.hidden = Boolean(dueDate);
       text(fields.dueValue, dueDate ? `${(host.formatLongDate || (value => value))(dueDate)} · ${task.dueTime ? (host.formatTime || (value => value))(dueTime) : "End of day"}` : "No deadline");
       const warning = [timing.overdue ? "Overdue." : "", timing.plannedAfterDeadline ? "Work ends after the deadline." : ""].filter(Boolean).join(" ");
       text(fields.warning, warning); fields.warning.hidden = !warning;
       text(fields.notes, task.notes || ""); fields.notesSection.hidden = !String(task.notes || "").trim();
-      text(fields.complete, context.busy ? "Saving…" : task.completed ? "Mark incomplete" : "Mark complete");
+      text(fields.edit, task.workRepeat ? "Edit series" : "Edit");
+      text(fields.complete, context.busy ? "Saving…" : task.workRepeat
+        ? task.completed ? "Reopen series" : "Complete series"
+        : task.completed ? "Mark incomplete" : "Mark complete");
       for (const button of [fields.edit, fields.reschedule, fields.addWork, fields.addDue, fields.complete]) button.disabled = context.busy;
       if (context.busy) context.element.setAttribute("aria-busy", "true"); else context.element.removeAttribute("aria-busy");
     }
@@ -141,7 +150,9 @@
       try {
         await store.toggleComplete(task.id, context.pendingCompleted);
         if (!current(context) || context.closing) return;
-        host.showToast?.(context.pendingCompleted ? "Task completed." : "Task reopened.");
+        host.showToast?.(task.workRepeat
+          ? context.pendingCompleted ? "Work series completed." : "Work series reopened."
+          : context.pendingCompleted ? "Task completed." : "Task reopened.");
       } catch (error) {
         if (!current(context) || context.closing) return;
         text(context.fields.error, error.message || "Could not update this task. Try again.");
@@ -177,8 +188,8 @@
       const rows = new Map();
       for (const task of store.listItems()) {
         if (!task || task.completed || task.deleted || task.deleted_at) continue;
-        if ((kind === "work" ? model.scheduledParts(task)?.date : task.dueDate) !== date) continue;
-        rows.set(String(task.id), task);
+        const item = kind === "work" ? model.workForDate(task, date) : task.dueDate === date ? task : null;
+        if (item) rows.set(String(task.id), item);
       }
       const tasks = [...rows.values()].sort((a, b) => {
         const time = task => kind === "work" ? model.scheduledParts(task).time : task.dueTime || "24:00";
@@ -323,9 +334,10 @@
     }
     function open(taskID, source) {
       if (destroyed) return false;
-      const id = String(taskID), task = taskFor(id);
+      const id = String(taskID), task = taskFor(id), workDate = sourceWorkDate(source);
       if (!task) return false;
-      if (dialog && dialog.type !== "deadline-group" && current(dialog) && dialog.id === id && !dialog.closing) { sync(); return true; }
+      if (dialog && dialog.type !== "deadline-group" && current(dialog) && dialog.id === id &&
+        dialog.workDate === workDate && !dialog.closing) { sync(); return true; }
       close({ immediate: true, restoreFocus: false });
       const element = node("dialog", "calendar-task-preview");
       element.id = "calendar-task-preview"; element.tabIndex = -1;
@@ -337,6 +349,7 @@
       dismiss.type = "button"; dismiss.setAttribute("aria-label", "Close task preview");
       headingText.append(node("p", "calendar-preview-kicker", "Task details"), title, meta); heading.append(headingText, dismiss);
       const status = node("p", "calendar-preview-status"); status.id = "calendar-preview-status"; status.setAttribute("role", "status");
+      const series = node("p", "calendar-preview-status", "Repeating work. Edits and completion apply to the series.");
       const dates = node("dl", "calendar-preview-dates"), work = node("dd"), due = node("dd");
       const workValue = node("span"), dueValue = node("span"), addWork = node("button", "secondary-button calendar-preview-add", "Add work time"), addDue = node("button", "secondary-button calendar-preview-add", "Add due date");
       for (const [button, name] of [[addWork, "add-work"], [addDue, "add-due"]]) { button.type = "button"; button.id = `calendar-preview-${name}`; button.dataset.buttonIcon = "plus"; button.dataset.buttonTone = "quiet"; }
@@ -351,12 +364,12 @@
       edit.dataset.buttonTone = "quiet";
       reschedule.dataset.buttonIcon = "calendar-plus";
       completeButton.dataset.buttonIcon = "check";
-      actions.append(edit, reschedule, completeButton); card.append(heading, status, dates, warning, notesSection, error, actions); element.append(card);
-      const context = { id, source, kind: sourceKind(source), owner: ownerKey(), view: viewKey(), generation: ++generation, element,
+      actions.append(edit, reschedule, completeButton); card.append(heading, status, dates, series, warning, notesSection, error, actions); element.append(card);
+      const context = { id, source, workDate, kind: sourceKind(source), owner: ownerKey(), view: viewKey(), generation: ++generation, element,
         launcherClass: ["task-select", "task-edit", "schedule-item", "upcoming-item"].find(name => source?.classList?.contains(name)),
         returnGroup: source?.dataset?.timedDeadlineGroup ? { key: source.dataset.timedDeadlineGroup, date: source.dataset.deadlineDate } : null,
         returnDayList: source?.dataset?.dayList ? { date: source.dataset.summaryDate, kind: source.dataset.dayList, phone: Boolean(source.closest?.("#phone-week-strip")) } : null,
-        fields: { title, meta, status, work, due, workValue, dueValue, addWork, addDue, warning, notesSection, notes, error, edit, reschedule, complete: completeButton },
+        fields: { title, meta, status, work, due, workValue, dueValue, addWork, addDue, series, warning, notesSection, notes, error, edit, reschedule, complete: completeButton },
         busy: false, closing: false, anchor: motion?.capture?.(source) || null };
       dialog = context; render(context, task);
       show(context, dismiss, button => {

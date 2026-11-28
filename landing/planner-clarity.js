@@ -14,7 +14,11 @@
 
   function todaySummary() {
     const today = nowKey();
-    const items = tasks.filter((task) => task.dueDate === today || Model.scheduledParts(task)?.date === today);
+    const items = [];
+    for (const task of tasks) {
+      const work = Model.workForDate(task, today);
+      if (work || task.dueDate === today) items.push(work || task);
+    }
     const unfinished = items.filter((task) => !task.completed);
     const completed = items.length - unfinished.length;
     return { unfinished, total: items.length, completed, percent: items.length ? Math.round(completed / items.length * 100) : 0 };
@@ -48,7 +52,7 @@
       const parts = Model.scheduledParts(task);
       const allDay = Model.isAllDayWork(task);
       const time = allDay ? "<strong>All day</strong>" : `<strong>${formatTime(parts.time)}</strong><small>to ${formatTime(Model.scheduledEnd(task))}</small>`;
-      return `<button type="button" class="schedule-item" data-edit-task="${task.id}"><span class="schedule-time">${time}</span><span class="schedule-title"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)}${allDay ? "" : ` · ${task.durationMinutes} min`}</small></span><span class="schedule-open" aria-hidden="true">↗</span></button>`;
+      return `<button type="button" class="schedule-item" data-edit-task="${task.id}"${task.workRepeat ? ` data-work-occurrence-date="${parts.date}"` : ""}><span class="schedule-time">${time}</span><span class="schedule-title"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)}${allDay ? "" : ` · ${task.durationMinutes} min`}${task.workRepeat ? " · Repeats" : ""}</small></span><span class="schedule-open" aria-hidden="true">↗</span></button>`;
     }).join("") : '<div class="schedule-empty"><p>No work blocks scheduled today.</p><button class="text-link" type="button" data-open-planner="day">Choose a time in the calendar →</button></div>';
     document.querySelector("#daily-target-copy").textContent = `Daily target: ${completed} of ${dailyTarget} tasks`;
     const targetStatus = document.querySelector("#daily-target-status");
@@ -58,7 +62,7 @@
     focusChoice.value = focusPreference.date === today && pending.some((task) => task.id === focusPreference.id) ? focusPreference.id : "";
     focusChoice.disabled = pending.length === 0;
     const week = Model.datesForView("week", today);
-    const weekTasks = tasks.filter((task) => week.includes(task.dueDate) || week.includes(Model.scheduledParts(task)?.date));
+    const weekTasks = tasks.filter(task => week.includes(task.dueDate) || week.some(date => Model.isWorkScheduledOn(task, date)));
     const done = weekTasks.filter((task) => task.completed).length;
     const upcoming = tasks.filter((task) => !task.completed && task.dueDate > today && week.includes(task.dueDate)).length;
     document.querySelector("#weekly-recap").innerHTML = `<p><strong>${done}</strong><span>of ${weekTasks.length} tasks completed</span></p><p><strong>${upcoming}</strong><span>upcoming deadlines this week</span></p><span class="recap-context">Based on tasks planned this week.</span>`;

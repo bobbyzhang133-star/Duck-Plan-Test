@@ -20,9 +20,9 @@
     <link rel="stylesheet" href="./phone-navigation.css?v=phone-navigation-20261112" />
     <link rel="stylesheet" href="./calendar-library-tabs.css?v=template-library-20261113" />
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
-    <link rel="stylesheet" href="./calendar-date-clarity.css?v=schedule-alerts-20261127" />
+    <link rel="stylesheet" href="./calendar-date-clarity.css?v=repeat-work" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=independent-timing-tints-20261126" />
-    <link rel="stylesheet" href="./task-editor.css?v=work-time-wheel" />
+    <link rel="stylesheet" href="./task-editor.css?v=repeat-work" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
     <link rel="stylesheet" href="./planner-actions.css?v=mobile-ui-20261124" />
     <meta name="application-name" content="DuckPlan" />
@@ -264,6 +264,38 @@
           </div>
           <input name="durationMinutes" type="hidden" value="60" />
           <p class="field-help" id="work-range-help">Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.</p>
+          <div class="work-repeat">
+            <label class="work-repeat-choice"><span>Repeat</span><select name="workRepeatPreset" aria-describedby="work-repeat-help">
+              <option value="">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="custom">Custom…</option>
+            </select></label>
+            <div id="work-repeat-custom" class="work-repeat-custom" hidden>
+              <div class="work-repeat-pair">
+                <label>Every<input name="workRepeatInterval" type="number" min="1" max="99" step="1" inputmode="numeric" value="1" /></label>
+                <label>Frequency<select name="workRepeatFrequency"><option value="daily">Days</option><option value="weekly">Weeks</option><option value="monthly">Months</option><option value="yearly">Years</option></select></label>
+              </div>
+              <fieldset id="work-repeat-weekdays" hidden><legend>Repeat on</legend>
+                <div class="work-repeat-days">
+                  <label><input type="checkbox" name="workRepeatDay" value="1" aria-label="Monday" /><span aria-hidden="true">M</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="2" aria-label="Tuesday" /><span aria-hidden="true">T</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="3" aria-label="Wednesday" /><span aria-hidden="true">W</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="4" aria-label="Thursday" /><span aria-hidden="true">T</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="5" aria-label="Friday" /><span aria-hidden="true">F</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="6" aria-label="Saturday" /><span aria-hidden="true">S</span></label>
+                  <label><input type="checkbox" name="workRepeatDay" value="0" aria-label="Sunday" /><span aria-hidden="true">S</span></label>
+                </div>
+              </fieldset>
+              <label>Ends<select name="workRepeatEnd"><option value="">Does not end</option><option value="until">On a date</option><option value="count">After a number of sessions</option></select></label>
+              <label id="work-repeat-until" hidden>Last date<input name="workRepeatUntil" type="date" /></label>
+              <label id="work-repeat-count" hidden>Number of sessions<input name="workRepeatCount" type="number" min="1" max="730" step="1" inputmode="numeric" value="10" /></label>
+            </div>
+            <p id="work-repeat-help" class="field-help" hidden></p>
+          </div>
           <button type="button" class="text-link work-clear-button" data-clear-work-time>Clear work time</button>
         </fieldset>
       </details>
@@ -306,15 +338,16 @@
     <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-message"></span><button type="button" id="toast-action" hidden></button></div>
     <aside class="completion-note" id="completion-note" role="status" aria-live="polite" hidden><div class="completion-note-duck" data-duck-state="celebrating" aria-hidden="true"></div><div><strong>Today’s plan is complete!</strong><p id="completion-note-copy"></p></div><button type="button" id="dismiss-celebration" aria-label="Dismiss celebration">×</button></aside>
     <div class="completion-effects" id="completion-effects" aria-hidden="true"></div>
-    <script src="./planner-model.js?v=schedule-alerts-20261127"></script>
+    <script src="./work-repeat.js?v=1"></script>
+    <script src="./planner-model.js?v=repeat-work"></script>
     <script src="./work-time-range.js?v=work-time-wheel"></script>
     <script src="./calendar-viewport.js?v=immediate-working-spring-20261119"></script>
     <script src="./calendar-swipe.js?v=calendar-swipe-20261120-final"></script>
-    <script src="./calendar-date-presentation.js?v=schedule-alerts-20261127"></script>
+    <script src="./calendar-date-presentation.js?v=repeat-work"></script>
     <script src="./planner-ui.js?v=full-day-calendar-20261114"></script>
     <script src="./ical-parser.js"></script>
     <script src="./cloud-config.js"></script>
-    <script src="./planner-store.js?v=schedule-alerts-20261127"></script>
+    <script src="./planner-store.js?v=repeat-work"></script>
     <script src="./ui-expansion-motion.js?v=expand-close-final-20261123"></script>
     <script src="./planner-library.js?v=launcher-transitions-20261124"></script>
     <script src="./calendar-library-tabs.js?v=expand-close-final-20261123"></script>
@@ -329,7 +362,7 @@
     <script src="./motion-tokens.js?v=content-morph-20261115"></script>
     <script src="./view-transitions.js?v=fluid-slide-20261113"></script>
     <script src="./popup-motion.js?v=optional-timing-20261126"></script>
-    <script src="./calendar-task-preview.js?v=schedule-alerts-20261127"></script>
+    <script src="./calendar-task-preview.js?v=repeat-work"></script>
     <script src="./page-navigation-feedback.js?v=two-button-rules-1"></script>
     <script src="./button-interactions.js?v=local-buttons-1"></script>
     <script src="./phone-navigation.js?v=phone-navigation-20261112"></script>
@@ -344,12 +377,13 @@
     <script src="./task-list-groups.js?v=task-categories-20261122"></script>
     <script src="./task-pages.js?v=large-task-lists-20261125"></script>
     <script src="./work-time-wheel.js?v=1"></script>
-    <script src="./app.js?v=work-time-wheel"></script>
+    <script src="./work-repeat-editor.js?v=1"></script>
+    <script src="./app.js?v=repeat-work"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=schedule-alerts-20261127"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
-    <script src="./planner-presentation.js?v=optional-timing-20261126"></script>
+    <script src="./planner-presentation.js?v=repeat-work"></script>
     <script src="./duck-interactions.js?v=bulk-overdue-20261124"></script>
-    <script src="./planner-clarity.js?v=work-time-wheel"></script>
+    <script src="./planner-clarity.js?v=repeat-work"></script>
   </body>
 </html>

@@ -109,6 +109,33 @@ test("daily Work lists are read-only, chronological and independent of the deadl
   assert.equal(f.calls.length, 0); assert.equal(f.editors.length, 0);
 });
 
+test("a repeating work preview keeps the clicked date and edits or completes the original series", async () => {
+  const f = fixture();
+  const date = "2030-05-08";
+  f.replaceTask("alpha", { workRepeat: { frequency: "weekly", interval: 1 } });
+  f.source.dataset = { dayList: "work", summaryDate: date };
+  assert.equal(f.api.openDayList(date, "work", f.source), true);
+  const work = f.dialog().querySelector("[data-deadline-preview-task]");
+  assert.equal(work.dataset.deadlinePreviewTask, "alpha");
+  f.dialog().fire("click", { target: work });
+  const text = f.dialog().querySelector(".calendar-preview-dates").textContent;
+  assert.match(text, /short:2030-05-08 · time:23:30–short:2030-05-09 · time:01:00/);
+  assert.match(text, /long:2030-05-02 · time:00:00/);
+  assert.equal(f.button("edit").textContent, "Edit series");
+  assert.equal(f.button("reschedule").hidden, true);
+  assert.equal(f.button("complete").textContent, "Complete series");
+  f.click("edit");
+  assert.equal(f.editors[0].id, "alpha");
+  assert.equal(f.editors[0].scheduledStart, undefined);
+  f.api.open("alpha", f.source);
+  const completion = f.click("complete");
+  assert.deepEqual(f.calls, [{ id: "alpha", completed: true, owner: "A" }]);
+  f.pending[0].resolve();
+  await completion;
+  assert.equal(f.button("complete").textContent, "Reopen series");
+  assert.equal(f.tasks[0].scheduledStart, "2030-05-01T23:30");
+});
+
 test("daily Due lists include timed and date-only deadlines, update live and keep an honest empty state", () => {
   const f = fixture(); f.source.dataset = { dayList: "due", summaryDate: "2030-05-02" };
   f.replaceTask("beta", { dueDate: "2030-05-02", dueTime: "" });

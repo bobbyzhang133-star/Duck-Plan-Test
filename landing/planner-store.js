@@ -1,9 +1,10 @@
 (function plannerStoreFactory(root, factory) {
   const alerts = () => typeof module === "object" && module.exports ? require("./work-alerts.js") : root.DuckWorkAlerts;
-  const api = factory(alerts);
+  const repeat = () => typeof module === "object" && module.exports ? require("./work-repeat.js") : root.DuckWorkRepeat;
+  const api = factory(alerts, repeat);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DuckPlannerStore = api;
-})(typeof window !== "undefined" ? window : globalThis, function buildPlannerStore(alerts) {
+})(typeof window !== "undefined" ? window : globalThis, function buildPlannerStore(alerts, repeat) {
   // The only code that reads or writes planner data. Signed in to the DuckPlan Worker (cloudflare/),
   // data lives in Cloudflare D1; otherwise it stays in localStorage so the demo keeps working.
   const TASKS_KEY = "duckplan-demo-tasks-v1";
@@ -45,6 +46,11 @@
   function classToRow(item) {
     return { id: item.id, name: item.name, teacher: item.teacher || null, period: item.period || null, color: item.color, code: item.code || null, archived: Boolean(item.archived) };
   }
+  function normalizeWorkRepeat(value, scheduledStart) {
+    if (value == null) return null;
+    if (!scheduledStart) throw new Error("Choose a work date before setting Repeat.");
+    return repeat().normalize(typeof value === "string" ? JSON.parse(value) : value, scheduledStart.slice(0, 10));
+  }
   function rowToTask(row) {
     const details = row.task_details != null ? normalizeTaskDetails(row.task_details) : null;
     const workAlerts = row.work_alerts != null ? normalizeWorkAlerts(row.work_alerts) : null;
@@ -56,6 +62,7 @@
       priority: capitalize(row.priority) || "Medium", dueDate: row.due_date || "", dueTime: row.due_time ? row.due_time.slice(0, 5) : "",
       scheduledStart: row.scheduled_start ? row.scheduled_start.slice(0, 16) : null, scheduledEnd: null,
       ...(row.work_all_day != null ? { workAllDay: row.work_all_day === 1 || row.work_all_day === true } : {}),
+      ...(Object.hasOwn(row, "work_repeat") ? { workRepeat: normalizeWorkRepeat(row.work_repeat, row.scheduled_start) } : {}),
       durationMinutes: Number(row.duration_minutes || 45), completed: Boolean(row.completed), source: row.source || "manual",
       axisMissing: Boolean(row.axis_missing), schemaVersion: 2,
       ...(row.deleted_at ? { deleted_at: row.deleted_at } : {}),
@@ -69,11 +76,13 @@
     const details = taskDetailsForTask(task);
     const workAlerts = task.workAlerts == null ? task.workAlerts : normalizeWorkAlerts(task.workAlerts);
     const { extras, ...primaryAlerts } = workAlerts || {};
+    const workRepeat = normalizeWorkRepeat(task.workRepeat, task.scheduledStart);
     return {
       id: task.id, class_id: task.classId || null, type: task.type || "task", title: task.title, notes: task.notes || "",
       priority: String(task.priority || "Medium").toLowerCase(), due_date: task.dueDate || null, due_time: task.dueTime || null,
       scheduled_start: task.scheduledStart || null, duration_minutes: Number(task.durationMinutes || 45), completed: Boolean(task.completed),
       ...(Object.hasOwn(task, "workAllDay") ? { work_all_day: task.workAllDay === true } : {}),
+      ...(Object.hasOwn(task, "workRepeat") ? { work_repeat: workRepeat ? JSON.stringify(workRepeat) : null } : {}),
       importance: task.importance || null, urgency: task.urgency || "auto",
       ...(workAlerts !== undefined ? { work_alerts: workAlerts === null ? null : JSON.stringify(primaryAlerts), additional_work_alerts: extras ? JSON.stringify(extras) : null } : {}),
       ...(details !== undefined ? { task_details: details === null ? null : JSON.stringify(details) } : {}),
@@ -431,7 +440,8 @@
         if (plannerVersion && data.unchanged === true && data.planner_version === plannerVersion) return { unchanged: true };
         const { classes, items, templates, resources, organization, goals, habits, habit_checkins, notes, work_alerts_supported, task_details_supported, settings_adoption_supported, bulk_completion_supported } = data;
         return { classes: classes.map(rowToClass), tasks: items.map(rowToTask), templates: (templates || []).map(rowToTemplate), resources: (resources || []).map(rowToResource), organization: organizationPreferences(organization || {}), organizationAvailable: Array.isArray(templates) && Array.isArray(resources) && Boolean(organization),
-          goals: (goals || []).map(rowToGoal), habits: (habits || []).map(rowToHabit), habitCheckins: (habit_checkins || []).map(rowToHabitCheckin), notes: (notes || []).map(rowToNote), personalAvailable: [goals, habits, habit_checkins, notes].every(Array.isArray), workAlertsAvailable: work_alerts_supported === true, additionalWorkAlertsAvailable: data.additional_work_alerts_supported === true, taskDetailsAvailable: task_details_supported === true, settingsAdoptionAvailable: settings_adoption_supported === true, bulkCompletionAvailable: bulk_completion_supported === true, allDayWorkAvailable: data.all_day_work_supported === true, plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
+          goals: (goals || []).map(rowToGoal), habits: (habits || []).map(rowToHabit), habitCheckins: (habit_checkins || []).map(rowToHabitCheckin), notes: (notes || []).map(rowToNote), personalAvailable: [goals, habits, habit_checkins, notes].every(Array.isArray), workAlertsAvailable: work_alerts_supported === true, additionalWorkAlertsAvailable: data.additional_work_alerts_supported === true, taskDetailsAvailable: task_details_supported === true, settingsAdoptionAvailable: settings_adoption_supported === true, bulkCompletionAvailable: bulk_completion_supported === true, allDayWorkAvailable: data.all_day_work_supported === true,
+          workRepeatAvailable: data.work_repeat_supported === true, plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
       },
       acceptSnapshot: snapshot => { plannerVersion = snapshot.plannerVersion || null; },
       saveTask: (task, state) => {
@@ -440,6 +450,7 @@
         if (state.additionalWorkAlertsAvailable !== true) delete row.additional_work_alerts;
         if (state.taskDetailsAvailable !== true) delete row.task_details;
         if (state.allDayWorkAvailable !== true) delete row.work_all_day;
+        if (state.workRepeatAvailable !== true) delete row.work_repeat;
         return api("PUT", `/items/${encodeURIComponent(task.id)}`, row);
       },
       adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings`, body),
@@ -1037,6 +1048,7 @@
       get supportsWorkAlerts() { return backend.mode === "local" || state.workAlertsAvailable === true; },
       get supportsAdditionalWorkAlerts() { return backend.mode === "local" || state.additionalWorkAlertsAvailable === true; },
       get supportsAllDayWork() { return backend.mode === "local" || state.allDayWorkAvailable === true; },
+      get supportsWorkRepeat() { return backend.mode === "local" || state.workRepeatAvailable === true; },
       get supportsTaskDetails() { return backend.mode === "local" || state.taskDetailsAvailable === true; },
       get supportsSettingsAdoption() { return backend.mode === "cloud" && state.settingsAdoptionAvailable === true; },
       get settingsSyncError() { return settingsSyncError; },
@@ -1164,6 +1176,12 @@
         const next = { completed: false, importance: null, urgency: "auto", ...task, id: task.id || newId(), schemaVersion: 2 };
         if (!Object.hasOwn(task, "workAllDay") && existing?.workAllDay && next.scheduledStart === existing.scheduledStart) next.workAllDay = true;
         if (next.workAllDay && !this.supportsAllDayWork) throw new Error("All-day work requires a planner server update.");
+        if (!Object.hasOwn(task, "workRepeat") && existing?.workRepeat != null) {
+          const sameAnchor = next.scheduledStart?.slice(0, 10) === existing.scheduledStart?.slice(0, 10);
+          next.workRepeat = sameAnchor ? existing.workRepeat : null;
+        }
+        if (Object.hasOwn(next, "workRepeat")) next.workRepeat = normalizeWorkRepeat(next.workRepeat, next.scheduledStart);
+        if (next.workRepeat && !this.supportsWorkRepeat) throw new Error("Repeating work requires a planner server update.");
         if (task.taskDetails === undefined && existing?.taskDetails != null) next.taskDetails = existing.taskDetails;
         if (!Object.hasOwn(task, "workAlerts") && existing?.workAlerts !== undefined) next.workAlerts = existing.workAlerts;
         if (taskDetailsForTask(task) === undefined && existing?.taskDetails !== undefined) {
@@ -1344,6 +1362,7 @@
         if (!this.supportsWorkAlerts && localState.tasks.some(task => task.workAlerts != null)) throw new Error("This server can't import your work alarm and notification settings yet. They will stay safely in this browser.");
         if (!this.supportsAdditionalWorkAlerts && localState.tasks.some(task => task.workAlerts?.extras)) throw new Error("This server can't import multiple alerts per task yet. They will stay safely in this browser.");
         if (!this.supportsAllDayWork && localState.tasks.some(task => task.workAllDay)) throw new Error("All-day work requires a planner server update before importing.");
+        if (!this.supportsWorkRepeat && localState.tasks.some(task => task.workRepeat)) throw new Error("Repeating work requires a planner server update before importing.");
         if (!this.supportsTaskDetails && localState.tasks.some(task => taskDetailsForTask(task) != null)) throw new Error("This server can't import your logged time and deadline reminder settings yet. They will stay safely in this browser.");
         if (!this.supportsPersonal && (localState.goals.length || localState.habits.length || localState.habitCheckins.length || localState.notes.length)) throw new Error("This server can't import your saved goals, habits and notes yet. They will stay safely in this browser.");
         if (!this.supportsOrganization && (localState.templates.length || localState.resources.length || organizationTasks || localState.organizationConfigured)) throw new Error("This server can't import your organization data yet. It will stay safely in this browser.");

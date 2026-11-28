@@ -102,7 +102,7 @@
     document.querySelector("#dashboard-upcoming-list").innerHTML = overdueMarkup + (upcoming.length ? upcoming.map((task) => `<button type="button" class="upcoming-item" data-edit-task="${task.id}"><span class="upcoming-date"><strong>${dateObject(task.dueDate).getDate()}</strong><small>${new Intl.DateTimeFormat(undefined, {month:"short"}).format(dateObject(task.dueDate))}</small></span><span class="upcoming-copy"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${formatTime(task.dueTime)}</small></span><span aria-hidden="true">↗</span></button>`).join("") : '<p class="section-helper">No upcoming deadlines. You have room to plan ahead.</p>');
     const week = Model.datesForView("week", today);
     document.querySelector("#dashboard-week-strip").innerHTML = week.map((date) => {
-      const dayTasks = tasks.filter((task) => task.dueDate === date || Model.scheduledParts(task)?.date === date);
+      const dayTasks = tasks.filter(task => task.dueDate === date || Model.isWorkScheduledOn(task, date));
       const remaining = dayTasks.filter((task) => !task.completed).length;
       const weekday = new Intl.DateTimeFormat(undefined, {weekday:"short"}).format(dateObject(date));
       const weekend = [0, 6].includes(dateObject(date).getDay());

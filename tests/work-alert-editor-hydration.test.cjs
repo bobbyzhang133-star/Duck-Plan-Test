@@ -42,6 +42,8 @@ function fixture() {
       context.additionalAlertDraft = structuredClone(context.taskAlertPreferences.extras || { alarm: [], notification: [] });
     },
     workTimeEditor: { read: () => WorkRange.read(formValues) },
+    workRepeatEditor: { read: () => null },
+    store: { supportsWorkRepeat: true },
     renderTaskAlertFields() { renders += 1; },
     FormData: class { constructor(form) { this.values = form.values; } get(name) { return this.values[name] ?? ""; } },
     async saveTaskWithAlerts(task) { writes.push(structuredClone(task)); return task; },

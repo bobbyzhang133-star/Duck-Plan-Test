@@ -140,6 +140,7 @@ const els = {
 };
 
 const workTimeEditor = window.DuckWorkTimeRange.createEditor(els.form);
+const workRepeatEditor = window.DuckWorkRepeatEditor.create(els.form);
 const calendarViewport = window.DuckCalendarViewport?.create({ calendar: els.calendar });
 
 const calendarDates = window.DuckCalendarDatePresentation.create({
@@ -537,7 +538,7 @@ function taskDateMarkup(task, { showDue = true } = {}) {
   const scheduled = Model.scheduledParts(task);
   const dueTime = task.dueTime ? /^([01]\d|2[0-3]):[0-5]\d$/.test(task.dueTime) ? formatTime(task.dueTime) : "Time unavailable" : "End of day";
   const due = task.dueDate ? `${taskCardDateText(task.dueDate)} · ${dueTime}` : "No deadline";
-  const work = scheduled ? `${taskCardDateText(scheduled.date, { relative: true })} · ${taskScheduleText(task)}` : "Not scheduled";
+  const work = scheduled ? `${taskCardDateText(scheduled.date, { relative: true })} · ${taskScheduleText(task)}${task.workRepeat ? " · Repeats" : ""}` : "Not scheduled";
   const showWork = Boolean(scheduled || !showDue || !task.dueDate);
   const warningIcon = '<svg class="task-status-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 14 13H2L8 2Z"/><path d="M8 6v3M8 11h.01"/></svg>';
   return `<span class="task-date-stack">${showDue ? `<span class="task-date-line task-date-due"${task.dueDate ? " data-has-deadline" : ""}>${taskDateIcon("due")}<span class="task-date-label">Due</span><span class="task-date-value">${safeText(due)}</span></span>` : ""}${showWork ? `<span class="task-date-line task-date-work">${taskDateIcon("work")}<span class="task-date-label">Work</span><span class="task-date-value">${safeText(work)}</span></span>` : ""}</span>${timing.overdue || timing.plannedAfterDeadline ? `<span class="task-timing-badges">${timing.overdue ? `<span class="task-overdue-label">${warningIcon}Past deadline</span>` : ""}${timing.plannedAfterDeadline ? `<span class="task-plan-warning">${warningIcon}Work after deadline</span>` : ""}</span>` : ""}`;
@@ -545,7 +546,7 @@ function taskDateMarkup(task, { showDue = true } = {}) {
 
 function taskRescheduleMarkup(task) {
   return Model.taskTiming(task).plannedAfterDeadline
-    ? `<button class="text-link task-reschedule" type="button" data-button-icon="calendar-plus" data-reschedule-task="${safeAttribute(task.id)}" aria-label="Reschedule work for ${safeAttribute(task.title)}">Reschedule work</button>` : "";
+    ? `<button class="text-link task-reschedule" type="button" data-button-icon="calendar-plus" data-reschedule-task="${safeAttribute(task.id)}" aria-label="${task.workRepeat ? "Edit work series" : "Reschedule work"} for ${safeAttribute(task.title)}">${task.workRepeat ? "Edit work series" : "Reschedule work"}</button>` : "";
 }
 
 function priorityBadge(task) {
@@ -563,9 +564,10 @@ function taskStatusTone(task, timing = Model.taskTiming(task)) {
 function taskCardMarkup(task, mode = "daily") {
   const info = classInfo(task);
   const timing = Model.taskTiming(task);
-  return `<article class="daily-task-card ${task.completed ? "completed" : ""} ${task.id === selectedTaskId ? "selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${info.color};--course-soft:${info.soft}" data-task-card="${safeAttribute(task.id)}" data-task-tone="${taskStatusTone(task, timing)}">
+  const occurrence = task.workRepeat && Model.scheduledParts(task)?.date;
+  return `<article class="daily-task-card ${task.completed ? "completed" : ""} ${task.id === selectedTaskId ? "selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${info.color};--course-soft:${info.soft}" data-task-card="${safeAttribute(task.id)}" data-task-tone="${taskStatusTone(task, timing)}"${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
     <input class="task-check" type="checkbox" data-task-id="${safeAttribute(task.id)}" ${task.completed ? "checked" : ""} aria-label="Mark ${safeAttribute(task.title)} complete" />
-    <button class="task-select" type="button" data-edit-task="${safeAttribute(task.id)}" ${task.completed ? "" : `draggable="true" data-drag-task="${safeAttribute(task.id)}"`} aria-describedby="task-scheduling-instructions"><span class="task-title">${safeText(task.title)}</span><span class="task-meta"><span class="category-tag"><span class="course-dot"></span>${safeText(info.name)}</span>${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</span>${taskDateMarkup(task)}</button>
+    <button class="task-select" type="button" data-edit-task="${safeAttribute(task.id)}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${safeAttribute(task.id)}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span><span class="task-meta"><span class="category-tag"><span class="course-dot"></span>${safeText(info.name)}</span>${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</span>${taskDateMarkup(task)}</button>
     <button class="task-edit" type="button" data-edit-task="${safeAttribute(task.id)}" aria-label="View details for ${safeAttribute(task.title)}">•••</button>
     ${taskRescheduleMarkup(task)}
   </article>`;
@@ -625,7 +627,7 @@ function renderDailyPlan() {
   window.DuckExpansionMotion?.settleWithin(els.taskPanel);
   renderOverdueActions();
   const groups = Model.groupForDate(tasks, selectedDate, nowKey());
-  const todayItems = tasks.filter(task => task.dueDate === selectedDate || Model.scheduledParts(task)?.date === selectedDate);
+  const todayItems = tasks.filter(task => task.dueDate === selectedDate || Model.isWorkScheduledOn(task, selectedDate));
   const completed = todayItems.filter((task) => task.completed).length;
   const percent = todayItems.length ? Math.round((completed / todayItems.length) * 100) : 0;
   els.selectedDayLabel.textContent = dayRelationship(selectedDate);
@@ -664,9 +666,10 @@ function renderDailyPlan() {
 function allTaskMarkup(task) {
   const info = classInfo(task);
   const timing = Model.taskTiming(task);
-  return `<article class="all-task-row ${task.completed ? "completed" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${info.color};--course-soft:${info.soft}" data-task-tone="${taskStatusTone(task, timing)}">
+  const occurrence = task.workRepeat && Model.scheduledParts(task)?.date;
+  return `<article class="all-task-row ${task.completed ? "completed" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${info.color};--course-soft:${info.soft}" data-task-tone="${taskStatusTone(task, timing)}"${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
     <input class="task-check" type="checkbox" data-task-id="${safeAttribute(task.id)}" ${task.completed ? "checked" : ""} aria-label="Mark ${safeAttribute(task.title)} complete" />
-    <button class="task-select" type="button" data-edit-task="${safeAttribute(task.id)}" ${task.completed ? "" : `draggable="true" data-drag-task="${safeAttribute(task.id)}"`} aria-describedby="task-scheduling-instructions"><span class="task-title">${safeText(task.title)}</span><span class="task-meta"><span class="category-tag"><span class="course-dot"></span>${safeText(info.name)}</span>${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</span>${taskDateMarkup(task, { showDue: false })}</button>
+    <button class="task-select" type="button" data-edit-task="${safeAttribute(task.id)}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${safeAttribute(task.id)}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span><span class="task-meta"><span class="category-tag"><span class="course-dot"></span>${safeText(info.name)}</span>${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</span>${taskDateMarkup(task, { showDue: false })}</button>
     <span class="task-due"${task.dueDate ? " data-has-deadline" : ""}><strong>${task.dueDate ? formatShortDate(task.dueDate) : "No due date"}</strong><small>${task.dueDate ? task.dueTime ? formatTime(task.dueTime) : "End of day" : ""}</small></span>
     <button class="task-edit" type="button" data-edit-task="${safeAttribute(task.id)}" aria-label="View details for ${safeAttribute(task.title)}">•••</button>
     ${taskRescheduleMarkup(task)}
@@ -678,12 +681,13 @@ function renderAllTasks() {
   const searched = sorted.filter(task => !searchTerm || `${task.title} ${classInfo(task).name}`.toLowerCase().includes(searchTerm));
   const matches = (task, filter) => {
     const workDate = Model.scheduledParts(task)?.date;
-    if (filter === "today") return (task.dueDate === nowKey() || workDate === nowKey()) && !task.completed;
+    if (filter === "today") return (task.dueDate === nowKey() || Model.isWorkScheduledOn(task, nowKey())) && !task.completed;
     if (filter === "upcoming") return (task.dueDate > nowKey() || workDate > nowKey()) && !task.completed;
     if (filter === "done") return task.completed;
     return !task.completed;
   };
-  const filtered = searched.filter(task => matches(task, currentFilter));
+  const filtered = searched.filter(task => matches(task, currentFilter))
+    .map(task => currentFilter === "today" && task.workRepeat ? Model.workForDate(task, nowKey()) || task : task);
   document.querySelectorAll("[data-task-filter-count]").forEach(element => {
     element.textContent = searched.filter(task => matches(task, element.dataset.taskFilterCount)).length;
   });
@@ -1035,14 +1039,19 @@ function renderTimeline(dates) {
     const currentTimeLine = date === nowKey() && currentMinutes >= startHour * 60 && currentMinutes < endHour * 60
       ? `<div class="current-time-line" style="top:${((currentMinutes - startHour * 60) / 60) * hourHeight}px" aria-hidden="true"><span></span></div>`
       : "";
-    const scheduled = tasks.filter((task) => Model.scheduledParts(task)?.date === date && !task.completed && !Model.isAllDayWork(task));
+    const scheduled = tasks.filter(task => !task.completed && !Model.isAllDayWork(task))
+      .map(task => Model.workForDate(task, date)).filter(Boolean);
     const deadlineGroups = calendarDates.timedDeadlineGroups(tasks, date, { hourHeight });
     const workEvents = layoutEvents(scheduled, { hourHeight });
     const overlapsDeadline = (event, group) => event.top < group.bottom + 2 && event.top + event.height > group.top - 2;
     const events = workEvents.map(({ task, top, height, left, width, stack, overlapping }) => {
       const info = classInfo(task);
       const timing = Model.taskTiming(task);
-      return `<button type="button" class="calendar-event-block ${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? "is-short " : ""}${task.id === selectedTaskId ? "selected" : ""}" data-select-task="${task.id}" data-edit-task="${task.id}" data-calendar-kind="work" data-calendar-drag-task="${task.id}" data-overlapping-work="${overlapping}" aria-label="${safeText(`Work session: ${task.title}. ${taskScheduleText(task)}${timing.plannedAfterDeadline ? ". Work ends after deadline" : ""}`).replaceAll('"', "&quot;")}" aria-describedby="calendar-drag-instructions" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || 'initial'};--work-stack:${stack};top:${top}px;height:${height}px;left:${left}%;width:${width}%"><strong>${safeText(task.title)}</strong><small>${formatTime(Model.scheduledParts(task).time)}</small>${timing.plannedAfterDeadline ? '<span class="calendar-work-warning" aria-hidden="true">!</span>' : ""}</button>`;
+      const workAttributes = task.workRepeat
+        ? `data-work-occurrence-date="${date}"`
+        : `data-calendar-drag-task="${task.id}" aria-describedby="calendar-drag-instructions"`;
+      const workLabel = task.workRepeat ? "Repeating work session" : "Work session";
+      return `<button type="button" class="calendar-event-block ${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? "is-short " : ""}${task.id === selectedTaskId ? "selected" : ""}" data-select-task="${task.id}" data-edit-task="${task.id}" data-calendar-kind="work" ${workAttributes} data-overlapping-work="${overlapping}" aria-label="${safeText(`${workLabel}: ${task.title}. ${taskScheduleText(task)}${timing.plannedAfterDeadline ? ". Work ends after deadline" : ""}`).replaceAll('"', "&quot;")}" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || 'initial'};--work-stack:${stack};top:${top}px;height:${height}px;left:${left}%;width:${width}%"><strong>${safeText(task.title)}</strong><small>${formatTime(Model.scheduledParts(task).time)}</small>${timing.plannedAfterDeadline ? '<span class="calendar-work-warning" aria-hidden="true">!</span>' : ""}</button>`;
     }).join("");
     const timedDeadlines = deadlineGroups.map(group => {
       const overlapsWork = workEvents.some(event => overlapsDeadline(event, group));
@@ -1063,10 +1072,15 @@ function renderMonth(dates) {
   return calendarDates.month(tasks, dates, selectedDate);
 }
 function relevantCalendarMinutes(dates) {
-  const work = tasks
-    .filter((task) => dates.includes(Model.scheduledParts(task)?.date) && !task.completed && !Model.isAllDayWork(task))
-    .map((task) => Model.scheduledParts(task))
-    .filter(Boolean);
+  const work = [];
+  for (const task of tasks) {
+    if (task.completed || Model.isAllDayWork(task)) continue;
+    const start = Model.scheduledParts(task);
+    if (!start) continue;
+    for (const date of dates) {
+      if (Model.isWorkScheduledOn(task, date)) work.push({ date, minutes: start.minutes });
+    }
+  }
   const deadlines = dates.flatMap(date => calendarDates.timedDeadlineGroups(tasks, date)
     .flatMap(group => group.entries.map(entry => ({ date, minutes: entry.minutes }))));
   const scheduled = [...work, ...deadlines].sort((a, b) => a.date.localeCompare(b.date) || a.minutes - b.minutes);
@@ -1353,6 +1367,7 @@ function focusMovedCalendarTask(taskId) {
 }
 
 function moveCalendarTask(task, drop, { focus = false } = {}) {
+  if (task.workRepeat) { showToast("Open the task to edit its work series."); return false; }
   if (Model.isAllDayWork(task)) return false;
   const owner = `${store.mode}:${store.user?.id || "local"}`;
   const ownerVersion = plannerOwnerVersion;
@@ -1375,7 +1390,7 @@ function moveCalendarTask(task, drop, { focus = false } = {}) {
     onAction: () => {
       if (!currentOwner()) return;
       const current = store.listItems().find(item => item.id === task.id);
-      if (!current || current.scheduledStart !== nextStart) { showToast("This task has changed since it was moved."); return; }
+      if (!current || current.scheduledStart !== nextStart || current.workRepeat) { showToast("This task has changed since it was moved."); return; }
       selectedDate = previousStart?.slice(0, 10) || previousSelectedDate;
       selectedTaskId = task.id;
       saveTaskWithAlerts({ ...current, scheduledStart: previousStart, scheduledEnd: null }).catch(error => { if (currentOwner()) reportError(error); });
@@ -1389,6 +1404,7 @@ function moveCalendarTask(task, drop, { focus = false } = {}) {
 }
 
 async function scheduleListTask(task, drop) {
+  if (task.workRepeat) { showToast("Open the task to edit its work series."); return; }
   const owner = `${store.mode}:${store.user?.id || "local"}`;
   const ownerVersion = plannerOwnerVersion;
   const currentOwner = () => ownerVersion === plannerOwnerVersion && owner === `${store.mode}:${store.user?.id || "local"}`;
@@ -1406,7 +1422,7 @@ async function scheduleListTask(task, drop) {
       onAction: async () => {
         if (!currentOwner()) return;
         const current = store.listItems().find(item => item.id === task.id);
-        if (!current || current.scheduledStart !== scheduledStart || current.workAllDay) {
+        if (!current || current.scheduledStart !== scheduledStart || current.workAllDay || current.workRepeat) {
           showToast("This task has changed since it was scheduled."); return;
         }
         try {
@@ -1793,6 +1809,7 @@ function openModal(prefill = {}) {
   els.form.elements.urgency.value = values.urgency || "auto";
   workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", values.durationMinutes || prefill.durationMinutes || (task ? 45 : 60), Model.scheduledEndAt(values), values.workAllDay);
   renderWorkTimingMode();
+  workRepeatEditor.reset(values.workRepeat, store.supportsWorkRepeat !== false);
   const choice = values.reminderChoice;
   els.form.elements.reminderChoice.value = taskReminderChoices.includes(choice) ? choice : "default";
   els.form.elements.actualMinutes.value = task?.actualMinutes ?? "";
@@ -2335,11 +2352,16 @@ els.form.addEventListener("submit", async (event) => {
   const form = new FormData(els.form); const title = form.get("title").trim(); if (!title) return;
   const wasEditing = Boolean(editingTaskId);
   let workRange;
-  try { workRange = workTimeEditor.read(); }
+  try {
+    workRange = workTimeEditor.read();
+    const repeat = workRepeatEditor.read();
+    if (store.supportsWorkRepeat !== false) workRange.workRepeat = repeat;
+  }
   catch (error) {
     const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
-    const target = els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field];
+    const target = error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]
+      : els.form.elements.workRepeatPreset);
     target?.focus();
     return;
   }

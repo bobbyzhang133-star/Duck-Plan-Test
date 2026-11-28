@@ -148,6 +148,29 @@
 .motion-preview .task-modal .work-endpoint-fields input:focus { background: var(--task-editor-field); }
 @media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .work-field-value,.motion-preview .task-modal .work-endpoint-fields label::before { transition: none; } }
 .motion-preview .task-modal #task-work-fields { padding-inline: 10px; }
+.motion-preview .task-modal .work-repeat {
+  margin-top: 12px; padding-top: 6px; border-top: 1px solid color-mix(in srgb,var(--ink-deep) 12%,transparent);
+}
+.motion-preview .task-modal .work-repeat-choice {
+  display: grid; grid-template-columns: minmax(48px,1fr) minmax(0,2.6fr); align-items: center;
+  gap: 10px; min-height: 44px; font-size: 14px;
+}
+.motion-preview .task-modal .work-repeat-choice select { cursor: pointer; }
+.motion-preview .task-modal .work-repeat-custom { padding: 6px 0; }
+.motion-preview .task-modal .work-repeat-custom > :not(:first-child) { margin-top: 8px; }
+.motion-preview .task-modal .work-repeat-pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); gap: 8px; }
+.motion-preview .task-modal .work-repeat-custom fieldset { margin-inline: 0; padding: 0; border: 0; min-inline-size: 0; }
+.motion-preview .task-modal .work-repeat-custom legend { padding: 0; font-size: 12px; }
+.motion-preview .task-modal .work-repeat-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.motion-preview .task-modal .work-repeat-days label {
+  position: relative; display: grid; place-items: center; min-height: 44px; border-radius: 8px;
+  background: var(--task-editor-field); cursor: pointer;
+}
+.motion-preview .task-modal .work-repeat-days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.motion-preview .task-modal .work-repeat-days label:has(:checked) { background: #39699d; color: white; font-weight: 700; }
+.motion-preview .task-modal .work-repeat-days label:hover { filter: brightness(.95); }
+.motion-preview .task-modal .work-repeat-days label:active { filter: brightness(.85); }
+.motion-preview .task-modal .work-repeat-days label:has(:focus-visible) { outline: 2px solid var(--accent-strong,var(--accent)); }
 .motion-preview .task-modal .work-clear-button { min-height: 44px; margin-top: 4px; padding: 6px 4px; font-size: 12px; }
 .motion-preview .task-modal .form-section { margin: 0; padding: 4px 10px 10px 42px; border: 0; border-radius: 0; background: transparent; }
 .motion-preview .task-modal .form-section > legend:not(.sr-only) { float: none; margin: 0 0 8px; padding: 0; font-size: 13px; font-weight: 600; }

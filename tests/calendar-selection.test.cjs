@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const PlannerUI = require("../landing/planner-ui.js");
+const Model = require("../landing/planner-model.js");
 const CalendarDates = require("../landing/calendar-date-presentation.js");
 
 test("calendar task selection preserves popup launchers, scroll and focus across selection changes", () => {
@@ -61,7 +62,7 @@ test("template calendar drops use the target heading or time slot without changi
     dateObject: (date) => new Date(`${date}T12:00:00`),
     nowKey: () => "2026-11-12", formatTime: (time) => time, formatLongDate: (date) => date,
     safeText: value => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;"),
-    layoutEvents: () => [], Model: { scheduledParts: () => null },
+    layoutEvents: () => [], Model,
     document: {
       addEventListener(type, handler) { assert.equal(type, "drop"); onDrop = handler; },
       querySelector() { return null; },

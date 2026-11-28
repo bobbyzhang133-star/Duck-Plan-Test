@@ -1,8 +1,9 @@
 (function plannerModelFactory(root, factory) {
-  const api = factory();
+  const repeat = typeof module === "object" && module.exports ? require("./work-repeat.js") : root?.DuckWorkRepeat;
+  const api = factory(repeat);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DuckPlannerModel = api;
-})(typeof window !== "undefined" ? window : globalThis, function buildPlannerModel() {
+})(typeof window !== "undefined" ? window : globalThis, function buildPlannerModel(repeat) {
   const DAY_MS = 86400000;
 
   function pad(value) { return String(value).padStart(2, "0"); }
@@ -93,6 +94,23 @@
     const duration = Number(task.durationMinutes || 45);
     return Number.isInteger(duration) && duration > 0 ? calendarWall(start + duration * 60000) : null;
   }
+  function isWorkScheduledOn(task, date) {
+    const anchor = task.scheduledStart?.slice(0, 10);
+    return Boolean(anchor && (anchor === date || task.workRepeat && repeat?.matches(task.workRepeat, anchor, date)));
+  }
+  // Return a calendar-only view of a work session. Keep the task ID and the
+  // original deadline so completion and editing continue to target the task.
+  function workForDate(task, date) {
+    if (!isWorkScheduledOn(task, date)) return null;
+    const anchor = task.scheduledStart.slice(0, 10);
+    if (anchor === date) return task;
+    const start = scheduledParts(task);
+    const scheduledStart = `${date}T${start.time}`;
+    const from = calendarTime(task.scheduledStart), to = calendarTime(scheduledStart);
+    const end = calendarTime(scheduledEndAt(task));
+    return { ...task, scheduledStart,
+      scheduledEnd: from !== null && to !== null && end !== null ? calendarWall(to + end - from) : null };
+  }
   function taskTiming(task = {}, reference = new Date()) {
     const due = deadlineAt(task), workStart = calendarTime(task.scheduledStart) === null ? null : task.scheduledStart;
     const workEnd = scheduledEndAt(task), completed = Boolean(task.completed);
@@ -133,10 +151,10 @@
   function groupForDate(tasks, selectedDate, referenceDate = todayKey()) {
     const groups = { overdue: [], scheduled: [], unscheduled: [], backlog: [], completed: [] };
     for (const task of tasks) {
-      const workDate = scheduledParts(task)?.date;
+      const work = workForDate(task, selectedDate);
       if (task.completed) {
-        if (task.dueDate === selectedDate || workDate === selectedDate) groups.completed.push(task);
-      } else if (workDate === selectedDate) groups.scheduled.push(task);
+        if (task.dueDate === selectedDate || work) groups.completed.push(work || task);
+      } else if (work) groups.scheduled.push(work);
       else if (task.dueDate === selectedDate) groups.unscheduled.push(task);
       else if (task.dueDate && task.dueDate < referenceDate) groups.overdue.push(task);
       else if (!task.dueDate && !task.scheduledStart) groups.backlog.push(task);
@@ -154,7 +172,7 @@
     for (const task of Array.isArray(tasks) ? tasks : []) {
       if (!task || task.completed || task.deleted || task.deleted_at) continue;
       const identity = task.id ?? task;
-      if (scheduledParts(task)?.date === date) work.add(identity);
+      if (isWorkScheduledOn(task, date)) work.add(identity);
       if (task.dueDate === date) due.add(identity);
     }
     return { workCount: work.size, dueCount: due.size };
@@ -188,6 +206,8 @@
     scheduledEndAt,
     scheduledParts,
     isAllDayWork,
+    isWorkScheduledOn,
+    workForDate,
     shiftView,
     startOfWeek,
     timeFromMinutes,

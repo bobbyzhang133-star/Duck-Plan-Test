@@ -62,6 +62,20 @@ test("all-day work appears in a separate header band and does not scroll to midn
   assert.equal(timed.relevant(), 0);
 });
 
+test("a recurring work occurrence reuses its task and time without a duplicate deadline or drag handle", () => {
+  const series = task("series", {
+    scheduledStart: "2030-05-01T16:30", dueDate: "2030-05-01", dueTime: "17:00",
+    workRepeat: { frequency: "daily", interval: 1 },
+  });
+  const f = fixture([series]), html = f.render();
+  assert.match(html, /data-edit-task="series" data-calendar-kind="work" data-work-occurrence-date="2030-05-02"/);
+  assert.doesNotMatch(html, /data-calendar-kind="deadline"|data-calendar-drag-task="series"/);
+  assert.match(html, /16:30/);
+  assert.equal(f.relevant(), 990);
+  assert.equal(series.scheduledStart, "2030-05-01T16:30");
+  assert.doesNotMatch(fixture([{ ...series, completed: true }]).render(), /data-edit-task="series"/);
+});
+
 test("deadline labels overlay full-width work without changing either time", () => {
   const settings = { version: 1, alarm: { enabled: false } };
   const tasks = [task("work", { scheduledStart: `${date}T16:30`, durationMinutes: 90, dueTime: "17:00", workAlerts: settings }),

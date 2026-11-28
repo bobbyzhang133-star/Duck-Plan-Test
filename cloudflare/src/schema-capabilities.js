@@ -7,7 +7,11 @@ export async function scheduleCapabilities(db) {
   if (known) return known;
   const { results } = await db.prepare("PRAGMA table_info(items)").all();
   const names = new Set(results.map(column => column.name));
-  const capabilities = { additionalWorkAlerts: names.has("additional_work_alerts"), allDayWork: names.has("work_all_day") };
-  if (capabilities.additionalWorkAlerts && capabilities.allDayWork) cached.set(db, capabilities);
+  const capabilities = {
+    additionalWorkAlerts: names.has("additional_work_alerts"),
+    allDayWork: names.has("work_all_day"),
+    workRepeat: names.has("work_repeat"),
+  };
+  if (capabilities.additionalWorkAlerts && capabilities.allDayWork && capabilities.workRepeat) cached.set(db, capabilities);
   return capabilities;
 }

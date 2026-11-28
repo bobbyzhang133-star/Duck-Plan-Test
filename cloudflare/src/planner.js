@@ -8,6 +8,7 @@ import { loadPersonal, personalImportPlan } from "./personal.js";
 import { cleanAdditionalWorkAlerts, cleanWorkAlerts } from "./work-alerts.js";
 import { cleanTaskDetails } from "./task-details.js";
 import { scheduleCapabilities } from "./schema-capabilities.js";
+import WorkRepeat from "../../landing/work-repeat.js";
 
 const ITEM_TYPES = new Set(["assignment", "test", "task", "event"]);
 const PRIORITIES = new Set(["low", "medium", "high"]);
@@ -43,6 +44,22 @@ export function assertId(id, what = "id") {
   return String(id).toLowerCase();
 }
 
+function cleanWorkRepeat(value, scheduledStart) {
+  if (value == null) return null;
+  if (!scheduledStart) throw new HttpError(400, "Choose a work date before setting Repeat.");
+  try {
+    if (typeof value === "string") {
+      if (value.length > 1024) throw new Error("Repeat settings are too long.");
+      value = JSON.parse(value);
+      if (value == null) throw new Error("Send null to turn Repeat off.");
+    }
+    return JSON.stringify(WorkRepeat.normalize(value, scheduledStart.slice(0, 10)));
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new HttpError(400, "Repeat settings aren't valid.");
+    throw new HttpError(400, error.message);
+  }
+}
+
 // Only these columns are writable from the browser. Axis bookkeeping (source, axis_uid,
 // axis_missing), ownership, and timestamps are always set by the server.
 export function cleanItem(row, id = row?.id) {
@@ -75,6 +92,7 @@ export function cleanItem(row, id = row?.id) {
     due_time: matching(row.due_time, TIME, "Due time")?.slice(0, 5) ?? null,
     scheduled_start: scheduledStart,
     work_all_day: bit(row.work_all_day),
+    work_repeat: cleanWorkRepeat(row.work_repeat, scheduledStart),
     duration_minutes: duration,
     completed: bit(row.completed),
     work_alerts: Object.hasOwn(row, "work_alerts") && row.work_alerts !== null ? JSON.stringify(cleanWorkAlerts(row.work_alerts)) : null,
@@ -119,7 +137,7 @@ export function jsonInsert(db, table, userId, rows, conflict = "") {
   return db.prepare(sql).bind(userId, JSON.stringify(rows), nowIso());
 }
 
-function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts }) {
+function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, workRepeat }) {
   const params = [row.id, userId, row.class_id, row.type, row.title, row.notes, row.priority, row.due_date, row.due_time,
     row.scheduled_start, row.duration_minutes, row.completed, nowIso(), row.importance, row.urgency,
     bit(Object.hasOwn(body, "importance")), bit(Object.hasOwn(body, "urgency")), row.work_alerts, bit(Object.hasOwn(body, "work_alerts")),
@@ -136,6 +154,14 @@ function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts })
     values.push(`?${params.length + 1}`);
     updates.push(`additional_work_alerts = CASE WHEN ?${params.length + 2} OR (?19 AND excluded.work_alerts IS NULL) THEN excluded.additional_work_alerts ELSE items.additional_work_alerts END`);
     params.push(row.additional_work_alerts, bit(Object.hasOwn(body, "additional_work_alerts")));
+  }
+  if (workRepeat) {
+    columns.push("work_repeat");
+    values.push(`?${params.length + 1}`);
+    updates.push(`work_repeat = CASE WHEN ?${params.length + 2}
+      OR substr(excluded.scheduled_start, 1, 10) IS NOT substr(items.scheduled_start, 1, 10)
+      THEN excluded.work_repeat ELSE items.work_repeat END`);
+    params.push(row.work_repeat, bit(Object.hasOwn(body, "work_repeat")));
   }
   const afterComma = entries => entries.length ? `, ${entries.join(", ")}` : "";
   return db.prepare(`
@@ -155,9 +181,10 @@ WHERE items.user_id = excluded.user_id AND items.deleted_at IS NULL
 RETURNING *`).bind(...params);
 }
 
-function requireScheduleCapabilities(row, { allDayWork, additionalWorkAlerts }) {
+function requireScheduleCapabilities(row, { allDayWork, additionalWorkAlerts, workRepeat }) {
   if (!allDayWork && row.work_all_day) throw new HttpError(409, "All-day work needs the updated DuckPlan database.");
   if (!additionalWorkAlerts && row.additional_work_alerts) throw new HttpError(409, "Additional alerts need the updated DuckPlan database.");
+  if (!workRepeat && row.work_repeat) throw new HttpError(409, "Repeating work needs the updated DuckPlan database.");
 }
 
 const CLASS_UPSERT = `
@@ -181,7 +208,7 @@ export async function loadPlanner(env, userId, knownCapabilities) {
   ]);
   return { classes: classes.results, items: items.results, ...organization, ...personal, work_alerts_supported: true,
     additional_work_alerts_supported: capabilities.additionalWorkAlerts, task_details_supported: true, settings_adoption_supported: true,
-    bulk_completion_supported: true, all_day_work_supported: capabilities.allDayWork };
+    bulk_completion_supported: true, all_day_work_supported: capabilities.allDayWork, work_repeat_supported: capabilities.workRepeat };
 }
 
 // AFTER UPDATE triggers run after RETURNING captures its row. Always read again
@@ -222,7 +249,7 @@ export async function handlePlanner(request, env, ctx, path, user) {
 
   if (path === "/api/planner" && method === "GET") {
     const capabilities = await scheduleCapabilities(db);
-    const schemaVersion = 1 + Number(capabilities.additionalWorkAlerts) + 2 * Number(capabilities.allDayWork);
+    const schemaVersion = 1 + Number(capabilities.additionalWorkAlerts) + 2 * Number(capabilities.allDayWork) + 4 * Number(capabilities.workRepeat);
     const version = async () => {
       const row = await db.prepare("SELECT scope, revision FROM planner_versions WHERE user_id = ?").bind(user.id).first();
       return row ? `${schemaVersion}:${row.scope}:${row.revision}` : null;
@@ -352,6 +379,7 @@ export async function handlePlanner(request, env, ctx, path, user) {
         requireScheduleCapabilities(item, capabilities);
         if (!capabilities.allDayWork) delete item.work_all_day;
         if (!capabilities.additionalWorkAlerts) delete item.additional_work_alerts;
+        if (!capabilities.workRepeat) delete item.work_repeat;
       }
     }
     const statements = [];

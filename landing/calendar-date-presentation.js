@@ -35,13 +35,14 @@
     };
     const sortedDeadlines = (tasks, date, includeCompleted = false) => visibleTasks(tasks, includeCompleted).filter(task => task.dueDate === date)
       .sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)) || (a.dueTime || "23:59").localeCompare(b.dueTime || "23:59") || String(a.title).localeCompare(String(b.title)) || String(a.id).localeCompare(String(b.id)));
-    const sortedWork = (tasks, date, includeCompleted = false) => visibleTasks(tasks, includeCompleted).filter(task => model.scheduledParts(task)?.date === date)
+    const sortedWork = (tasks, date, includeCompleted = false) => visibleTasks(tasks, includeCompleted)
+      .map(task => model.workForDate(task, date)).filter(Boolean)
       .sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed)) || model.scheduledParts(a).minutes - model.scheduledParts(b).minutes || String(a.title).localeCompare(String(b.title)) || String(a.id).localeCompare(String(b.id)));
-    const taskAttributes = (task, kind) => `data-select-task="${escape(task.id)}" data-edit-task="${escape(task.id)}" data-calendar-kind="${kind}"`;
+    const taskAttributes = (task, kind, date) => `data-select-task="${escape(task.id)}" data-edit-task="${escape(task.id)}" data-calendar-kind="${kind}"${kind === "work" && task.workRepeat ? ` data-work-occurrence-date="${escape(date)}"` : ""}`;
     function accessibleLabel(task, kind, date) {
       const status = timing(task);
       const label = kind === "deadline" ? `Deadline: ${task.title}. ${dueTime(task)} on ${formatLongDate(date)}.${status.overdue ? " Overdue." : ""}`
-        : `Work session: ${task.title}. ${workTime(task)} on ${formatLongDate(date)}.${status.plannedAfterDeadline ? " Work ends after the deadline." : ""}`;
+        : `${task.workRepeat ? "Repeating work session" : "Work session"}: ${task.title}. ${workTime(task)} on ${formatLongDate(date)}.${status.plannedAfterDeadline ? " Work ends after the deadline." : ""}`;
       return task.completed ? `Completed. ${label}` : label;
     }
     function deadlineChip(task, date) {
@@ -89,14 +90,17 @@
       const buckets = new Map(dates.map(date => [date, []]));
       for (const task of visibleTasks(tasks)) {
         if (!model.isAllDayWork(task)) continue;
-        buckets.get(model.scheduledParts(task).date)?.push(task);
+        for (const [date, items] of buckets) {
+          const work = model.workForDate(task, date);
+          if (work) items.push(work);
+        }
       }
       if (![...buckets.values()].some(items => items.length)) return "";
       const cells = [...buckets].map(([date, items]) => {
         const task = items[0];
         const single = task && items.length === 1;
         const content = !task ? "" : single
-          ? `<button type="button" class="calendar-all-day-event${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, "work")} aria-label="${escape(accessibleLabel(task, "work", date))}"><span>${safeText(task.title)}</span></button>`
+          ? `<button type="button" class="calendar-all-day-event${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, "work", date)} aria-label="${escape(accessibleLabel(task, "work", date))}"><span>${safeText(task.title)}</span></button>`
           : `<button type="button" class="calendar-all-day-event calendar-all-day-group" data-day-list="work" data-summary-date="${escape(date)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escape(`Show work for ${formatLongDate(date)}, including ${countText(items.length, "all-day task")}`)}"><span>${items.length > 99 ? "99+" : items.length} all day</span></button>`;
         return `<div class="timeline-all-day-cell">${content}</div>`;
       }).join("");
@@ -147,12 +151,12 @@
     function monthEntry(task, kind, date) {
       const status = timing(task);
       const time = kind === "deadline" ? dueTime(task) : model.isAllDayWork(task) ? "All day" : formatTime(model.scheduledParts(task).time);
-      return `<button type="button" class="month-entry month-${kind}-entry${kind === "deadline" && status.overdue ? " is-overdue" : ""}${task.completed ? " is-completed" : ""}${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, kind)} aria-label="${escape(accessibleLabel(task, kind, date))}">${kind === "deadline" ? flag : clock}<span><strong>${safeText(task.title)}</strong><small>${safeText(time)}${task.completed ? ' · <span class="calendar-completed-label">✓ Completed</span>' : ""}</small></span></button>`;
+      return `<button type="button" class="month-entry month-${kind}-entry${kind === "deadline" && status.overdue ? " is-overdue" : ""}${task.completed ? " is-completed" : ""}${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, kind, date)} aria-label="${escape(accessibleLabel(task, kind, date))}">${kind === "deadline" ? flag : clock}<span><strong>${safeText(task.title)}</strong><small>${safeText(time)}${task.completed ? ' · <span class="calendar-completed-label">✓ Completed</span>' : ""}</small></span></button>`;
     }
     function agendaItem(task, kind, date) {
       const status = timing(task);
       const info = classInfo(task) || {};
-      return `<button type="button" class="calendar-agenda-item calendar-agenda-${kind}${status.overdue && kind === "deadline" ? " is-overdue" : ""}${task.completed ? " is-completed" : ""}" style="${colors(task)}" ${taskAttributes(task, kind)} aria-label="${escape(accessibleLabel(task, kind, date))}">${kind === "deadline" ? flag : clock}<span><strong>${safeText(task.title)}</strong><small>${safeText(kind === "deadline" ? `Due ${dueTime(task)}` : workTime(task))}${info.name ? ` · ${safeText(info.name)}` : ""}</small>${task.completed ? '<small class="calendar-completed-label">✓ Completed</small>' : ""}${status.overdue && kind === "deadline" ? '<small class="calendar-agenda-warning">Overdue</small>' : ""}${status.plannedAfterDeadline && kind === "work" ? '<small class="calendar-agenda-warning">Work ends after deadline</small>' : ""}</span></button>`;
+      return `<button type="button" class="calendar-agenda-item calendar-agenda-${kind}${status.overdue && kind === "deadline" ? " is-overdue" : ""}${task.completed ? " is-completed" : ""}" style="${colors(task)}" ${taskAttributes(task, kind, date)} aria-label="${escape(accessibleLabel(task, kind, date))}">${kind === "deadline" ? flag : clock}<span><strong>${safeText(task.title)}</strong><small>${safeText(kind === "deadline" ? `Due ${dueTime(task)}` : workTime(task))}${info.name ? ` · ${safeText(info.name)}` : ""}</small>${task.completed ? '<small class="calendar-completed-label">✓ Completed</small>' : ""}${status.overdue && kind === "deadline" ? '<small class="calendar-agenda-warning">Overdue</small>' : ""}${status.plannedAfterDeadline && kind === "work" ? '<small class="calendar-agenda-warning">Work ends after deadline</small>' : ""}</span></button>`;
     }
     function agenda(tasks, date) {
       const deadlines = sortedDeadlines(tasks, date, true), work = sortedWork(tasks, date, true);

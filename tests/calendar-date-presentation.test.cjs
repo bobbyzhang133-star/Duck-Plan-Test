@@ -21,6 +21,28 @@ function assertNoNestedButtons(html) {
   assert.equal(depth, 0);
 }
 
+test("month and all-day render repeated work dates while retaining one deadline marker", () => {
+  const dates = ["2030-05-02", "2030-05-03", "2030-05-04"];
+  const series = task("review", { scheduledStart: "2030-05-02T00:00", workAllDay: true,
+    workRepeat: { frequency: "daily", interval: 1, count: 2 } });
+  const before = structuredClone(series), ui = setup();
+  const html = ui.month([series], dates, dates[1]);
+  assert.match(html, /data-calendar-kind="work" data-work-occurrence-date="2030-05-03"/);
+  assert.equal((html.match(/data-calendar-kind="deadline"/g) || []).length, 1);
+  assert.doesNotMatch(html, /data-work-occurrence-date="2030-05-04"/);
+  const band = ui.allDayRow([series], dates);
+  assert.match(band, /data-work-occurrence-date="2030-05-02"/);
+  assert.match(band, /data-work-occurrence-date="2030-05-03"/);
+  assert.doesNotMatch(band, /data-work-occurrence-date="2030-05-04"/);
+  const { workCount, dueCount } = ui.daySummary([series], dates[1]);
+  assert.deepEqual({ workCount, dueCount }, { workCount: 1, dueCount: 0 });
+  const group = Model.groupForDate([series], dates[1], dates[0]);
+  assert.equal(group.scheduled[0].scheduledStart, "2030-05-03T00:00");
+  assert.equal(group.scheduled[0].id, series.id);
+  assert.equal(group.scheduled[0].dueDate, series.dueDate);
+  assert.deepEqual(series, before);
+});
+
 test("the date-only band starts folded with accurate per-day counts and an accessible whole-row toggle", () => {
   const tasks = [task("one", { dueTime: null }), task("two", { dueTime: "" }), task("timed"),
     task("completed", { dueTime: null, completed: true }), task("deleted", { dueTime: null, deleted: true }),

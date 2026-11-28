@@ -1,0 +1,7 @@
+# Repeat work acceptance
+
+Use the Google Calendar mobile Repeat placement below the timing controls, common presets and a custom interval with an end condition. The [iPhone instructions](https://support.google.com/calendar/answer/37115?co=GENIE.Platform%3DiOS&hl=en) establish placement and workflow. A [published mobile preset menu](https://ich.hatenadiary.com/entry/googlecalendar-repeat-monthly) and [community iPhone capture](https://support.google.com/calendar/thread/401924876/unable-to-set-a-calendar-event-to-repeat-on-the-third-wednesday-or-similar?hl=en) show the choices and custom frequency/end hierarchy. Preserve DuckPlan's tinted fields and existing editor motion.
+
+One task and deadline. Only work sessions repeat. Keep recurrence in one rule and expand it for visible calendar dates. Completion and task edits apply to the series. In the editor, show daily, weekly, monthly, yearly, weekdays and custom. Custom supports an interval, selected weekly days, and ending on a date or after a number of occurrences. Repeat works with timed and all-day schedules. Current task alerts follow the original session or their explicitly chosen times.
+
+Verify saved editing, removal, shared deadline and completion, civil dates, month/day/week, opening and closing, form errors and the existing time wheel. Run a local and signed-in browser check at the required phone, landscape, tablet and desktop sizes. Reopen the selected sources after the implementation.
