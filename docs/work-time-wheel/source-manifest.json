@@ -1,0 +1,9 @@
+{
+  "landing/index.html": "c50233757873d79f8560c7dc56988ddaa79b440696419e1fb13807bcf82d9b14",
+  "landing/service-worker.js": "21813eaa70df334a96a53cb067d68cedbeb911d15305dab9885053caf2544c4f",
+  "landing/app.js": "c1008c78e7db9c292bb26ee1e85b21efd93e21d589e7219953f49ddbb52ee23c",
+  "landing/planner-clarity.js": "3c67b1f5ddd31fe5e76984d61baf1a22fa1fc9ab934e03b6ced983492750a1b7",
+  "landing/task-editor.css": "4ccb62eefd4c4e4124e972d42359e5daa60e09618848355950c1dc48092beac2",
+  "landing/work-time-range.js": "2095fd3056cf24e7d6ec271dcb9c4cd507ce72b7f94f5d69e2132ef7fd5f610f",
+  "landing/work-time-wheel.js": "e8e683c2b893f38880d50c74be477a2c2e371c98995cb67b34333b632794b987"
+}

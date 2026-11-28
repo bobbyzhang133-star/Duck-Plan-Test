@@ -87,9 +87,54 @@
 .motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; background: transparent; box-shadow: none; }
 .motion-preview .task-modal .work-endpoint-fields input { height: 44px; min-height: 44px; padding-inline: 4px; background: transparent; font-size: 16px; }
 .motion-preview .task-modal .work-field-value { position: absolute; inset: 50% auto auto 0; transform: translateY(-50%); box-sizing: border-box; display: flex; align-items: center; width: max-content; max-width: 100%; min-height: 32px; padding: 4px; border-radius: 6px; background: var(--task-editor-field); pointer-events: none; font-size: 16px; line-height: 20px; font-weight: 400; transition: background-color 140ms ease; }
-.motion-preview .task-modal .work-endpoint-fields label:last-child .work-field-value { right: 0; left: auto; justify-content: flex-end; }
+.motion-preview .task-modal .work-time-control { min-width: 0; }
+.motion-preview .task-modal .work-time-trigger {
+  display: flex; align-items: center; justify-content: flex-end; width: 100%;
+  min-height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none;
+}
+.motion-preview .task-modal .work-time-trigger .work-field-value {
+  position: static; transform: none;
+}
+.motion-preview .task-modal .work-time-trigger:is(:hover,[aria-expanded="true"]) .work-field-value {
+  background: color-mix(in srgb,var(--task-editor-field) 88%,var(--ink-deep));
+}
+.motion-preview .task-modal .work-time-trigger:is(:active,.interaction-pressed) .work-field-value {
+  background: color-mix(in srgb,var(--task-editor-field) 80%,var(--ink-deep));
+}
+.motion-preview .task-modal .work-time-trigger[aria-invalid="true"] .work-field-value { outline: 1px solid #be6551; }
+.motion-preview .task-modal .work-time-wheel {
+  --wheel-row: 36px;
+  --wheel-padding: calc(var(--wheel-row) * 2);
+  padding: 4px 0 6px;
+}
+.motion-preview .task-modal .work-wheel-rail {
+  position: relative; isolation: isolate; display: flex; justify-content: center; gap: 4px;
+  border-radius: 12px; background: color-mix(in srgb,var(--task-editor-field) 42%,transparent);
+}
+.motion-preview .task-modal .work-wheel-rail::before {
+  content: ""; position: absolute; z-index: -1; top: var(--wheel-padding); inset-inline: 4px;
+  height: var(--wheel-row); border-radius: 8px;
+  background: color-mix(in srgb,var(--task-editor-field) 89%,var(--ink-deep)); pointer-events: none;
+}
+.motion-preview .task-modal .work-wheel-column {
+  flex: 0 1 72px; min-width: 0; height: calc(var(--wheel-padding) * 2 + var(--wheel-row));
+  box-sizing: border-box; padding-block: var(--wheel-padding);
+  overflow: auto; overscroll-behavior-y: contain; scroll-snap-type: y mandatory;
+  scrollbar-width: none; scroll-behavior: auto; touch-action: pan-y;
+  font-variant-numeric: tabular-nums; mask-image: linear-gradient(transparent, #000 31%, #000 69%, transparent);
+}
+.motion-preview .task-modal .work-wheel-column::-webkit-scrollbar { display: none; }
+.motion-preview .task-modal .work-wheel-column:focus-visible { outline: 2px solid var(--accent-strong,var(--accent)); outline-offset: -2px; }
+.motion-preview .task-modal .work-wheel-option {
+  height: var(--wheel-row); display: grid; place-items: center;
+  color: var(--muted); font-size: 17px; line-height: 1; user-select: none; cursor: pointer;
+  scroll-snap-align: center;
+}
+.motion-preview .task-modal .work-wheel-option:hover { color: var(--ink-deep); }
+.motion-preview .task-modal .work-wheel-option.selected { color: var(--ink-deep); font-size: 21px; font-weight: 600; }
+.motion-preview .task-modal .work-wheel-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 2px; }
+.motion-preview .task-modal .work-wheel-actions button { min-height: 44px; padding-inline: 12px; }
 .motion-preview .task-modal .work-endpoint-fields label:has(input[data-work-presented="false"])::before { content: "Choose date"; position: absolute; inset: 6px auto 6px 0; box-sizing: border-box; display: flex; align-items: center; width: max-content; max-width: 100%; padding: 4px; border-radius: 6px; background: var(--task-editor-field); font-size: 14px; line-height: 20px; pointer-events: none; transition: background-color 140ms ease; }
-.motion-preview .task-modal .work-endpoint-fields label:last-child:has(input[data-work-presented="false"])::before { content: "Choose time"; right: 0; left: auto; }
 .motion-preview .task-modal .work-endpoint-fields input[data-work-presented="true"]:not(:focus) { color: transparent; }
 .motion-preview .task-modal .work-endpoint-fields input[data-work-presented="false"]:not(:focus) { color: transparent; }
 .motion-preview .task-modal .work-endpoint-fields input[data-work-presented="false"]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
@@ -101,15 +146,6 @@
 .motion-preview .task-modal .work-endpoint-fields label:active .work-field-value,
 .motion-preview .task-modal .work-endpoint-fields label:active::before { background: color-mix(in srgb,var(--task-editor-field) 84%,var(--ink-deep)); }
 .motion-preview .task-modal .work-endpoint-fields input:focus { background: var(--task-editor-field); }
-/* Chromium anchors its native time popup to the input's left edge. Inset that
-   anchor while clipping hit-testing/text to the original tinted field, so all
-   popup columns fit a 320px viewport without moving either visible column. */
-@supports selector(input::-webkit-calendar-picker-indicator) {
-  .motion-preview .task-modal .work-endpoint-fields label:last-child { overflow: clip; }
-  .motion-preview .task-modal .work-endpoint-fields input[type="time"] { position: relative; left: -44px; width: calc(100% + 44px); padding-left: 48px; clip-path: inset(-4px -4px -4px 44px); }
-  .motion-preview .task-modal .work-endpoint-fields label:last-child:focus-within { outline: 2px solid var(--accent-strong,var(--accent)); outline-offset: 1px; }
-  .motion-preview .task-modal .work-endpoint-fields input[type="time"]:focus-visible { outline: none; }
-}
 @media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .work-field-value,.motion-preview .task-modal .work-endpoint-fields label::before { transition: none; } }
 .motion-preview .task-modal #task-work-fields { padding-inline: 10px; }
 .motion-preview .task-modal .work-clear-button { min-height: 44px; margin-top: 4px; padding: 6px 4px; font-size: 12px; }
@@ -170,4 +206,7 @@
   .motion-preview .task-modal .work-all-day input,
   .motion-preview .task-modal .work-all-day input::before,
   .motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) > :last-child { transition: none; }
+}
+@media (max-height: 500px) {
+  .motion-preview .task-modal .work-time-wheel { --wheel-padding: var(--wheel-row); }
 }

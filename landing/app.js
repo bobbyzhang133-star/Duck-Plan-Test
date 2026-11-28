@@ -1645,7 +1645,7 @@ function resetAdditionalAlertDraft() {
 function renderWorkTimingMode(animate = false) {
   const allDay = els.form.elements.workAllDay.checked;
   const end = els.form.querySelector(".work-end-row");
-  els.form.elements.scheduledTime.closest("label").inert = allDay;
+  els.form.elements.scheduledTime.closest(".work-time-control").inert = allDay;
   els.form.elements.scheduledDate.setAttribute("aria-label", allDay ? "All-day date" : "Start date");
   if (animate) window.DuckExpansionMotion.setExpanded(end, !allDay);
   else end.hidden = allDay;
@@ -2339,7 +2339,9 @@ els.form.addEventListener("submit", async (event) => {
   catch (error) {
     const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
-    els.form.elements[error.field]?.focus(); return;
+    const target = els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field];
+    target?.focus();
+    return;
   }
   const existing = editingTaskId ? tasks.find((task) => task.id === editingTaskId) : null;
   const next = { ...pendingTaskDraft, ...existing, ...workRange, title, classId: form.get("classId") || null, priority: form.get("priority"), dueDate: form.get("dueDate"), dueTime: form.get("dueDate") ? form.get("dueTime") : "", scheduledEnd: null, notes: String(form.get("notes") || ""), importance: form.get("importance") || null, urgency: form.get("urgency") || "auto", schemaVersion: 2 };

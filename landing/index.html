@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
     <link rel="stylesheet" href="./calendar-date-clarity.css?v=schedule-alerts-20261127" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=independent-timing-tints-20261126" />
-    <link rel="stylesheet" href="./task-editor.css?v=schedule-alerts-20261127" />
+    <link rel="stylesheet" href="./task-editor.css?v=work-time-wheel" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
     <link rel="stylesheet" href="./planner-actions.css?v=mobile-ui-20261124" />
     <meta name="application-name" content="DuckPlan" />
@@ -243,15 +243,23 @@
               <span class="sr-only" id="task-work-start-label">Start</span>
               <div class="work-endpoint-fields">
                 <label><span class="sr-only">Start date</span><input name="scheduledDate" type="date" aria-label="Start date" /><span class="work-field-value" data-work-value="scheduledDate" aria-hidden="true"></span></label>
-                <label><span class="sr-only">Start time</span><input name="scheduledTime" type="time" aria-label="Start time" /><span class="work-field-value" data-work-value="scheduledTime" aria-hidden="true"></span></label>
+                <div class="work-time-control">
+                  <input name="scheduledTime" type="time" hidden />
+                  <button type="button" class="work-time-trigger" data-time-field="scheduledTime" aria-label="Start time" aria-describedby="start-time-value" aria-controls="start-time-wheel" aria-expanded="false"><span class="work-field-value" id="start-time-value" data-work-value="scheduledTime">Choose time</span></button>
+                </div>
               </div>
+              <div id="start-time-wheel" class="work-time-wheel" hidden></div>
             </div>
             <div class="work-endpoint work-end-row" role="group" aria-labelledby="task-work-end-label">
               <span class="sr-only" id="task-work-end-label">End</span>
               <div class="work-endpoint-fields">
                 <label><span class="sr-only">End date</span><input name="scheduledEndDate" type="date" aria-label="End date" /><span class="work-field-value" data-work-value="scheduledEndDate" aria-hidden="true"></span></label>
-                <label><span class="sr-only">End time</span><input name="scheduledEndTime" type="time" aria-label="End time" /><span class="work-field-value" data-work-value="scheduledEndTime" aria-hidden="true"></span></label>
+                <div class="work-time-control">
+                  <input name="scheduledEndTime" type="time" hidden />
+                  <button type="button" class="work-time-trigger" data-time-field="scheduledEndTime" aria-label="End time" aria-describedby="end-time-value" aria-controls="end-time-wheel" aria-expanded="false"><span class="work-field-value" id="end-time-value" data-work-value="scheduledEndTime">Choose time</span></button>
+                </div>
               </div>
+              <div id="end-time-wheel" class="work-time-wheel" hidden></div>
             </div>
           </div>
           <input name="durationMinutes" type="hidden" value="60" />
@@ -299,7 +307,7 @@
     <aside class="completion-note" id="completion-note" role="status" aria-live="polite" hidden><div class="completion-note-duck" data-duck-state="celebrating" aria-hidden="true"></div><div><strong>Today’s plan is complete!</strong><p id="completion-note-copy"></p></div><button type="button" id="dismiss-celebration" aria-label="Dismiss celebration">×</button></aside>
     <div class="completion-effects" id="completion-effects" aria-hidden="true"></div>
     <script src="./planner-model.js?v=schedule-alerts-20261127"></script>
-    <script src="./work-time-range.js?v=schedule-alerts-20261127"></script>
+    <script src="./work-time-range.js?v=work-time-wheel"></script>
     <script src="./calendar-viewport.js?v=immediate-working-spring-20261119"></script>
     <script src="./calendar-swipe.js?v=calendar-swipe-20261120-final"></script>
     <script src="./calendar-date-presentation.js?v=schedule-alerts-20261127"></script>
@@ -335,12 +343,13 @@
     <script src="./completion-demo.js?v=section-fade-20261122"></script>
     <script src="./task-list-groups.js?v=task-categories-20261122"></script>
     <script src="./task-pages.js?v=large-task-lists-20261125"></script>
-    <script src="./app.js?v=schedule-alerts-20261127"></script>
+    <script src="./work-time-wheel.js?v=1"></script>
+    <script src="./app.js?v=work-time-wheel"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=schedule-alerts-20261127"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
     <script src="./planner-presentation.js?v=optional-timing-20261126"></script>
     <script src="./duck-interactions.js?v=bulk-overdue-20261124"></script>
-    <script src="./planner-clarity.js?v=schedule-alerts-20261127"></script>
+    <script src="./planner-clarity.js?v=work-time-wheel"></script>
   </body>
 </html>

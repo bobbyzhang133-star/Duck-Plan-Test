@@ -60,9 +60,11 @@
     function present() {
       for (const label of form.querySelectorAll?.("[data-work-value]") || []) {
         const name = label.dataset.workValue, input = form.elements[name];
-        label.textContent = formatField(name, input.value);
+        const value = formatField(name, input.value);
+        const isTime = input.type === "time" && input.hidden;
+        label.textContent = value || (isTime ? "Choose time" : "");
         label.hidden = !label.textContent;
-        input.dataset.workPresented = String(Boolean(label.textContent));
+        input.dataset.workPresented = String(Boolean(value));
       }
     }
     function reset(date, time, savedDuration, savedEnd, workAllDay = false) {

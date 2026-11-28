@@ -89,8 +89,9 @@
   const error = document.querySelector("#task-form-error");
   function clearErrors() {
     error.hidden = true;
-    for (const field of form.querySelectorAll("input,select")) {
-      field.setCustomValidity(""); field.removeAttribute("aria-invalid"); if (field.getAttribute("aria-describedby") === "task-form-error") field.removeAttribute("aria-describedby");
+    for (const field of form.querySelectorAll("input,select,[data-time-field]")) {
+      field.setCustomValidity?.(""); field.removeAttribute("aria-invalid");
+      if (field.getAttribute("aria-errormessage") === "task-form-error") field.removeAttribute("aria-errormessage");
     }
   }
   new MutationObserver(() => {
@@ -101,6 +102,9 @@
   form.addEventListener("input", (event) => {
     if (event.target.matches("input,select")) {
       event.target.setCustomValidity(""); event.target.removeAttribute("aria-invalid");
+      const timeTrigger = form.querySelector(`[data-time-field="${CSS.escape(event.target.name)}"]`);
+      timeTrigger?.removeAttribute("aria-invalid");
+      timeTrigger?.removeAttribute("aria-errormessage");
       error.hidden = true;
     }
   });
@@ -117,8 +121,10 @@
     }
     error.textContent = invalid.validationMessage;
     error.hidden = false;
-    invalid.setAttribute("aria-invalid", "true"); invalid.setAttribute("aria-describedby", "task-form-error");
-    invalid.focus();
+    const target = form.querySelector(`[data-time-field="${CSS.escape(invalid.name)}"]`) || invalid;
+    target.setAttribute("aria-invalid", "true");
+    target.setAttribute("aria-errormessage", "task-form-error");
+    target.focus();
   }, true);
 
   // Initialize through the same presentation refresh event used by the existing planner.
