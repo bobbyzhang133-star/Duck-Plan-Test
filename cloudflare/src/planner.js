@@ -137,17 +137,42 @@ export function jsonInsert(db, table, userId, rows, conflict = "") {
   return db.prepare(sql).bind(userId, JSON.stringify(rows), nowIso());
 }
 
-function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, workRepeat }) {
+// Older clients use the stored midnight date anchor as a clock time. Keep
+// explicit alarms and notifications available, including notifications linked
+// to an explicitly timed alarm.
+function legacyAllDayAlerts(row) {
+  if (!row.work_all_day || !row.work_alerts || row.deleted_at) return row;
+  const prefs = JSON.parse(row.work_alerts);
+  if (prefs?.alarm?.mode !== "work") return row;
+  const linkedNotification = prefs.notification?.mode === "alarm";
+  if (!prefs.alarm.enabled && !(linkedNotification && prefs.notification.enabled)) return row;
+  prefs.alarm.enabled = false;
+  if (linkedNotification) prefs.notification.enabled = false;
+  return { ...row, work_alerts: JSON.stringify(prefs) };
+}
+
+function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, workRepeat }, acceptsAllDayAlerts) {
   const params = [row.id, userId, row.class_id, row.type, row.title, row.notes, row.priority, row.due_date, row.due_time,
     row.scheduled_start, row.duration_minutes, row.completed, nowIso(), row.importance, row.urgency,
     bit(Object.hasOwn(body, "importance")), bit(Object.hasOwn(body, "urgency")), row.work_alerts, bit(Object.hasOwn(body, "work_alerts")),
     row.task_details, bit(Object.hasOwn(body, "task_details"))];
   const columns = [], values = [], updates = [];
+  let preserveLinkedAlerts = "";
   if (allDayWork) {
     columns.push("work_all_day");
     values.push(`?${params.length + 1}`);
     updates.push(`work_all_day = CASE WHEN ?${params.length + 2} OR excluded.scheduled_start IS NOT items.scheduled_start THEN excluded.work_all_day ELSE items.work_all_day END`);
     params.push(row.work_all_day, bit(Object.hasOwn(body, "work_all_day")));
+    if (!acceptsAllDayAlerts && !Object.hasOwn(body, "work_all_day") && row.work_alerts != null) {
+      // Keep canonical preferences when an older client sends back the masked
+      // settings during an unrelated edit to the same all-day work block.
+      const disabledAlarm = "json_set(items.work_alerts, '$.alarm.enabled', json('false'))";
+      preserveLinkedAlerts = `WHEN items.work_all_day = 1 AND excluded.scheduled_start IS items.scheduled_start
+        AND json_extract(items.work_alerts, '$.alarm.mode') = 'work'
+        AND excluded.work_alerts = CASE WHEN json_extract(items.work_alerts, '$.notification.mode') = 'alarm'
+          THEN json_set(${disabledAlarm}, '$.notification.enabled', json('false'))
+          ELSE ${disabledAlarm} END THEN items.work_alerts`;
+    }
   }
   if (additionalWorkAlerts) {
     columns.push("additional_work_alerts");
@@ -173,7 +198,7 @@ ON CONFLICT (id) DO UPDATE SET
   scheduled_start = excluded.scheduled_start, duration_minutes = excluded.duration_minutes, completed = excluded.completed,
   importance = CASE WHEN ?16 THEN excluded.importance ELSE items.importance END,
   urgency = CASE WHEN ?17 THEN excluded.urgency ELSE items.urgency END,
-  work_alerts = CASE WHEN ?19 THEN excluded.work_alerts ELSE items.work_alerts END,
+  work_alerts = CASE ${preserveLinkedAlerts} WHEN ?19 THEN excluded.work_alerts ELSE items.work_alerts END,
   task_details = CASE WHEN ?21 THEN excluded.task_details ELSE items.task_details END${afterComma(updates)},
   completed_at = CASE WHEN excluded.completed = 0 THEN NULL WHEN items.completed = 1 THEN items.completed_at ELSE excluded.completed_at END,
   updated_at = excluded.updated_at
@@ -246,17 +271,29 @@ export async function handlePlanner(request, env, ctx, path, user) {
   const method = request.method;
   const db = env.DB;
   const notify = (message) => ctx.waitUntil(broadcast(env, user.id, message));
+  const query = new URL(request.url).searchParams;
+  const acceptsAllDayAlerts = query.get("all_day_alerts") === "1";
+  const itemResponse = row => acceptsAllDayAlerts ? row : legacyAllDayAlerts(row);
+  // Legacy listeners use row directly. Current listeners can recover canonical
+  // alert settings without reloading a full planner snapshot.
+  const notifyItem = row => {
+    const legacyRow = legacyAllDayAlerts(row);
+    const message = { table: "items", row: legacyRow };
+    if (legacyRow !== row) message.all_day_work_alerts = row.work_alerts;
+    notify(message);
+  };
 
   if (path === "/api/planner" && method === "GET") {
     const capabilities = await scheduleCapabilities(db);
     const schemaVersion = 1 + Number(capabilities.additionalWorkAlerts) + 2 * Number(capabilities.allDayWork) + 4 * Number(capabilities.workRepeat);
     const version = async () => {
       const row = await db.prepare("SELECT scope, revision FROM planner_versions WHERE user_id = ?").bind(user.id).first();
-      return row ? `${schemaVersion}:${row.scope}:${row.revision}` : null;
+      return row ? `${schemaVersion}:${row.scope}:${row.revision}${acceptsAllDayAlerts ? ":all-day-alerts" : ""}` : null;
     };
     const before = await version();
-    if (before && new URL(request.url).searchParams.get("since") === before) return json({ unchanged: true, planner_version: before });
+    if (before && query.get("since") === before) return json({ unchanged: true, planner_version: before });
     const planner = await loadPlanner(env, user.id, capabilities), after = await version();
+    if (capabilities.allDayWork && !acceptsAllDayAlerts) planner.items = planner.items.map(legacyAllDayAlerts);
     // A concurrent write can interleave the existing collection queries. Never
     // label that response as cacheable under a version it did not fully capture.
     return json({ ...planner, planner_version: before === after ? after : null });
@@ -310,8 +347,8 @@ export async function handlePlanner(request, env, ctx, path, user) {
     const saved = await loadItem(db, id, user.id);
     if (!saved) throw new HttpError(404, "That task isn't in your planner.");
     const adopted = result.meta.changes > 0;
-    if (adopted) notify({ table: "items", row: saved });
-    return json({ item: saved, adopted });
+    if (adopted) notifyItem(saved);
+    return json({ item: itemResponse(saved), adopted });
   }
 
   const itemMatch = /^\/api\/items\/([^/]+)$/.exec(path);
@@ -322,11 +359,11 @@ export async function handlePlanner(request, env, ctx, path, user) {
       const row = cleanItem(body, id);
       const capabilities = await scheduleCapabilities(db);
       requireScheduleCapabilities(row, capabilities);
-      const written = await runDb(() => itemUpsert(db, row, user.id, body, capabilities).first());
+      const written = await runDb(() => itemUpsert(db, row, user.id, body, capabilities, acceptsAllDayAlerts).first());
       if (!written) throw new HttpError(404, "That task isn't in your planner.");
       const saved = await loadItem(db, id, user.id);
-      notify({ table: "items", row: saved });
-      return json({ item: saved });
+      notifyItem(saved);
+      return json({ item: itemResponse(saved) });
     }
     if (method === "PATCH") {
       const body = await readJson(request);
@@ -336,8 +373,8 @@ export async function handlePlanner(request, env, ctx, path, user) {
         .bind(bit(body.completed), now, id, user.id).first();
       if (!written) throw new HttpError(404, "That task isn't in your planner.");
       const saved = await loadItem(db, id, user.id);
-      notify({ table: "items", row: saved });
-      return json({ item: saved });
+      notifyItem(saved);
+      return json({ item: itemResponse(saved) });
     }
     if (method === "DELETE") {
       // Soft delete, so the deletion reaches every device. Deleting twice is fine.

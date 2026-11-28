@@ -66,6 +66,67 @@ test("signed-in all-day work survives reload and legacy edits without inventing 
   assert.equal((await put({ ...draft, scheduled_start: "2028-02-29T10:00" })).data.item.work_all_day, 0);
 });
 
+test("legacy clients cannot mistake all-day anchors for alert times", async () => {
+  const app = setup(), { cookie } = await app.signIn("all-day-alerts@example.test");
+  const id = uuid(7962), path = `/api/items/${id}`, current = "all_day_alerts=1";
+  const draft = { title: "All-day study", scheduled_start: "2028-02-29T00:00", work_all_day: true };
+  const linked = { version: 1, timeZone: "UTC",
+    alarm: { enabled: true, mode: "work", at: null, sound: "gentle", snoozeMinutes: 5 },
+    notification: { enabled: true, mode: "alarm", at: null },
+  };
+  const masked = structuredClone(linked);
+  masked.alarm.enabled = false;
+  masked.notification.enabled = false;
+  const put = (url, body) => app.call(url, { method: "PUT", cookie, body });
+  const snapshot = suffix => app.call(`/api/planner${suffix}`, { cookie }).then(result => result.data);
+  const prefs = row => JSON.parse(row.work_alerts);
+  const { store } = browserStore(app, { cookieJar: { value: cookie } });
+  await store.init();
+
+  const saved = await put(`${path}?${current}`, { ...draft, work_alerts: linked });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.deepEqual(prefs(saved.data.item), linked);
+  const live = app.broadcasts.at(-1).message;
+  assert.equal(live.table, "items");
+  assert.deepEqual(prefs(live.row), masked);
+  assert.deepEqual(JSON.parse(live.all_day_work_alerts), linked);
+  FakeSocket.sockets.at(-1).receive(live);
+  assert.deepEqual(store.listItems()[0].workAlerts, linked);
+  await store.refresh();
+  assert.deepEqual(store.listItems()[0].workAlerts, linked);
+  const legacy = await snapshot("");
+  assert.deepEqual(prefs(legacy.items[0]), masked);
+  assert.equal(legacy.items[0].scheduled_start, draft.scheduled_start);
+  const upgraded = await snapshot(`?${current}&since=${legacy.planner_version}`);
+  assert.notEqual(upgraded.planner_version, legacy.planner_version);
+  assert.deepEqual(prefs(upgraded.items[0]), linked);
+  assert.deepEqual(await snapshot(`?${current}&since=${upgraded.planner_version}`), {
+    unchanged: true, planner_version: upgraded.planner_version,
+  });
+  const { work_all_day, ...legacyRow } = legacy.items[0];
+  const oldEdit = await put(path, { ...legacyRow, title: "Renamed on a legacy device" });
+  assert.equal(oldEdit.status, 200, JSON.stringify(oldEdit.data));
+  assert.equal(oldEdit.data.item.work_all_day, 1);
+  assert.deepEqual(prefs(oldEdit.data.item), masked);
+  assert.deepEqual(prefs((await snapshot(`?${current}`)).items[0]), linked);
+  const legacyCompletion = await app.call(path, { method: "PATCH", cookie, body: { completed: true } });
+  assert.deepEqual(prefs(legacyCompletion.data.item), masked);
+  const currentReopen = await app.call(`${path}?${current}`, { method: "PATCH", cookie, body: { completed: false } });
+  assert.deepEqual(prefs(currentReopen.data.item), linked);
+
+  const timedNotification = { ...linked, notification: { enabled: true, mode: "manual", at: "2028-02-29T09:00" } };
+  const timedAlarm = { ...linked, alarm: { ...linked.alarm, mode: "manual", at: "2028-02-29T12:00" } };
+  await put(`${path}?${current}`, { ...draft, work_alerts: timedNotification });
+  assert.deepEqual(prefs((await snapshot("")).items[0]), { ...timedNotification, alarm: masked.alarm });
+  await put(`${path}?${current}`, { ...draft, work_alerts: timedAlarm });
+  assert.equal(app.broadcasts.at(-1).message.table, "items");
+  assert.equal(app.broadcasts.at(-1).message.all_day_work_alerts, undefined);
+  assert.deepEqual(prefs((await snapshot("")).items[0]), timedAlarm);
+  const timedWork = await put(`${path}?${current}`, { ...draft, work_all_day: false, work_alerts: linked });
+  assert.deepEqual(prefs(timedWork.data.item), linked, "An intentional midnight start still supports its alerts");
+  assert.deepEqual(prefs((await snapshot("")).items[0]), linked);
+});
+
 test("repeating work upgrades in place, persists a single deadline and remains owner scoped", async () => {
   const app = setup({ DB: createFakeD1({ through: 14 }) });
   const owner = await app.signIn("repeat-owner@example.test"), other = await app.signIn("repeat-other@example.test");

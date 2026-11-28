@@ -39,11 +39,12 @@ async function harness(random = () => 1) {
   }
   const rows = [];
   const planner = () => ({ classes: [], items: rows, templates: [], resources: [], organization: {}, goals: [], habits: [], habit_checkins: [], notes: [] });
+  const isPlanner = url => new URL(url, "https://fixture.test/").pathname === "/api/planner";
   const fetchImpl = async (url, options = {}) => {
     requests.push({ url, at: time });
     if (url.endsWith("/sign-out")) user = null;
-    const data = url.endsWith("/planner") ? planner() : { user };
-    const status = url.endsWith("/planner") ? snapshotStatus : 200;
+    const data = isPlanner(url) ? planner() : { user };
+    const status = isPlanner(url) ? snapshotStatus : 200;
     return { ok: status === 200, status, json: async () => structuredClone(data) };
   };
   const context = vm.createContext({ ...timers, Date: class extends Date { static now() { return time; } },
@@ -57,7 +58,7 @@ async function harness(random = () => 1) {
   });
   await store.init();
   return { store, sockets, requests, delays, jobs, rows, advance, settle,
-    snapshots: () => requests.filter(request => request.url.endsWith("/planner")),
+    snapshots: () => requests.filter(request => isPlanner(request.url)),
     time: () => time, failConstructor: value => { constructorFails = value; }, failSnapshots: status => { snapshotStatus = status; } };
 }
 

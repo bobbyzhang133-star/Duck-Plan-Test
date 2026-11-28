@@ -432,11 +432,12 @@
 
   function createCloudBackend({ api, user, liveUrl, WebSocketImpl }) {
     let plannerVersion = null;
+    const allDayAlerts = "all_day_alerts=1";
     return {
       mode: "cloud",
       user,
       async load() {
-        const data = await api("GET", `/planner${plannerVersion ? `?since=${encodeURIComponent(plannerVersion)}` : ""}`);
+        const data = await api("GET", `/planner?${allDayAlerts}${plannerVersion ? `&since=${encodeURIComponent(plannerVersion)}` : ""}`);
         if (plannerVersion && data.unchanged === true && data.planner_version === plannerVersion) return { unchanged: true };
         const { classes, items, templates, resources, organization, goals, habits, habit_checkins, notes, work_alerts_supported, task_details_supported, settings_adoption_supported, bulk_completion_supported } = data;
         return { classes: classes.map(rowToClass), tasks: items.map(rowToTask), templates: (templates || []).map(rowToTemplate), resources: (resources || []).map(rowToResource), organization: organizationPreferences(organization || {}), organizationAvailable: Array.isArray(templates) && Array.isArray(resources) && Boolean(organization),
@@ -451,10 +452,10 @@
         if (state.taskDetailsAvailable !== true) delete row.task_details;
         if (state.allDayWorkAvailable !== true) delete row.work_all_day;
         if (state.workRepeatAvailable !== true) delete row.work_repeat;
-        return api("PUT", `/items/${encodeURIComponent(task.id)}`, row);
+        return api("PUT", `/items/${encodeURIComponent(task.id)}?${allDayAlerts}`, row);
       },
-      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings`, body),
-      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}`, { completed }),
+      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings?${allDayAlerts}`, body),
+      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}?${allDayAlerts}`, { completed }),
       completeOverdue: (items, before) => api("POST", "/items/complete-overdue", { items, before }),
       // Soft delete on the server, so the deletion reaches every device.
       deleteTask: (id) => api("DELETE", `/items/${encodeURIComponent(id)}`),
@@ -474,7 +475,17 @@
       watch({ onRow, onReload, onCompletions }) {
         return openLiveSocket({
           url: liveUrl, WebSocketImpl,
-          onMessage: (message) => (message.reload ? Array.isArray(message.item_completions) && onCompletions ? onCompletions(message.item_completions) : onReload() : message.table && message.row && onRow(message.table, message.row)),
+          onMessage: ({ reload, item_completions, table, row, all_day_work_alerts }) => {
+            if (reload) {
+              return Array.isArray(item_completions) && onCompletions ? onCompletions(item_completions) : onReload();
+            }
+            if (table && row) {
+              const currentRow = table === "items" && typeof all_day_work_alerts === "string"
+                ? { ...row, work_alerts: all_day_work_alerts }
+                : row;
+              return onRow(table, currentRow);
+            }
+          },
           onReconnect: onReload,
         });
       },
