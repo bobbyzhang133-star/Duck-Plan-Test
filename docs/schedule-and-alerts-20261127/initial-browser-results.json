@@ -1,0 +1,82 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"cdb04204-14b0-46f8-a079-04225086bfef\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"b6b0de2d-f78f-4d77-a878-706d6315a784\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"85d31004-7494-4ecf-9ebd-f22c7c8ed67c\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"6bc2c381-2283-4cca-a515-eccd52398f27\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"48354f4f-1b83-419c-9a7d-24067fb1635c\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"e8c9d1b1-3e28-47d5-95b6-9fc614f748ab\"]') to be visible\n",
+      "feedback": ""
+    },
+    {
+      "name": "account",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 6500ms exceeded.\nCall log:\n  - waiting for locator('.calendar-all-day-event[data-task-id=\"6ed5daa8-f584-43bd-8adf-101053b98e06\"]') to be visible\n",
+      "feedback": ""
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { handleRequest } from "../cloudflare/src/index.js";
 import { cleanWorkAlerts } from "../cloudflare/src/work-alerts.js";
 import { cleanTaskDetails } from "../cloudflare/src/task-details.js";
-import { ORIGIN, createCtx, createFakeEnv } from "./support/fake-cloudflare.mjs";
+import { ORIGIN, createCtx, createFakeD1, createFakeEnv } from "./support/fake-cloudflare.mjs";
 
 const require = createRequire(import.meta.url);
 const Store = require("../landing/planner-store.js"), Model = require("../landing/planner-model.js"), Controller = require("../landing/work-alert-controller.js");
@@ -16,8 +17,8 @@ function memoryStorage() {
   const data = new Map();
   return { data, getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
 }
-function app() {
-  const fixture = createFakeEnv(), ctx = createCtx();
+function app(overrides) {
+  const fixture = createFakeEnv(overrides), ctx = createCtx();
   async function call(route, { method = "GET", cookie, body } = {}) {
     const headers = { Origin: ORIGIN };
     if (cookie) headers.Cookie = cookie;
@@ -95,6 +96,62 @@ test("work alert validation enforces explicit modes, complete manual times and s
   }
   manual.alarm.enabled = false; manual.alarm.at = null;
   assert.deepEqual(cleanWorkAlerts(manual), Store.normalizeWorkAlerts(manual), "a disabled manual channel can retain an empty draft");
+});
+
+test("additional alerts sync on their own column and an older client's primary edit preserves them", async () => {
+  const fixture = app(), { cookie } = await fixture.account("extra-alerts@example.test");
+  const client = browser(fixture, { jar: { value: cookie } });
+  await client.store.init();
+  assert.equal(client.store.supportsAdditionalWorkAlerts, true);
+  const id = uuid(312), path = `/api/items/${id}`, primary = preferences();
+  const extras = { alarm: [{ id: "wake", at: "2026-11-15T07:45", sound: "bright", snoozeMinutes: 10 }],
+    notification: [{ id: "prepare", at: "2026-11-15T07:15" }, { id: "begin", at: "2026-11-15T08:00" }] };
+  await client.store.upsertItem({ id, title: "Additional alerts", workAlerts: { ...primary, extras } });
+  let row = fixture.env.DB.raw.prepare("SELECT work_alerts, additional_work_alerts FROM items WHERE id=?").get(id);
+  assert.deepEqual(JSON.parse(row.work_alerts), primary);
+  assert.deepEqual(JSON.parse(row.additional_work_alerts), extras);
+  const oldSave = await fixture.call(path, { method: "PUT", cookie, body: { title: "Old app", work_alerts: primary } });
+  assert.equal(oldSave.status, 200);
+  assert.deepEqual(JSON.parse(oldSave.data.item.additional_work_alerts), extras);
+  await client.store.refresh();
+  assert.deepEqual(client.store.listItems()[0].workAlerts, { ...primary, extras });
+  await client.store.upsertItem({ ...client.store.listItems()[0], workAlerts: primary });
+  row = fixture.env.DB.raw.prepare("SELECT additional_work_alerts FROM items WHERE id=?").get(id);
+  assert.equal(row.additional_work_alerts, null);
+  assert.deepEqual(client.store.listItems()[0].workAlerts, primary);
+});
+
+test("the same Worker can read, write and import ordinary tasks before scheduling migrations arrive", async () => {
+  const fixture = app({ DB: createFakeD1({ through: 12 }) });
+  const { cookie } = await fixture.account("before-schedule-migrations@example.test");
+  const path = `/api/items/${uuid(313)}`;
+  const ordinary = { title: "Ordinary task", work_alerts: preferences() };
+  assert.equal((await fixture.call(path, { method: "PUT", cookie, body: ordinary })).status, 200);
+  const snapshot = (await fixture.call("/api/planner", { cookie })).data;
+  assert.equal(snapshot.work_alerts_supported, true);
+  assert.equal(snapshot.additional_work_alerts_supported, false);
+  assert.equal(snapshot.all_day_work_supported, false);
+  assert.equal(snapshot.items.length, 1);
+  const extras = { notification: [{ id: "prep", at: "2026-11-15T08:00" }], alarm: [] };
+  assert.equal((await fixture.call(path, { method: "PUT", cookie, body: { ...ordinary, additional_work_alerts: extras } })).status, 409);
+  assert.equal((await fixture.call(path, { method: "PUT", cookie, body: { ...ordinary, work_all_day: true, scheduled_start: "2026-11-15T00:00" } })).status, 409);
+  const imported = await fixture.call("/api/import", { method: "POST", cookie, body: {
+    itemRows: [{ ...ordinary, id: uuid(314), additional_work_alerts: null, work_all_day: false }],
+  } });
+  assert.equal(imported.status, 200);
+  assert.equal(imported.data.imported, 1);
+
+  const migrate = name => fixture.env.DB.raw.exec(readFileSync(new URL(`../cloudflare/migrations/${name}`, import.meta.url), "utf8"));
+  migrate("0013_multiple_work_alerts.sql");
+  const partial = (await fixture.call(`/api/planner?since=${encodeURIComponent(snapshot.planner_version)}`, { cookie })).data;
+  assert.equal(partial.additional_work_alerts_supported, true);
+  assert.equal(partial.all_day_work_supported, false);
+  assert.equal(partial.items.length, 2);
+  migrate("0014_all_day_work.sql");
+  const complete = (await fixture.call(`/api/planner?since=${encodeURIComponent(partial.planner_version)}`, { cookie })).data;
+  assert.equal(complete.additional_work_alerts_supported, true);
+  assert.equal(complete.all_day_work_supported, true);
+  assert.equal(complete.items.length, 2);
 });
 
 test("the API preserves alert settings across old-client edits/completion, scopes ownership, and supports explicit clearing", async () => {

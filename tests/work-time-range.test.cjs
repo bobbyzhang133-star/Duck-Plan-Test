@@ -50,6 +50,27 @@ test("floating civil endpoints preserve the existing duration model across DST a
   assert.equal(Range.fromStart("2028-02-29","23:30",90).scheduledEndDate,"2028-03-01");
   assert.equal(Range.fromStart("2026-11-01","01:30",60).scheduledEndTime,"02:30");
 });
+
+test("all-day work stores a civil date and preserves the timed range when toggled back", () => {
+  const date = "2028-02-29";
+  const form = {
+    elements: Object.fromEntries(["scheduledDate", "scheduledTime", "scheduledEndDate", "scheduledEndTime", "durationMinutes"]
+      .map(name => [name, { value: "" }])),
+    addEventListener(name, handler) { this[name] = handler; },
+  };
+  form.elements.workAllDay = { name: "workAllDay", checked: false };
+  const editor = Range.createEditor(form);
+  editor.reset(date, "20:30", 77);
+  form.elements.workAllDay.checked = true;
+  form.input({ target: form.elements.workAllDay });
+  assert.deepEqual(editor.read(), { scheduledStart: `${date}T00:00`, durationMinutes: 77, workAllDay: true });
+  form.elements.workAllDay.checked = false;
+  form.input({ target: form.elements.workAllDay });
+  assert.deepEqual(editor.read(), { scheduledStart: `${date}T20:30`, durationMinutes: 77, workAllDay: false });
+  assert.equal(form.elements.scheduledEndTime.value, "21:47");
+  assert.throws(() => Range.read({ workAllDay: true, scheduledDate: "2027-02-29" }),
+    error => error.field === "scheduledDate");
+});
 test("invalid, partial, reversed, too short and over-limit ranges identify the exact endpoint", () => {
   for (const [input,field] of [[values("2030-02-30T10:00","2030-03-01T11:00"),"scheduledDate"],[values("2030-05-02T25:00","2030-05-02T11:00"),"scheduledTime"],[values("2030-05-02T10:00","2030-02-30T11:00"),"scheduledEndDate"],[values("2030-05-02T10:00","2030-05-02T"),"scheduledEndTime"],[values("2030-05-02T10:00","2030-05-02T10:00"),"scheduledEndTime"],[values("2030-05-02T10:00","2030-05-02T09:00"),"scheduledEndTime"],[values("2030-05-02T10:00","2030-05-02T10:04"),"scheduledEndTime"],[values("2030-05-02T10:00","2030-05-03T10:01"),"scheduledEndDate"]]) assert.throws(()=>Range.read(input),e=>e.field===field);
   assert.deepEqual(Range.read({durationMinutes:77}),{scheduledStart:null,durationMinutes:77});

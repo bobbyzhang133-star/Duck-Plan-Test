@@ -9,7 +9,8 @@ const source = fs.readFileSync("landing/app.js", "utf8");
 const hydration = source.match(/^function hydrateTaskAlertEditor\(.*\) \{[\s\S]*?^\}/m)?.[0];
 const validation = source.match(/^function validateEditedTaskAlerts\(.*\) \{[\s\S]*?^\}/m)?.[0];
 const change = source.match(/els\.form\.addEventListener\("change", event => \{[\s\S]*?^\}\);/m)?.[0];
-const click = source.match(/els\.form\.addEventListener\("click", event => \{[\s\S]*?^\}\);/m)?.[0];
+const click = [...source.matchAll(/els\.form\.addEventListener\("click", event => \{[\s\S]*?^\}\);/gm)]
+  .map(([handler]) => handler).find(handler => handler.includes("[data-follow-alert]"));
 const submit = source.slice(source.indexOf('els.form.addEventListener("submit", async (event) => {'), source.indexOf('\nels.deleteTask.addEventListener("click"'));
 assert.ok(hydration && validation && change && click && submit);
 const future = days => new Date(Date.now() + days * 86400000).toISOString().slice(0, 16);
@@ -30,11 +31,17 @@ function fixture() {
     document: { querySelector(selector) { if (!messages.has(selector)) messages.set(selector, { hidden: true, textContent: "" }); return messages.get(selector); } },
     els: { form, modal: { open: true }, saveTask: { disabled: false } },
     taskAlertPreferences: Alerts.preferences(values, { timeZone: "UTC" }),
+    additionalAlertsEdited: false,
+    additionalAlertDraft: { alarm: [], notification: [] },
     taskAlertEditorVersion: 1, plannerOwnerVersion: 10, modalClosing: false, taskAlertHydrationError: null,
     taskAlertHydration: Promise.resolve(), taskAlertTouchedFields: new Set(), taskAlertTimeChanges: new Set(),
     tasks: [values], editingTaskId: "legacy", pendingTaskDraft: null, taskReminderChoices: ["default", "off", "15", "60", "1440"],
     workAlerts: { refresh: () => pending.promise, preferences: task => Alerts.preferences(task, { timeZone: "UTC", ...legacy }) },
     taskAlertDraft: () => ({ scheduledStart: formValues.scheduledDate && formValues.scheduledTime ? `${formValues.scheduledDate}T${formValues.scheduledTime}` : null }),
+    resetAdditionalAlertDraft() {
+      context.additionalAlertDraft = structuredClone(context.taskAlertPreferences.extras || { alarm: [], notification: [] });
+    },
+    workTimeEditor: { read: () => WorkRange.read(formValues) },
     renderTaskAlertFields() { renders += 1; },
     FormData: class { constructor(form) { this.values = form.values; } get(name) { return this.values[name] ?? ""; } },
     async saveTaskWithAlerts(task) { writes.push(structuredClone(task)); return task; },

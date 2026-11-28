@@ -5,8 +5,9 @@ import { HttpError, json, nowIso, readJson } from "./http.js";
 import { broadcast } from "./live.js";
 import { loadOrganization, organizationImportStatements } from "./organization.js";
 import { loadPersonal, personalImportPlan } from "./personal.js";
-import { cleanWorkAlerts } from "./work-alerts.js";
+import { cleanAdditionalWorkAlerts, cleanWorkAlerts } from "./work-alerts.js";
 import { cleanTaskDetails } from "./task-details.js";
+import { scheduleCapabilities } from "./schema-capabilities.js";
 
 const ITEM_TYPES = new Set(["assignment", "test", "task", "event"]);
 const PRIORITIES = new Set(["low", "medium", "high"]);
@@ -56,6 +57,11 @@ export function cleanItem(row, id = row?.id) {
   const urgency = row.urgency === undefined ? "auto" : row.urgency;
   if (importance !== null && !IMPORTANCE.has(importance)) throw new HttpError(400, "Task importance isn't valid.");
   if (!URGENCY.has(urgency)) throw new HttpError(400, "Task urgency isn't valid.");
+  const scheduledStart = matching(row.scheduled_start, DATETIME, "Scheduled start")?.slice(0, 16) ?? null;
+  if (row.work_all_day !== undefined && ![true, false, 0, 1].includes(row.work_all_day)) throw new HttpError(400, "All-day work must be true or false.");
+  if (row.work_all_day && !scheduledStart?.endsWith("T00:00")) throw new HttpError(400, "Choose a date for all-day work.");
+  const extraAlerts = cleanAdditionalWorkAlerts(row.additional_work_alerts ?? null);
+  if (extraAlerts && row.work_alerts == null) throw new HttpError(400, "Send the task's primary settings with its additional alerts.");
   return {
     id: assertId(id, "task id"),
     class_id: row.class_id ? assertId(row.class_id, "class id") : null,
@@ -67,10 +73,12 @@ export function cleanItem(row, id = row?.id) {
     urgency,
     due_date: matching(row.due_date, DATE, "Due date"),
     due_time: matching(row.due_time, TIME, "Due time")?.slice(0, 5) ?? null,
-    scheduled_start: matching(row.scheduled_start, DATETIME, "Scheduled start")?.slice(0, 16) ?? null,
+    scheduled_start: scheduledStart,
+    work_all_day: bit(row.work_all_day),
     duration_minutes: duration,
     completed: bit(row.completed),
     work_alerts: Object.hasOwn(row, "work_alerts") && row.work_alerts !== null ? JSON.stringify(cleanWorkAlerts(row.work_alerts)) : null,
+    additional_work_alerts: extraAlerts ? JSON.stringify(extraAlerts) : null,
     task_details: Object.hasOwn(row, "task_details") && row.task_details !== null ? JSON.stringify(cleanTaskDetails(row.task_details)) : null,
   };
 }
@@ -111,9 +119,28 @@ export function jsonInsert(db, table, userId, rows, conflict = "") {
   return db.prepare(sql).bind(userId, JSON.stringify(rows), nowIso());
 }
 
-const ITEM_UPSERT = `
-INSERT INTO items (id, user_id, class_id, type, title, notes, priority, due_date, due_time, scheduled_start, duration_minutes, completed, completed_at, updated_at, importance, urgency, work_alerts, task_details)
-VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, CASE WHEN ?12 = 1 THEN ?13 END, ?13, ?14, ?15, ?18, ?20)
+function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts }) {
+  const params = [row.id, userId, row.class_id, row.type, row.title, row.notes, row.priority, row.due_date, row.due_time,
+    row.scheduled_start, row.duration_minutes, row.completed, nowIso(), row.importance, row.urgency,
+    bit(Object.hasOwn(body, "importance")), bit(Object.hasOwn(body, "urgency")), row.work_alerts, bit(Object.hasOwn(body, "work_alerts")),
+    row.task_details, bit(Object.hasOwn(body, "task_details"))];
+  const columns = [], values = [], updates = [];
+  if (allDayWork) {
+    columns.push("work_all_day");
+    values.push(`?${params.length + 1}`);
+    updates.push(`work_all_day = CASE WHEN ?${params.length + 2} OR excluded.scheduled_start IS NOT items.scheduled_start THEN excluded.work_all_day ELSE items.work_all_day END`);
+    params.push(row.work_all_day, bit(Object.hasOwn(body, "work_all_day")));
+  }
+  if (additionalWorkAlerts) {
+    columns.push("additional_work_alerts");
+    values.push(`?${params.length + 1}`);
+    updates.push(`additional_work_alerts = CASE WHEN ?${params.length + 2} OR (?19 AND excluded.work_alerts IS NULL) THEN excluded.additional_work_alerts ELSE items.additional_work_alerts END`);
+    params.push(row.additional_work_alerts, bit(Object.hasOwn(body, "additional_work_alerts")));
+  }
+  const afterComma = entries => entries.length ? `, ${entries.join(", ")}` : "";
+  return db.prepare(`
+INSERT INTO items (id, user_id, class_id, type, title, notes, priority, due_date, due_time, scheduled_start, duration_minutes, completed, completed_at, updated_at, importance, urgency, work_alerts, task_details${afterComma(columns)})
+VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, CASE WHEN ?12 = 1 THEN ?13 END, ?13, ?14, ?15, ?18, ?20${afterComma(values)})
 ON CONFLICT (id) DO UPDATE SET
   class_id = excluded.class_id, type = excluded.type, title = excluded.title, notes = excluded.notes,
   priority = excluded.priority, due_date = excluded.due_date, due_time = excluded.due_time,
@@ -121,11 +148,17 @@ ON CONFLICT (id) DO UPDATE SET
   importance = CASE WHEN ?16 THEN excluded.importance ELSE items.importance END,
   urgency = CASE WHEN ?17 THEN excluded.urgency ELSE items.urgency END,
   work_alerts = CASE WHEN ?19 THEN excluded.work_alerts ELSE items.work_alerts END,
-  task_details = CASE WHEN ?21 THEN excluded.task_details ELSE items.task_details END,
+  task_details = CASE WHEN ?21 THEN excluded.task_details ELSE items.task_details END${afterComma(updates)},
   completed_at = CASE WHEN excluded.completed = 0 THEN NULL WHEN items.completed = 1 THEN items.completed_at ELSE excluded.completed_at END,
   updated_at = excluded.updated_at
 WHERE items.user_id = excluded.user_id AND items.deleted_at IS NULL
-RETURNING *`;
+RETURNING *`).bind(...params);
+}
+
+function requireScheduleCapabilities(row, { allDayWork, additionalWorkAlerts }) {
+  if (!allDayWork && row.work_all_day) throw new HttpError(409, "All-day work needs the updated DuckPlan database.");
+  if (!additionalWorkAlerts && row.additional_work_alerts) throw new HttpError(409, "Additional alerts need the updated DuckPlan database.");
+}
 
 const CLASS_UPSERT = `
 INSERT INTO classes (id, user_id, name, teacher, period, color, code, archived, updated_at)
@@ -136,16 +169,19 @@ ON CONFLICT (id) DO UPDATE SET
 WHERE classes.user_id = excluded.user_id
 RETURNING *`;
 
-export async function loadPlanner(env, userId) {
-  const [[classes, items], organization, personal] = await Promise.all([
+export async function loadPlanner(env, userId, knownCapabilities) {
+  const [[classes, items], organization, personal, capabilities] = await Promise.all([
     env.DB.batch([
       env.DB.prepare("SELECT * FROM classes WHERE user_id = ? ORDER BY created_at, id").bind(userId),
       env.DB.prepare("SELECT * FROM items WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at, id").bind(userId),
     ]),
     loadOrganization(env, userId),
     loadPersonal(env, userId),
+    knownCapabilities || scheduleCapabilities(env.DB),
   ]);
-  return { classes: classes.results, items: items.results, ...organization, ...personal, work_alerts_supported: true, task_details_supported: true, settings_adoption_supported: true, bulk_completion_supported: true };
+  return { classes: classes.results, items: items.results, ...organization, ...personal, work_alerts_supported: true,
+    additional_work_alerts_supported: capabilities.additionalWorkAlerts, task_details_supported: true, settings_adoption_supported: true,
+    bulk_completion_supported: true, all_day_work_supported: capabilities.allDayWork };
 }
 
 // AFTER UPDATE triggers run after RETURNING captures its row. Always read again
@@ -185,13 +221,15 @@ export async function handlePlanner(request, env, ctx, path, user) {
   const notify = (message) => ctx.waitUntil(broadcast(env, user.id, message));
 
   if (path === "/api/planner" && method === "GET") {
+    const capabilities = await scheduleCapabilities(db);
+    const schemaVersion = 1 + Number(capabilities.additionalWorkAlerts) + 2 * Number(capabilities.allDayWork);
     const version = async () => {
       const row = await db.prepare("SELECT scope, revision FROM planner_versions WHERE user_id = ?").bind(user.id).first();
-      return row ? `1:${row.scope}:${row.revision}` : null;
+      return row ? `${schemaVersion}:${row.scope}:${row.revision}` : null;
     };
     const before = await version();
     if (before && new URL(request.url).searchParams.get("since") === before) return json({ unchanged: true, planner_version: before });
-    const planner = await loadPlanner(env, user.id), after = await version();
+    const planner = await loadPlanner(env, user.id, capabilities), after = await version();
     // A concurrent write can interleave the existing collection queries. Never
     // label that response as cacheable under a version it did not fully capture.
     return json({ ...planner, planner_version: before === after ? after : null });
@@ -255,7 +293,9 @@ export async function handlePlanner(request, env, ctx, path, user) {
     if (method === "PUT") {
       const body = await readJson(request);
       const row = cleanItem(body, id);
-      const written = await runDb(() => db.prepare(ITEM_UPSERT).bind(row.id, user.id, row.class_id, row.type, row.title, row.notes, row.priority, row.due_date, row.due_time, row.scheduled_start, row.duration_minutes, row.completed, nowIso(), row.importance, row.urgency, bit(Object.hasOwn(body, "importance")), bit(Object.hasOwn(body, "urgency")), row.work_alerts, bit(Object.hasOwn(body, "work_alerts")), row.task_details, bit(Object.hasOwn(body, "task_details"))).first());
+      const capabilities = await scheduleCapabilities(db);
+      requireScheduleCapabilities(row, capabilities);
+      const written = await runDb(() => itemUpsert(db, row, user.id, body, capabilities).first());
       if (!written) throw new HttpError(404, "That task isn't in your planner.");
       const saved = await loadItem(db, id, user.id);
       notify({ table: "items", row: saved });
@@ -306,6 +346,14 @@ export async function handlePlanner(request, env, ctx, path, user) {
     if (classRows.length > MAX_IMPORT_CLASSES || itemRows.length > MAX_IMPORT_ITEMS) throw new HttpError(413, "That's too many tasks to import at once.");
     const classes = classRows.map((row) => cleanClass(row));
     const items = itemRows.map((row) => cleanItem(row));
+    if (items.length) {
+      const capabilities = await scheduleCapabilities(db);
+      for (const item of items) {
+        requireScheduleCapabilities(item, capabilities);
+        if (!capabilities.allDayWork) delete item.work_all_day;
+        if (!capabilities.additionalWorkAlerts) delete item.additional_work_alerts;
+      }
+    }
     const statements = [];
     if (classes.length) statements.push(jsonInsert(db, "classes", user.id, classes));
     if (items.length) statements.push(jsonInsert(db, "items", user.id, items.map((row) => ({ ...row, completed_at: row.completed ? nowIso() : null }))));

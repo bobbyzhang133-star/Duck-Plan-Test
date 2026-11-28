@@ -1,0 +1,71 @@
+{
+  "browser": "158.0.8127.38",
+  "mode": "isolated local fixtures",
+  "results": [
+    {
+      "name": "small",
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "rect": {
+        "x": 89,
+        "y": 207,
+        "width": 206,
+        "height": 44
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "rect": {
+        "x": 89,
+        "y": 207,
+        "width": 276,
+        "height": 44
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "rect": {
+        "x": 93,
+        "y": 127,
+        "width": 722,
+        "height": 44
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "ipad",
+      "width": 835,
+      "height": 1112,
+      "touch": true,
+      "rect": {
+        "x": 771.28125,
+        "y": 235,
+        "width": 76.5625,
+        "height": 44
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "touch": false,
+      "rect": {
+        "x": 912.140625,
+        "y": 173,
+        "width": 104.28125,
+        "height": 30
+      },
+      "status": "PASS"
+    }
+  ]
+}

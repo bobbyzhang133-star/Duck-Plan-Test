@@ -28,6 +28,7 @@
     const workTime = task => {
       const start = model.scheduledParts(task);
       if (!start) return "Not scheduled";
+      if (model.isAllDayWork(task)) return "All day";
       const endAt = model.scheduledEndAt?.(task);
       const end = endAt ? endAt.slice(11, 16) : model.scheduledEnd(task);
       return `${formatTime(start.time)}–${formatTime(end)}${endAt && endAt.slice(0, 10) > start.date ? " next day" : ""}`;
@@ -84,6 +85,23 @@
       }).join("");
       return `<div class="timeline-deadline-label" data-deadline-row-expanded="${expanded}">${toggle}</div><div class="timeline-deadlines" id="calendar-date-only-deadlines" data-deadline-row-expanded="${expanded}">${cells}</div>`;
     }
+    function allDayRow(tasks, dates) {
+      const buckets = new Map(dates.map(date => [date, []]));
+      for (const task of visibleTasks(tasks)) {
+        if (!model.isAllDayWork(task)) continue;
+        buckets.get(model.scheduledParts(task).date)?.push(task);
+      }
+      if (![...buckets.values()].some(items => items.length)) return "";
+      const cells = [...buckets].map(([date, items]) => {
+        const task = items[0];
+        const single = task && items.length === 1;
+        const content = !task ? "" : single
+          ? `<button type="button" class="calendar-all-day-event${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, "work")} aria-label="${escape(accessibleLabel(task, "work", date))}"><span>${safeText(task.title)}</span></button>`
+          : `<button type="button" class="calendar-all-day-event calendar-all-day-group" data-day-list="work" data-summary-date="${escape(date)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escape(`Show work for ${formatLongDate(date)}, including ${countText(items.length, "all-day task")}`)}"><span>${items.length > 99 ? "99+" : items.length} all day</span></button>`;
+        return `<div class="timeline-all-day-cell">${content}</div>`;
+      }).join("");
+      return `<div class="timeline-all-day-label" aria-hidden="true">All day</div><div class="timeline-all-day" role="group" aria-label="All-day work">${cells}</div>`;
+    }
     function timedDeadlineGroups(tasks, date, { hourHeight = 62, markerHeight = 44 } = {}) {
       // Date-only deadlines retain their end-of-day status semantics without
       // inventing a clock position. Invalid legacy timestamps stay in the strip.
@@ -128,7 +146,7 @@
     }
     function monthEntry(task, kind, date) {
       const status = timing(task);
-      const time = kind === "deadline" ? dueTime(task) : formatTime(model.scheduledParts(task).time);
+      const time = kind === "deadline" ? dueTime(task) : model.isAllDayWork(task) ? "All day" : formatTime(model.scheduledParts(task).time);
       return `<button type="button" class="month-entry month-${kind}-entry${kind === "deadline" && status.overdue ? " is-overdue" : ""}${task.completed ? " is-completed" : ""}${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, kind)} aria-label="${escape(accessibleLabel(task, kind, date))}">${kind === "deadline" ? flag : clock}<span><strong>${safeText(task.title)}</strong><small>${safeText(time)}${task.completed ? ' · <span class="calendar-completed-label">✓ Completed</span>' : ""}</small></span></button>`;
     }
     function agendaItem(task, kind, date) {
@@ -159,7 +177,7 @@
       }).join("");
       return `<div class="month-calendar calendar-layered-month"><div class="calendar-kind-legend" aria-label="Calendar key"><span>${clock}Work session</span><span>${flag}Deadline</span></div><div class="month-weekdays">${weekdays}</div><div class="month-grid">${cells}</div>${agenda(tasks, selectedDate)}</div>`;
     }
-    return { daySummary, deadlineChips, deadlineRow, timedDeadlineGroups, timedDeadlineMarker, month, agenda };
+    return { daySummary, deadlineChips, deadlineRow, allDayRow, timedDeadlineGroups, timedDeadlineMarker, month, agenda };
   }
   return { create };
 });

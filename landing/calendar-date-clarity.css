@@ -544,6 +544,37 @@
   min-width: var(--calendar-content-width);
 }
 .motion-preview #view-calendar .calendar-header-grid { grid-template-rows: var(--calendar-day-header-height); }
+.motion-preview #view-calendar .timeline-all-day-label {
+  position: sticky; left: 0; z-index: 2; display: grid; place-items: center;
+  min-width: 0; padding: 0 2px; border-bottom: 1px solid var(--line);
+  background: var(--calendar-header-surface); color: var(--muted);
+  font-size: 10px; text-align: center;
+}
+.motion-preview #view-calendar .timeline-all-day {
+  display: grid; grid-template-columns: repeat(var(--day-count), minmax(0, 1fr));
+  min-width: 0; border-bottom: 1px solid var(--line);
+}
+.motion-preview #view-calendar .timeline-all-day-cell {
+  min-width: 0; min-height: 36px; padding: 3px;
+}
+.motion-preview #view-calendar .calendar-all-day-event {
+  display: block; min-width: 0; width: 100%; min-height: 30px; padding: 4px 6px;
+  border: 0; border-inline-start: 3px solid var(--course-color, var(--accent));
+  border-radius: 5px; background: var(--course-soft, var(--accent-soft)); color: var(--ink-deep);
+  box-shadow: none; font-size: 11px; font-weight: 600; text-align: start; cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.motion-preview #view-calendar .calendar-all-day-event > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.motion-preview #view-calendar .calendar-all-day-event:is(:hover, .selected) { background: color-mix(in srgb, var(--course-soft, var(--accent-soft)) 86%, var(--course-color, var(--accent))); }
+.motion-preview #view-calendar .calendar-all-day-event:is(:active, .interaction-pressed) { filter: brightness(.93); }
+.motion-preview #view-calendar .calendar-all-day-event:focus-visible { outline: 2px solid var(--accent-strong, var(--accent)); outline-offset: -2px; }
+:root[data-theme="dark"] .motion-preview #view-calendar .calendar-all-day-event { --course-soft: color-mix(in srgb, var(--course-color, var(--accent)) 25%, var(--card)) !important; }
+@media (pointer: coarse) {
+  .motion-preview #view-calendar .calendar-all-day-event { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-preview #view-calendar .calendar-all-day-event { transition: none; }
+}
 .motion-preview #view-calendar .calendar-timeline-scroller {
   flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: none;
   background: var(--calendar-day-surface,var(--card));

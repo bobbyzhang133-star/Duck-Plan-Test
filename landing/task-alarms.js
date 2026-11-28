@@ -33,7 +33,7 @@
     return;
   }
 
-  const records = new Map();
+  const records = new Map(), additionalRecords = new Map();
   let queue = Promise.resolve(), scope = "local", generation = 0, serverAvailable = false;
   let pushAvailable = false, deviceSubscribed = false;
   let subscriptionGeneration = 0;
@@ -105,9 +105,10 @@
     }
     if (disable) { disable.hidden = !deviceEnabled() || !deviceSubscribed && !local(); disable.textContent = "Pause normal notifications on this device"; }
   }
+  function clearRecords() { records.clear(); additionalRecords.clear(); }
   async function refreshNow(token) {
     if (local() || !window.DUCKPLAN_CLOUD?.apiUrl) {
-      if (current(token)) { records.clear(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; render(); }
+      if (current(token)) { clearRecords(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; render(); }
       return;
     }
     try {
@@ -115,13 +116,17 @@
       if (!current(token)) return;
       const data = await api("GET", "/alarms");
       if (!current(token)) return;
-      records.clear();
+      clearRecords();
       for (const record of data.alarms || []) records.set(record.item_id, record);
+      for (const record of data.additional_alarms || []) {
+        if (!additionalRecords.has(record.item_id)) additionalRecords.set(record.item_id, []);
+        additionalRecords.get(record.item_id).push(record);
+      }
       serverAvailable = true; pushAvailable = Boolean(config.available);
       render(); discoverSubscription(token);
     } catch (error) {
       if (!current(token)) return;
-      records.clear(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; render();
+      clearRecords(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; render();
       if (normalCopy && error.message && !/sign in|unauth|session/i.test(error.message)) normalCopy.textContent = error.message;
     }
   }
@@ -180,9 +185,11 @@
     get available() { return deviceEnabled() && serverAvailable && pushAvailable && deviceSubscribed && window.Notification?.permission === "granted"; },
     get foregroundEnabled() { return deviceEnabled(); },
     canSave: () => serverAvailable,
-    get: id => records.get(id), refresh,
+    get: id => records.get(id),
+    getAdditional: id => additionalRecords.get(id) || [],
+    refresh,
     async setContext(nextScope, tasks = []) {
-      if (nextScope !== scope) { scope = String(nextScope); generation += 1; records.clear(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; }
+      if (nextScope !== scope) { scope = String(nextScope); generation += 1; clearRecords(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false; }
       const token = generation;
       const active = new Set(tasks.filter(task => !task.completed && !task.deleted && !task.deleted_at).map(task => String(task.id)));
       return enqueue(token, async () => {
@@ -196,7 +203,7 @@
     },
     async detach() {
       const token = ++generation;
-      records.clear(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false;
+      clearRecords(); serverAvailable = false; pushAvailable = false; deviceSubscribed = false;
       const operation = queue.then(async () => {
         const worker = await registration(), subscription = await worker?.pushManager?.getSubscription?.();
         if (subscription) {
@@ -206,6 +213,15 @@
         if (current(token)) render();
       });
       queue = operation.catch(() => {}); return operation;
+    },
+    async syncAdditional(taskID, expectedRevision, owner = scope) {
+      const token = generation;
+      if (owner !== scope) throw stale();
+      return enqueue(token, async () => {
+        const data = await api("PUT", `/alarms/${encodeURIComponent(taskID)}/additional`, { expectedRevision });
+        if (!current(token)) throw stale();
+        additionalRecords.set(taskID, data.alarms || []);
+      });
     },
     async save(taskID, wallTime, { timeZone: zone = window.DuckReminderDomain.browserTimeZone(), scope: owner = scope } = {}) {
       const token = generation;

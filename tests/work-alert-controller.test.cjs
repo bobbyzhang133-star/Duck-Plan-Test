@@ -76,6 +76,35 @@ function fixture({ items = [], mode = "local", user = null, timeZone = "UTC", no
 }
 const savedCalls = provider => provider.calls.filter(call => call.action === "save");
 
+test("multiple local notifications deliver once per occurrence for a single task", async () => {
+  const task = configured(plain());
+  task.workAlerts.extras = { alarm: [], notification: [
+    { id: "prep", at: "2026-11-15T08:50" },
+    { id: "follow-up", at: "2026-11-15T09:10" },
+  ] };
+  const storage = new Map();
+  const open = () => fixture({ items: [task], normalCanSave: false, normalAvailable: false, normalNative: false, storage });
+  const f = open();
+  await f.controller.reconcile();
+  f.setClock(Date.UTC(2026, 10, 15, 8, 50));
+  f.controller.tick(); f.controller.tick();
+  assert.equal(f.foreground.length, 1);
+  f.controller.destroy();
+  const reopened = open();
+  reopened.setClock(Date.UTC(2026, 10, 15, 8, 50));
+  await reopened.controller.reconcile();
+  reopened.controller.tick();
+  assert.equal(reopened.foreground.length, 0);
+  reopened.setClock(Date.UTC(2026, 10, 15, 9));
+  reopened.controller.tick();
+  assert.equal(reopened.foreground.length, 1);
+  reopened.setClock(Date.UTC(2026, 10, 15, 9, 10));
+  reopened.controller.tick();
+  assert.equal(reopened.foreground.length, 2);
+  assert.ok(reopened.foreground.every(item => item.id === task.id));
+  reopened.controller.destroy();
+});
+
 test("saving newly scheduled work persists both enabled links before scheduling independent channels", async () => {
   const f = fixture();
   const original = plain(), saved = await f.controller.save(original);

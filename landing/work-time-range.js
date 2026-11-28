@@ -32,7 +32,12 @@
       : { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(time));
   }
   function read(values) {
-    if (fields.every(field => !values[field])) return { scheduledStart: null, durationMinutes: duration(values.durationMinutes) };
+    if (values.workAllDay === true) {
+      if (stamp(values.scheduledDate, "00:00") === null) throw invalid("scheduledDate", "Choose a date for all-day work.");
+      return { scheduledStart: `${values.scheduledDate}T00:00`, durationMinutes: duration(values.durationMinutes), workAllDay: true };
+    }
+    const timed = Object.hasOwn(values, "workAllDay") ? { workAllDay: false } : {};
+    if (fields.every(field => !values[field])) return { scheduledStart: null, durationMinutes: duration(values.durationMinutes), ...timed };
     if (!values.scheduledDate || stamp(values.scheduledDate, "00:00") === null) throw invalid("scheduledDate", "Choose a valid start date for your work.");
     const start = stamp(values.scheduledDate, values.scheduledTime);
     if (start === null) throw invalid("scheduledTime", "Choose a valid start time for your work.");
@@ -43,11 +48,15 @@
     if (minutes <= 0) throw invalid("scheduledEndTime", "End time must be after start time. For overnight work, choose the next end date.");
     if (minutes < 5) throw invalid("scheduledEndTime", "Work time must be at least 5 minutes.");
     if (minutes > 1440) throw invalid("scheduledEndDate", "Work time can be up to 24 hours. Choose an earlier end date or time.");
-    return { scheduledStart: `${values.scheduledDate}T${values.scheduledTime}`, durationMinutes: minutes };
+    return { scheduledStart: `${values.scheduledDate}T${values.scheduledTime}`, durationMinutes: minutes, ...timed };
   }
   function createEditor(form) {
     let minutes = 60;
-    const values = () => Object.fromEntries([...fields, "durationMinutes"].map(name => [name, form.elements[name].value]));
+    const allDay = form.elements.workAllDay;
+    const values = () => ({
+      ...Object.fromEntries([...fields, "durationMinutes"].map(name => [name, form.elements[name].value])),
+      ...(allDay ? { workAllDay: allDay.checked } : {}),
+    });
     function present() {
       for (const label of form.querySelectorAll?.("[data-work-value]") || []) {
         const name = label.dataset.workValue, input = form.elements[name];
@@ -56,10 +65,11 @@
         input.dataset.workPresented = String(Boolean(label.textContent));
       }
     }
-    function reset(date, time, savedDuration, savedEnd) {
+    function reset(date, time, savedDuration, savedEnd, workAllDay = false) {
       minutes = duration(savedDuration);
-      const range = fromStart(date, time, minutes);
-      if (savedEnd && stamp(savedEnd.slice(0, 10), savedEnd.slice(11)) !== null) {
+      if (allDay) allDay.checked = workAllDay;
+      const range = fromStart(date, workAllDay ? "09:00" : time, minutes);
+      if (!workAllDay && savedEnd && stamp(savedEnd.slice(0, 10), savedEnd.slice(11)) !== null) {
         range.scheduledEndDate = savedEnd.slice(0, 10); range.scheduledEndTime = savedEnd.slice(11);
         try { minutes = read(range).durationMinutes; } catch { /* Show an unsupported legacy range for correction, never silently shorten it. */ }
       }
@@ -68,6 +78,14 @@
       present();
     }
     form.addEventListener("input", event => {
+      if (event.target.name === "workAllDay") {
+        if (!allDay.checked && form.elements.scheduledDate.value && !form.elements.scheduledTime.value) {
+          const range = fromStart(form.elements.scheduledDate.value, "09:00", minutes);
+          for (const [name, value] of Object.entries(range)) form.elements[name].value = value;
+        }
+        present();
+        return;
+      }
       if (!fields.includes(event.target.name)) return;
       if (["scheduledDate", "scheduledTime"].includes(event.target.name)) {
         const current = values(), next = fromStart(current.scheduledDate, current.scheduledTime, minutes);
@@ -76,11 +94,14 @@
           form.elements.scheduledEndTime.value = next.scheduledEndTime;
         }
       }
-      try { const next = read(values()); minutes = next.durationMinutes; form.elements.durationMinutes.value = String(minutes); } catch { /* Save reports the exact invalid endpoint. */ }
+      if (!allDay?.checked) {
+        try { const next = read(values()); minutes = next.durationMinutes; form.elements.durationMinutes.value = String(minutes); } catch { /* Save reports the exact invalid endpoint. */ }
+      }
       present();
     });
     form.addEventListener("click", event => {
       if (!event.target.closest?.("[data-clear-work-time]")) return;
+      if (allDay) allDay.checked = false;
       for (const name of fields) form.elements[name].value = "";
       form.elements.scheduledDate.dispatchEvent(new Event("input", { bubbles: true }));
     });

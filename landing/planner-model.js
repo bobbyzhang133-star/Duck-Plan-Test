@@ -58,6 +58,9 @@
     const explicit = task.scheduledEnd?.split("T")[1];
     return explicit || timeFromMinutes(start.minutes + Number(task.durationMinutes || 45));
   }
+  function isAllDayWork(task) {
+    return task?.workAllDay === true && Boolean(task.scheduledStart?.endsWith("T00:00"));
+  }
   // Task dates are floating calendar values. UTC-backed arithmetic keeps their
   // civil dates stable at midnight and DST boundaries without changing alert zones.
   function calendarTime(value) {
@@ -84,6 +87,7 @@
   function scheduledEndAt(task = {}) {
     const start = calendarTime(task.scheduledStart);
     if (start === null) return null;
+    if (isAllDayWork(task)) return calendarWall(start + DAY_MS);
     const explicit = calendarTime(task.scheduledEnd);
     if (explicit !== null && explicit >= start) return task.scheduledEnd;
     const duration = Number(task.durationMinutes || 45);
@@ -104,7 +108,8 @@
       workStart,
       workEnd,
       overdue: !completed && deadline !== null && now !== null && deadline < now,
-      plannedAfterDeadline: !completed && deadline !== null && end !== null && end > deadline,
+      plannedAfterDeadline: !completed && deadline !== null && end !== null
+        && (isAllDayWork(task) ? workStart.slice(0, 10) > due.slice(0, 10) : end > deadline),
       completed,
     };
   }
@@ -182,6 +187,7 @@
     scheduledEnd,
     scheduledEndAt,
     scheduledParts,
+    isAllDayWork,
     shiftView,
     startOfWeek,
     timeFromMinutes,

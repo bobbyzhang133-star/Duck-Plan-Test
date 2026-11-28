@@ -50,6 +50,18 @@ test("a timed-only day removes the empty top strip and initially scrolls to its 
   assert.equal(fixture([task("date-only")]).relevant(), 540, "A date-only deadline does not invent a23:59 visual location");
 });
 
+test("all-day work appears in a separate header band and does not scroll to midnight", () => {
+  const allDay = task("long", { scheduledStart: `${date}T00:00`, workAllDay: true, dueDate: null });
+  const f = fixture([allDay]), html = f.render(), hourly = html.indexOf('aria-label="Hourly schedule"');
+  assert.match(html.slice(0, hourly), /class="calendar-all-day-event"[^>]+data-select-task="long"[^>]+All day/);
+  assert.doesNotMatch(html.slice(hourly), /data-select-task="long"/);
+  assert.equal(f.relevant(), 540);
+  const timed = fixture([{ ...allDay, workAllDay: false }]);
+  assert.doesNotMatch(timed.render(), /class="calendar-all-day-event"/);
+  assert.match(timed.render(), /data-calendar-drag-task="long"/);
+  assert.equal(timed.relevant(), 0);
+});
+
 test("deadline labels overlay full-width work without changing either time", () => {
   const settings = { version: 1, alarm: { enabled: false } };
   const tasks = [task("work", { scheduledStart: `${date}T16:30`, durationMinutes: 90, dueTime: "17:00", workAlerts: settings }),

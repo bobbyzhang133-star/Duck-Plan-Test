@@ -12,6 +12,8 @@
   const MIN_AHEAD_MS = 5000;
   const SOUNDS = ["system", "gentle", "bright"];
   const SNOOZE_MINUTES = [0, 5, 10, 15];
+  const MAX_EXTRA_ALERTS = 4;
+  const EXTRA_ALERT_ID = /^[a-zA-Z0-9_-]{1,64}$/;
   const validZones = new Set();
 
   function invalid(field, message, code = "invalid-alert") {
@@ -57,9 +59,39 @@
     };
   }
 
+  function normalizeExtras(value) {
+    keys(value, CHANNELS, "workAlerts");
+    const result = { alarm: [], notification: [] };
+    for (const channel of CHANNELS) {
+      const entries = value[channel] ?? [];
+      const field = timeField(channel);
+      if (!Array.isArray(entries) || entries.length > MAX_EXTRA_ALERTS) {
+        throw invalid(field, "A task can have up to five alerts of each kind.");
+      }
+      const ids = new Set();
+      for (const entry of entries) {
+        keys(entry, channel === "alarm" ? ["id", "at", "sound", "snoozeMinutes"] : ["id", "at"], field);
+        if (typeof entry.id !== "string" || entry.id === "primary" || !EXTRA_ALERT_ID.test(entry.id) || ids.has(entry.id)) {
+          throw invalid(field, "Choose valid task alert settings.");
+        }
+        const entryField = `${field}:${entry.id}`;
+        if (!validWallTime(entry.at)) throw invalid(entryField, "Choose a valid alert date and time.", "invalid-wall-time");
+        const next = { id: entry.id, at: entry.at };
+        if (channel === "alarm") {
+          const sound = entry.sound ?? "system", snoozeMinutes = entry.snoozeMinutes ?? 5;
+          if (!SOUNDS.includes(sound) || !SNOOZE_MINUTES.includes(snoozeMinutes)) throw invalid(entryField, "Choose a valid alarm sound and snooze time.");
+          Object.assign(next, { sound, snoozeMinutes });
+        }
+        ids.add(entry.id);
+        result[channel].push(next);
+      }
+    }
+    return result;
+  }
+
   function normalize(value, { timeZone: zone } = {}) {
     if (value == null) return defaults({ timeZone: zone });
-    keys(value, ["version", "timeZone", "alarm", "notification"], "workAlerts");
+    keys(value, ["version", "timeZone", "alarm", "notification", "extras"], "workAlerts");
     if (value.version !== 1) throw invalid("workAlerts", "This task uses an unsupported alert version.");
     const result = defaults({ timeZone: value.timeZone ?? zone });
     for (const channel of CHANNELS) {
@@ -77,6 +109,10 @@
         if (!SOUNDS.includes(sound) || !SNOOZE_MINUTES.includes(snoozeMinutes)) throw invalid("alarmSound", "Choose a valid alarm sound and snooze time.");
         Object.assign(result.alarm, { sound, snoozeMinutes });
       }
+    }
+    if (value.extras != null) {
+      const extras = normalizeExtras(value.extras);
+      if (extras.alarm.length || extras.notification.length) result.extras = extras;
     }
     return result;
   }
@@ -100,7 +136,7 @@
 
   function resolve(task = {}, value = preferences(task)) {
     const prefs = normalize(value);
-    const alarmAt = prefs.alarm.mode === "manual" ? prefs.alarm.at : task.scheduledStart || null;
+    const alarmAt = prefs.alarm.mode === "manual" ? prefs.alarm.at : task.workAllDay ? null : task.scheduledStart || null;
     const notificationAt = prefs.notification.mode === "manual" ? prefs.notification.at : alarmAt;
     return { alarmAt, notificationAt, timeZone: prefs.timeZone };
   }
@@ -139,38 +175,54 @@
   }
 
   // resolveWall uses the existing reminder-domain signature (date, time, IANA zone).
-  // Loading a task without explicit preferences never activates legacy work automatically.
-  function deliveries(task = {}, { now = Date.now(), resolveWall = ReminderDomain?.wallTimeToEpoch } = {}) {
-    const prefs = preferences(task);
-    const times = resolve(task, prefs);
-    const result = {};
-    for (const channel of CHANNELS) {
-      const wallTime = times[channel === "alarm" ? "alarmAt" : "notificationAt"];
-      const state = { status: "pending", eligible: false, wallTime, fireAt: null, timeZone: prefs.timeZone };
-      if (channel === "alarm") Object.assign(state, { sound: prefs.alarm.sound, snoozeMinutes: prefs.alarm.snoozeMinutes });
-      if (task.workAlerts == null) state.status = "unconfigured";
-      else if (task.deleted || task.deleted_at) state.status = "deleted";
-      else if (task.completed) state.status = "completed";
-      else if (!prefs[channel].enabled) state.status = "disabled";
-      else if (!wallTime) state.status = "missing-time";
-      else if (!validWallTime(wallTime)) state.status = "invalid-wall-time";
-      else if (!Number.isFinite(now)) state.status = "invalid-evaluation-time";
+  function evaluateDelivery(task, wallTime, timeZone, enabled, { now = Date.now(), resolveWall = ReminderDomain?.wallTimeToEpoch } = {}) {
+    const state = { status: "pending", eligible: false, wallTime, fireAt: null, timeZone };
+    if (task.workAlerts == null) state.status = "unconfigured";
+    else if (task.deleted || task.deleted_at) state.status = "deleted";
+    else if (task.completed) state.status = "completed";
+    else if (!enabled) state.status = "disabled";
+    else if (!wallTime) state.status = "missing-time";
+    else if (!validWallTime(wallTime)) state.status = "invalid-wall-time";
+    else if (!Number.isFinite(now)) state.status = "invalid-evaluation-time";
+    else {
+      const resolved = typeof resolveWall === "function"
+        ? resolveWall(wallTime.slice(0, 10), wallTime.slice(11, 16), timeZone) : { ok: false, reason: "unavailable-resolver" };
+      if (!resolved?.ok || !Number.isFinite(resolved.epoch)) state.status = resolved?.reason || "invalid-wall-time";
       else {
-        const resolved = typeof resolveWall === "function"
-          ? resolveWall(wallTime.slice(0, 10), wallTime.slice(11, 16), prefs.timeZone) : { ok: false, reason: "unavailable-resolver" };
-        if (!resolved?.ok || !Number.isFinite(resolved.epoch)) state.status = resolved?.reason || "invalid-wall-time";
-        else {
-          state.fireAt = resolved.epoch;
-          state.ambiguousWallTime = Boolean(resolved.ambiguous);
-          if (state.fireAt <= now) state.status = "past";
-          else if (state.fireAt < now + MIN_AHEAD_MS) state.status = "too-soon";
-          else if (state.fireAt > now + MAX_AHEAD_MS) state.status = "too-far";
-          else { state.status = "ready"; state.eligible = true; }
-        }
+        state.fireAt = resolved.epoch;
+        state.ambiguousWallTime = Boolean(resolved.ambiguous);
+        if (state.fireAt <= now) state.status = "past";
+        else if (state.fireAt < now + MIN_AHEAD_MS) state.status = "too-soon";
+        else if (state.fireAt > now + MAX_AHEAD_MS) state.status = "too-far";
+        else { state.status = "ready"; state.eligible = true; }
       }
+    }
+    return state;
+  }
+
+  // Loading a task without explicit preferences never activates legacy work automatically.
+  function deliveries(task = {}, options = {}) {
+    const prefs = preferences(task), times = resolve(task, prefs), result = {};
+    for (const channel of CHANNELS) {
+      const state = evaluateDelivery(task, times[timeField(channel)], prefs.timeZone, prefs[channel].enabled, options);
+      if (channel === "alarm") Object.assign(state, { sound: prefs.alarm.sound, snoozeMinutes: prefs.alarm.snoozeMinutes });
       result[channel] = state;
     }
     return result;
+  }
+
+  function extraDeliveries(task = {}, options = {}) {
+    const prefs = preferences(task);
+    return Object.fromEntries(CHANNELS.map(channel => [channel, (prefs.extras?.[channel] ?? []).map(({ id, at, ...optionsForAlert }) =>
+      ({ id, ...evaluateDelivery(task, at, prefs.timeZone, true, options), ...optionsForAlert }))]));
+  }
+
+  function deliveryError(field, status) {
+    const message = status === "past" || status === "too-soon" ? "Choose an alert time at least five seconds in the future."
+      : status === "too-far" ? "Choose an alert time within the next year."
+      : status === "nonexistent-wall-time" ? "That alert time does not exist in your time zone."
+      : "Choose a valid alert date, time and time zone.";
+    return invalid(field, message, status);
   }
 
   function validate(task, options = {}) {
@@ -182,14 +234,20 @@
       const status = result[channel].status;
       if (status === "missing-time" && prefs[channel].mode !== "manual") continue;
       if (["ready", "disabled", "completed", "deleted", "unconfigured"].includes(status)) continue;
-      const message = status === "past" || status === "too-soon" ? "Choose an alert time at least five seconds in the future."
-        : status === "too-far" ? "Choose an alert time within the next year."
-        : status === "nonexistent-wall-time" ? "That alert time does not exist in your time zone."
-        : "Choose a valid alert date, time and time zone.";
-      throw invalid(timeField(source), message, status);
+      throw deliveryError(timeField(source), status);
+    }
+    const previous = options.previous?.extras;
+    const extra = extraDeliveries(task, options);
+    for (const channel of CHANNELS) {
+      for (const delivery of extra[channel]) {
+        if (["ready", "completed", "deleted", "unconfigured"].includes(delivery.status)) continue;
+        if ((delivery.status === "past" || delivery.status === "too-soon") &&
+            previous?.[channel]?.some(entry => entry.id === delivery.id && entry.at === delivery.wallTime)) continue;
+        throw deliveryError(`${timeField(channel)}:${delivery.id}`, delivery.status);
+      }
     }
     return result;
   }
 
-  return Object.freeze({ defaults, normalize, preferences, resolve, editTime, follow, setEnabled, forSave, deliveries, validate, validWallTime, MIN_AHEAD_MS, MAX_AHEAD_MS });
+  return Object.freeze({ defaults, normalize, normalizeExtras, preferences, resolve, editTime, follow, setEnabled, forSave, deliveries, extraDeliveries, validate, validWallTime, MAX_EXTRA_ALERTS, MIN_AHEAD_MS, MAX_AHEAD_MS });
 });

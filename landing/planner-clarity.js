@@ -46,7 +46,9 @@
     const schedule = document.querySelector("#dashboard-schedule-list");
     schedule.innerHTML = groups.scheduled.length ? groups.scheduled.map((task) => {
       const parts = Model.scheduledParts(task);
-      return `<button type="button" class="schedule-item" data-edit-task="${task.id}"><span class="schedule-time"><strong>${formatTime(parts.time)}</strong><small>to ${formatTime(Model.scheduledEnd(task))}</small></span><span class="schedule-title"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${task.durationMinutes} min</small></span><span class="schedule-open" aria-hidden="true">↗</span></button>`;
+      const allDay = Model.isAllDayWork(task);
+      const time = allDay ? "<strong>All day</strong>" : `<strong>${formatTime(parts.time)}</strong><small>to ${formatTime(Model.scheduledEnd(task))}</small>`;
+      return `<button type="button" class="schedule-item" data-edit-task="${task.id}"><span class="schedule-time">${time}</span><span class="schedule-title"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)}${allDay ? "" : ` · ${task.durationMinutes} min`}</small></span><span class="schedule-open" aria-hidden="true">↗</span></button>`;
     }).join("") : '<div class="schedule-empty"><p>No work blocks scheduled today.</p><button class="text-link" type="button" data-open-planner="day">Choose a time in the calendar →</button></div>';
     document.querySelector("#daily-target-copy").textContent = `Daily target: ${completed} of ${dailyTarget} tasks`;
     const targetStatus = document.querySelector("#daily-target-status");
@@ -105,7 +107,7 @@
   form.addEventListener("submit", (event) => {
     clearErrors();
     if (!form.elements.title.value.trim()) form.elements.title.setCustomValidity("Enter a task name so you can find it later.");
-    try { window.DuckWorkTimeRange.read(Object.fromEntries(["scheduledDate", "scheduledTime", "scheduledEndDate", "scheduledEndTime", "durationMinutes"].map(name => [name, form.elements[name].value]))); }
+    try { workTimeEditor.read(); }
     catch (rangeError) { form.elements[rangeError.field].setCustomValidity(rangeError.message); }
     const invalid = [...form.elements].find((field) => field.willValidate && !field.validity.valid);
     if (!invalid) return;

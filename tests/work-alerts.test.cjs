@@ -22,6 +22,14 @@ test("new work defaults both channels on and resolves the explicit work → alar
   assert.equal(base.workAlerts, undefined);
 });
 
+test("all-day work has no automatic midnight alert and retains manually scheduled alerts", () => {
+  const task = configured({ ...base, workAllDay: true, scheduledStart: "2026-11-15T00:00" });
+  assert.deepEqual(Alerts.resolve(task), { alarmAt: null, notificationAt: null, timeZone: zone });
+  assert.equal(Alerts.deliveries(task, { now }).alarm.status, "missing-time");
+  const manual = Alerts.editTime(task.workAlerts, "alarm", "2026-11-15T08:30");
+  assert.equal(Alerts.deliveries({ ...task, workAlerts: manual }, { now }).notification.wallTime, "2026-11-15T08:30");
+});
+
 test("editing a time severs only that explicit link even when its value currently matches", () => {
   let prefs = Alerts.editTime(Alerts.defaults(options), "alarm", work);
   assert.equal(prefs.alarm.mode, "manual");

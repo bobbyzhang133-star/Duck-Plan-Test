@@ -98,17 +98,47 @@
         storage?.setItem(deliveredKey(operation), JSON.stringify(Object.fromEntries(Object.entries(entries).slice(-1000))));
       } catch { /* A live page still retires the occurrence if browser storage is unavailable. */ }
     }
+    function syncForeground(task, operation, deliveries) {
+      const enabled = !notifications?.available && !notifications?.native && notifications?.foregroundEnabled !== false;
+      const previous = foreground.get(task.id);
+      const next = new Map();
+      if (enabled) {
+        for (const delivery of deliveries) {
+          const key = delivery.id === "primary" ? task.id : `${task.id}:additional:${delivery.id}`;
+          if (delivery.eligible && !wasDelivered(operation, key, delivery.fireAt)) {
+            next.set(delivery.id, { delivery, operation, key });
+          } else if (delivery.status === "past" && previous?.get(delivery.id)?.delivery.fireAt === delivery.fireAt && now() - delivery.fireAt <= 60000) {
+            next.set(delivery.id, previous.get(delivery.id));
+          }
+        }
+      }
+      if (next.size) foreground.set(task.id, next);
+      else foreground.delete(task.id);
+    }
+    async function syncAdditional(task, operation, deliveries) {
+      if (store.supportsAdditionalWorkAlerts !== true || !notifications?.canSave?.() ||
+          !notifications.syncAdditional || !Number.isSafeInteger(task.syncRevision)) return;
+      const records = notifications.getAdditional(task.id);
+      const desired = deliveries.filter(delivery => delivery.eligible ||
+        (["past", "too-soon"].includes(delivery.status) && records.some(record =>
+          record.slot === delivery.id && record.fire_at === delivery.fireAt && record.time_zone === delivery.timeZone)));
+      if (desired.length === records.length && desired.every(delivery => records.some(record =>
+        record.slot === delivery.id && record.fire_at === delivery.fireAt && record.time_zone === delivery.timeZone))) return;
+      await notifications.syncAdditional(task.id, task.syncRevision, operation.scope);
+    }
     async function synchronizeTask(task, operation) {
-      if (!current(operation) || !task.workAlerts) return [];
-      const desired = Domain.deliveries(task, { now: now() }), errors = [];
+      if (!current(operation)) return [];
+      const errors = [], options = { now: now() };
+      const extras = task.workAlerts?.extras ? Domain.extraDeliveries(task, options).notification : [];
+      const desired = task.workAlerts ? Domain.deliveries(task, options) : null;
+      syncForeground(task, operation, desired ? [{ id: "primary", ...desired.notification }, ...extras] : []);
+      try { await syncAdditional(task, operation, extras); }
+      catch (error) { if (current(operation)) errors.push({ channel: "notification", error }); }
+      if (!desired) return errors;
       for (const channel of ["alarm", "notification"]) {
         if (!current(operation)) return errors;
         const provider = channel === "alarm" ? alarms : notifications, delivery = desired[channel];
         const key = `${task.id}:${channel}`;
-        if (channel === "notification" && !provider?.available && !provider?.native && provider?.foregroundEnabled !== false) {
-          if (delivery.eligible && !wasDelivered(operation, task.id, delivery.fireAt)) foreground.set(task.id, { task, delivery, operation });
-          else if (!(delivery.status === "past" && foreground.get(task.id)?.delivery.fireAt === delivery.fireAt && now() - delivery.fireAt <= 60000)) foreground.delete(task.id);
-        } else if (channel === "notification") foreground.delete(task.id);
         if (!provider?.canSave?.()) continue;
         const signature = JSON.stringify(delivery.eligible ? [delivery.fireAt, task.title, delivery.sound, delivery.snoozeMinutes] : [null]);
         const record = provider.get?.(task.id);
@@ -176,17 +206,22 @@
     }
     function tick() {
       const operation = capture();
-      for (const [id, item] of foreground) {
-        if (!current(item.operation)) { foreground.delete(id); continue; }
+      for (const [id, occurrences] of foreground) {
         if (notifications?.available || notifications?.foregroundEnabled === false) { foreground.delete(id); continue; }
-        if (item.delivery.fireAt > now()) continue;
-        foreground.delete(id);
-        const task = store.listItems().find(candidate => candidate.id === id && !candidate.completed);
-        if (!task || now() - item.delivery.fireAt > 60000 || wasDelivered(operation, id, item.delivery.fireAt)) continue;
-        const currentDelivery = Domain.deliveries(task, { now: now() }).notification;
-        if (currentDelivery.fireAt !== item.delivery.fireAt || !["past", "too-soon", "ready"].includes(currentDelivery.status)) continue;
-        markDelivered(operation, id, item.delivery.fireAt);
-        onForeground(task);
+        for (const [slot, item] of occurrences) {
+          if (!current(item.operation)) { occurrences.delete(slot); continue; }
+          if (item.delivery.fireAt > now()) continue;
+          occurrences.delete(slot);
+          const task = store.listItems().find(candidate => candidate.id === id && !candidate.completed);
+          if (!task || now() - item.delivery.fireAt > 60000 || wasDelivered(operation, item.key, item.delivery.fireAt)) continue;
+          const options = { now: now() };
+          const currentDelivery = slot === "primary" ? Domain.deliveries(task, options).notification
+            : Domain.extraDeliveries(task, options).notification.find(delivery => delivery.id === slot);
+          if (currentDelivery?.fireAt !== item.delivery.fireAt || !["past", "too-soon", "ready"].includes(currentDelivery.status)) continue;
+          markDelivered(operation, item.key, item.delivery.fireAt);
+          onForeground(task, slot);
+        }
+        if (!occurrences.size) foreground.delete(id);
       }
     }
     const timer = timers.setInterval?.(tick, 1000);

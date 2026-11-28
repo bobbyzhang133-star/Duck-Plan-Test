@@ -49,7 +49,35 @@
 .motion-preview .task-modal .editor-summary-label { display: grid; flex: 1 1 auto; min-width: 0; gap: 0; text-align: left; color: var(--ink-deep); font-size: 14px; line-height: 20px; font-weight: 500; }
 .motion-preview .task-modal .editor-summary-copy { display: block; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 400; }
 .motion-preview .task-modal .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; margin-top: 8px; }
-.motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin-top: 0; }
+.motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); margin-top: 0; }
+.motion-preview .task-modal .work-end-row { padding-top: 6px; }
+.motion-preview .task-modal .task-editor-title + .editor-work { margin-top: 16px; }
+.motion-preview .task-modal .editor-work + .task-editor-deadline { margin-top: 12px; }
+.motion-preview .task-modal .work-all-day {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; margin-bottom: 10px; padding: 0 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb,var(--ink-deep) 12%,transparent);
+  color: var(--ink-deep); font-size: 14px; cursor: pointer;
+}
+.motion-preview .task-modal .work-all-day input {
+  appearance: none; position: relative; flex: 0 0 40px; width: 40px; height: 24px; min-height: 24px; margin: 0;
+  border: 0; border-radius: 12px; background: color-mix(in srgb,var(--ink-deep) 22%,var(--task-editor-field));
+  cursor: pointer; transition: background-color 160ms ease, filter 120ms ease;
+}
+.motion-preview .task-modal .work-all-day input::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: white; transition: transform 160ms ease;
+}
+.motion-preview .task-modal .work-all-day input:checked { background: #39699d; }
+.motion-preview .task-modal .work-all-day input:checked::before { transform: translateX(16px); }
+.motion-preview .task-modal .work-all-day:hover input { filter: brightness(1.1); }
+.motion-preview .task-modal .work-all-day:active input { filter: brightness(.9); }
+.motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) > :last-child {
+  transition: opacity 180ms ease, visibility 180ms;
+}
+.motion-preview .task-modal #task-work-fields:has(.work-all-day input:checked) :is(.work-column-headings,.work-endpoint-fields) > :last-child {
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
 .motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 0; }
 .motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0; }
 .motion-preview .task-modal .work-column-headings { margin-bottom: 4px; color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 500; }
@@ -77,6 +105,7 @@
    anchor while clipping hit-testing/text to the original tinted field, so all
    popup columns fit a 320px viewport without moving either visible column. */
 @supports selector(input::-webkit-calendar-picker-indicator) {
+  .motion-preview .task-modal .work-endpoint-fields label:last-child { overflow: clip; }
   .motion-preview .task-modal .work-endpoint-fields input[type="time"] { position: relative; left: -44px; width: calc(100% + 44px); padding-left: 48px; clip-path: inset(-4px -4px -4px 44px); }
   .motion-preview .task-modal .work-endpoint-fields label:last-child:focus-within { outline: 2px solid var(--accent-strong,var(--accent)); outline-offset: 1px; }
   .motion-preview .task-modal .work-endpoint-fields input[type="time"]:focus-visible { outline: none; }
@@ -98,10 +127,17 @@
 .motion-preview .task-modal :is(.editor-work,.task-editor-deadline) > summary.interaction-pressed { filter: brightness(.94); }
 .motion-preview .task-modal .editor-deadline-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .motion-preview .task-modal #task-alarm-options .form-section + .form-section { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.motion-preview .task-modal #task-alarm-options > .form-section { min-inline-size: 0; }
 .motion-preview .task-modal #task-alarm-options > :is(.work-alert-note,[role="alert"]) { margin: 8px 10px 8px 42px; }
 .motion-preview .task-modal #task-alarm-options .work-alert-toggle { min-height: 32px; margin-bottom: 4px; font-size: 14px; }
 .motion-preview .task-modal .work-alert-link { gap: 6px; margin-top: 6px; }
 .motion-preview .task-modal .work-alert-link button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 18px; font-size: 12px; }
+.motion-preview .task-modal #task-alarm-options .work-extra-alert { padding: 10px 0 4px; }
+.motion-preview .task-modal #task-alarm-options .work-extra-alert-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.motion-preview .task-modal #task-alarm-options .work-extra-alert-heading button { min-height: 44px; }
+.motion-preview .task-modal #task-alarm-options .add-work-alert { min-height: 44px; padding: 4px; margin-top: 4px; }
 .motion-preview .task-modal .modal-actions { position: sticky; bottom: 0; z-index: 5; align-items: center; gap: 8px; min-height: 64px; margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--card); }
 .motion-preview .task-modal .modal-actions button { min-height: 40px; padding: 7px 18px; border-radius: 20px; box-shadow: none; font-size: 14px; line-height: 20px; font-weight: 550; }
 .motion-preview .task-modal .modal-actions :is(.secondary-button,.danger-button) { border-color: transparent; background: transparent; }
@@ -122,10 +158,16 @@
   .motion-preview .task-modal #task-alarm-options .work-alert-toggle { min-height: 44px; }
 }
 @media (max-width: 380px) {
+  .motion-preview .task-modal #task-alarm-options > .form-section { padding-inline: 12px 10px; }
   .motion-preview .task-modal #task-work-fields { padding-inline: 4px; }
   .motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .motion-preview .task-modal .work-endpoint-fields input { padding-inline: 4px; }
   .motion-preview .task-modal .editor-deadline-fields { grid-template-columns: minmax(0,1fr); }
   .motion-preview .task-modal .modal-actions { gap: 4px; padding-inline: 12px; }
   .motion-preview .task-modal .modal-actions button { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-preview .task-modal .work-all-day input,
+  .motion-preview .task-modal .work-all-day input::before,
+  .motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) > :last-child { transition: none; }
 }

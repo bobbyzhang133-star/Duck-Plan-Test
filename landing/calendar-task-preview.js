@@ -81,6 +81,7 @@
       if (!timing.workStart) return "Not scheduled";
       const shortDate = host.formatShortDate || (value => value), time = host.formatTime || (value => value);
       const [startDate, startTime] = timing.workStart.split("T");
+      if (model.isAllDayWork(task)) return `${shortDate(startDate)} · All day`;
       if (!timing.workEnd) return `${shortDate(startDate)} · ${time(startTime)} · ${task.durationMinutes || 45} min`;
       const [endDate, endTime] = timing.workEnd.split("T");
       return `${shortDate(startDate)} · ${time(startTime)}–${endDate === startDate ? "" : `${shortDate(endDate)} · `}${time(endTime)}`;
@@ -93,7 +94,7 @@
       context.element.style.setProperty("--course-color", info.color || "#d2a31f");
       context.element.style.setProperty("--course-default-fill", info.defaultWorkFill || "initial");
       text(fields.title, task.title || "Untitled task");
-      text(fields.meta, `${info.name || "Personal"} · ${task.priority || "Medium"} priority${timing.workStart ? ` · ${task.durationMinutes || 45} min` : ""}`);
+      text(fields.meta, `${info.name || "Personal"} · ${task.priority || "Medium"} priority${timing.workStart && !model.isAllDayWork(task) ? ` · ${task.durationMinutes || 45} min` : ""}`);
       fields.meta.style.setProperty("--calendar-preview-class-color", info.color || "var(--muted)");
       text(fields.status, context.busy ? context.pendingCompleted ? "Marking complete…" : "Marking incomplete…" : task.completed ? "Completed" : "Not completed");
       fields.status.dataset.completed = String(Boolean(task.completed));
@@ -188,6 +189,7 @@
     function listTime(context, task) {
       const format = host.formatTime || (value => value);
       if (context.kind !== "work") return task.dueTime ? /^([01]\d|2[0-3]):[0-5]\d$/.test(task.dueTime) ? format(task.dueTime) : "Time unavailable" : "End of day";
+      if (model.isAllDayWork(task)) return "All day";
       const start = model.scheduledParts(task), end = model.scheduledEndAt(task);
       return `${format(start.time)}–${format(end?.slice(11, 16) || model.scheduledEnd(task))}${end && end.slice(0, 10) > start.date ? " (+1 day)" : ""}`;
     }
@@ -210,7 +212,8 @@
         }
         const time = context.type === "day-list" ? listTime(context, task) : formatTime(task.dueTime);
         text(row.title, task.title || "Untitled task"); text(row.time, time);
-        row.time.setAttribute("datetime", work ? `${context.date}T${model.scheduledParts(task).time}` : task.dueTime ? `${context.date}T${task.dueTime}` : context.date);
+        const clockTime = work ? model.isAllDayWork(task) ? null : model.scheduledParts(task).time : task.dueTime;
+        row.time.setAttribute("datetime", clockTime ? `${context.date}T${clockTime}` : context.date);
         row.button.setAttribute("aria-label", `${task.title || "Untitled task"}. ${work ? "Work" : "Deadline"}: ${time}. ${action}.`);
       }
       if (signature !== context.rowSignature) {

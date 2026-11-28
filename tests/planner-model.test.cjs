@@ -186,3 +186,11 @@ test("calendar arithmetic stays civil across DST and Date references use each ho
     assert.deepEqual(result, { spring: "2026-03-08T03:30", autumn: "2026-11-01T02:30", before: false, after: true }, timeZone);
   }
 });
+test("all-day work spans a civil day without confusing a timed midnight block or same-day deadline", () => {
+  const model = require("../landing/planner-model.js");
+  const task = { scheduledStart: "2027-03-14T00:00", durationMinutes: 77, workAllDay: true, dueDate: "2027-03-14" };
+  assert.equal(model.scheduledEndAt(task), "2027-03-15T00:00");
+  assert.equal(model.taskTiming(task).plannedAfterDeadline, false);
+  assert.equal(model.taskTiming({ ...task, dueDate: "2027-03-13" }).plannedAfterDeadline, true);
+  assert.equal(model.scheduledEndAt({ ...task, workAllDay: false }), "2027-03-14T01:17");
+});

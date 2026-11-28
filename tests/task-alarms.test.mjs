@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFakeEnv } from './support/fake-cloudflare.mjs';
+import { readFileSync } from 'node:fs';
+import { createFakeD1, createFakeEnv } from './support/fake-cloudflare.mjs';
 import { handleAlarms, dispatchAlarms, validPushEndpoint, pushAuthorization } from '../cloudflare/src/alarms.js';
 
-async function setup() {
-  const {env}=createFakeEnv();
+async function setup(overrides) {
+  const {env}=createFakeEnv(overrides);
   env.DB.raw.exec(`INSERT INTO users(id,email) VALUES('a','a@test.dev'),('b','b@test.dev');
     INSERT INTO items(id,user_id,title) VALUES('task-a','a','Study calculus'),('task-b','b','Read notes');`);
   const keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
@@ -77,4 +78,94 @@ test('inbox is account-scoped, acknowledged alarms disappear, transient pushes r
   assert.equal(inbox.alarms[0].title,'Study calculus');
   await call('a','/api/push/ack','POST',{endpoint,id:alarm.id});
   assert.equal((await (await call('a','/api/push/inbox','POST',{endpoint})).json()).alarms.length,0);
+});
+
+test('additional notification jobs remain independent and unchanged occurrences keep their receipts', async () => {
+  const { env, call } = await setup();
+  const later = minutes => new Date(Date.now() + minutes * 60000).toISOString().slice(0,16);
+  const prefs = { version: 1, timeZone: "UTC",
+    alarm: { enabled: false, mode: "work", at: null, sound: "system", snoozeMinutes: 5 },
+    notification: { enabled: false, mode: "alarm", at: null } };
+  const secondTime = later(20);
+  const update = env.DB.raw.prepare("UPDATE items SET work_alerts=?, additional_work_alerts=? WHERE id='task-a'");
+  const write = (notifications) => update.run(JSON.stringify(prefs), JSON.stringify({ notification: notifications, alarm: [] }));
+  const revision = () => env.DB.raw.prepare("SELECT sync_revision FROM items WHERE id='task-a'").get().sync_revision;
+  write([{ id: "first-extra", at: later(10) }, { id: "second-extra", at: secondTime }]);
+  const path = "/api/alarms/task-a/additional";
+  await assert.rejects(call("b", path, "PUT", { expectedRevision: revision() }), /unavailable/);
+  const sync = async () => (await (await call("a", path, "PUT", { expectedRevision: revision() })).json()).alarms;
+  const scheduled = await sync();
+  assert.equal(scheduled.length, 2);
+  assert.deepEqual((await sync()).map(record => record.id).sort(), scheduled.map(record => record.id).sort());
+
+  const endpoint = "https://fcm.googleapis.com/fcm/send/extra-fixture";
+  await call("a", "/api/push/devices", "POST", { endpoint });
+  const primary = (await (await call("a", "/api/alarms/task-a", "PUT", { fireAt: Date.now() + 120000, timeZone: "UTC" })).json()).alarm;
+  const list = await (await call("a", "/api/alarms")).json();
+  assert.deepEqual(list.alarms.map(record => record.id), [primary.id]);
+  assert.equal(list.additional_alarms.length, 2);
+  await call("a", "/api/alarms/task-a", "DELETE");
+  assert.equal((await sync()).length, 2, "legacy deletion leaves additional jobs intact");
+
+  const first = scheduled.find(record => record.slot === "first-extra");
+  const second = scheduled.find(record => record.slot === "second-extra");
+  let pushes = 0;
+  const send = async () => { pushes += 1; return new Response(null, { status: 201 }); };
+  await dispatchAlarms(env, { now: first.fire_at, fetchImpl: send });
+  await dispatchAlarms(env, { now: first.fire_at, fetchImpl: send });
+  await dispatchAlarms(env, { now: second.fire_at, fetchImpl: send });
+  assert.equal(pushes, 2);
+
+  const oldRevision = revision();
+  write([{ id: "second-extra", at: secondTime }]);
+  await assert.rejects(call("a", path, "PUT", { expectedRevision: oldRevision }), /task changed/);
+  await dispatchAlarms(env, { now: first.fire_at, fetchImpl: send });
+  assert.equal(pushes, 2);
+  const retained = await sync();
+  assert.deepEqual(retained.map(record => record.id), [second.id]);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM alarm_deliveries WHERE alarm_id=?").get(second.id).n, 1);
+});
+
+test("a Worker on the old schema preserves primary notifications and reports that extra jobs need migration", async () => {
+  const { env, call } = await setup({ DB: createFakeD1({ through: 12 }) });
+  const endpoint = "https://fcm.googleapis.com/fcm/send/legacy-fixture";
+  await call("a", "/api/push/devices", "POST", { endpoint });
+  const { alarm } = await (await call("a", "/api/alarms/task-a", "PUT", { fireAt: Date.now() + 120000, timeZone: "UTC" })).json();
+  const list = await (await call("a", "/api/alarms")).json();
+  assert.deepEqual(list.alarms.map(record => record.id), [alarm.id]);
+  assert.deepEqual(list.additional_alarms, []);
+  await assert.rejects(call("a", "/api/alarms/task-a/additional", "PUT", { expectedRevision: 0 }), /updated DuckPlan database/);
+  env.DB.raw.prepare("UPDATE task_alarms SET fire_at=? WHERE id=?").run(Date.now() - 1000, alarm.id);
+  assert.equal((await dispatchAlarms(env, { fetchImpl: async () => new Response(null, { status: 201 }) })).accepted, 1);
+  const inbox = await (await call("a", "/api/push/inbox", "POST", { endpoint })).json();
+  assert.deepEqual(inbox.alarms.map(record => record.id), [alarm.id]);
+  await call("a", "/api/push/ack", "POST", { endpoint, id: alarm.id });
+  env.DB.raw.exec(readFileSync(new URL("../cloudflare/migrations/0013_multiple_work_alerts.sql", import.meta.url), "utf8"));
+  const migrated = env.DB.raw.prepare("SELECT a.slot, d.shown_at FROM task_alarms a JOIN alarm_deliveries d ON d.alarm_id=a.id WHERE a.id=?").get(alarm.id);
+  assert.equal(migrated.slot, "primary");
+  assert.ok(migrated.shown_at);
+  await call("a", "/api/alarms/task-a", "DELETE");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM task_alarms").get().n, 0);
+});
+
+test("all-day work suppresses a stale linked primary notification while keeping manual times deliverable", async () => {
+  const { env, call } = await setup();
+  const endpoint = "https://fcm.googleapis.com/fcm/send/all-day-fixture";
+  await call("a", "/api/push/devices", "POST", { endpoint });
+  const { alarm } = await (await call("a", "/api/alarms/task-a", "PUT", { fireAt: Date.now() + 120000, timeZone: "UTC" })).json();
+  const prefs = { version: 1, timeZone: "UTC",
+    alarm: { enabled: true, mode: "work", at: null, sound: "system", snoozeMinutes: 5 },
+    notification: { enabled: true, mode: "alarm", at: null } };
+  const now = Date.now(), scheduledMinute = Math.floor(now / 60000) * 60000;
+  env.DB.raw.prepare("UPDATE task_alarms SET fire_at=? WHERE id=?").run(scheduledMinute, alarm.id);
+  env.DB.raw.prepare("UPDATE items SET work_all_day=1, scheduled_start=?, work_alerts=? WHERE id='task-a'")
+    .run("2026-11-30T00:00", JSON.stringify(prefs));
+  const send = async () => new Response(null, { status: 201 });
+  assert.equal((await dispatchAlarms(env, { now, fetchImpl: send })).accepted, 0);
+  prefs.alarm = { ...prefs.alarm, mode: "manual", at: new Date(scheduledMinute + 60000).toISOString().slice(0,16) };
+  env.DB.raw.prepare("UPDATE items SET work_alerts=? WHERE id='task-a'").run(JSON.stringify(prefs));
+  assert.equal((await dispatchAlarms(env, { now, fetchImpl: send })).accepted, 0, "the stale queued fire time no longer matches");
+  prefs.alarm.at = new Date(scheduledMinute).toISOString().slice(0,16);
+  env.DB.raw.prepare("UPDATE items SET work_alerts=? WHERE id='task-a'").run(JSON.stringify(prefs));
+  assert.equal((await dispatchAlarms(env, { now, fetchImpl: send })).accepted, 1);
 });
