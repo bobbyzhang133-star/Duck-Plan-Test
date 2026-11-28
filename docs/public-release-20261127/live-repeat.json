@@ -1,0 +1,61 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "seriesCompletion": true,
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "status": "PASS"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS",
+      "retryReason": "Hosted browser navigation exceeded the original 6.5-second timeout."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "runtime": "158.0.8127.38",
+  "origin": "https://duckplan-latest.ocs-learning.workers.dev",
+  "capabilities": {
+    "status": 200,
+    "anonymous": true,
+    "providers": {
+      "password": true,
+      "google": true,
+      "github": true
+    }
+  },
+  "hashes": {
+    "app.js": "d60b7a54877c2b5a172914448bc677bce00696c0177f794e84eaf8978ba6a5d9",
+    "planner-store.js": "3447b694d91c57c50207ad24802c0b6f08d7a1913e11cc5d2a2dcad0fc8982b3",
+    "work-time-wheel.js": "e8e683c2b893f38880d50c74be477a2c2e371c98995cb67b34333b632794b987",
+    "work-repeat.js": "561830ed01568519965d1c5a42ae3e78943e25a7b73563950102df0161fe473f",
+    "work-repeat-editor.js": "7a5292339fbcd2ffadd037461075d541daf9276d5e817b521e288fc66dddc0b4",
+    "work-alert-controller.js": "a2f1037fae1be65aa7018e10230cf77d267cd1d01ca1d0299f0e7959fdd0662c",
+    "index.html": "ade083ab9af936df64dc165df49e3cbbc89ec25b539bed95ff8d293eb9885f6e",
+    "service-worker.js": "ffdef19f818b295eac5a5e5db7de358e24b8f038a89960ed4f967621eb52534c"
+  },
+  "cases": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "touchEmulated": true,
+      "mode": "isolated guest storage",
+      "errors": [],
+      "passed": true
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "touchEmulated": true,
+      "mode": "isolated guest storage",
+      "errors": [],
+      "passed": true
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "touchEmulated": true,
+      "mode": "isolated guest storage",
+      "errors": [],
+      "passed": true
+    },
+    {
+      "name": "ipad",
+      "viewport": [
+        835,
+        1112
+      ],
+      "touchEmulated": true,
+      "mode": "isolated guest storage",
+      "errors": [],
+      "passed": true
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "touchEmulated": false,
+      "mode": "isolated guest storage",
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "hostedAccountWrites": false,
+  "physicalDeviceClaims": false,
+  "assetHashesMatch": true
+}

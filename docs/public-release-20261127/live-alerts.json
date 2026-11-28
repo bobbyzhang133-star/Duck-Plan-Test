@@ -1,0 +1,25 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS",
+      "source": "Public website, isolated guest storage"
+    },
+    {
+      "name": "account",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "status": "PASS",
+      "source": "Local release Worker with real D1, signed-in test account"
+    }
+  ]
+}

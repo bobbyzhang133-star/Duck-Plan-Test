@@ -1,0 +1,17 @@
+{
+  "runtime": "158.0.8127.38",
+  "viewport": [
+    390,
+    844
+  ],
+  "setup": {
+    "scope": "https://duckplan-latest.ocs-learning.workers.dev/",
+    "mode": "local",
+    "signedIn": false,
+    "cache": "duckplan-app-original-duck-preview-v173"
+  },
+  "offlineReload": true,
+  "anonymousPushConfigStatus": 401,
+  "anonymousPlannerStatus": 401,
+  "passed": true
+}
