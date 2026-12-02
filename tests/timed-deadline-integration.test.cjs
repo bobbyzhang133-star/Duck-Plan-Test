@@ -23,14 +23,15 @@ function fixture(tasks) {
     CALENDAR_START_HOUR: 0, CALENDAR_END_HOUR: 24, selectedDate: date, selectedTaskId: null,
     expandedDeadlineDates: new Set(), calendarFocusSlot: { date, time: "09:00" },
     nowKey: () => "2030-05-01", dateObject: value => new Date(`${value}T12:00`),
-    formatLongDate: value => value, formatTime: value => value, safeText: escape,
+    formatLongDate: value => value, formatShortDate: value => value, formatTime: value => value,
+    safeText: escape, safeAttribute: escape,
     taskScheduleText: () => "Scheduled work", Date, Intl,
   });
   vm.runInContext([compactBlockHeight, ...functions].join("\n"), context);
   return { render: () => context.renderTimeline([date]), relevant: () => context.relevantCalendarMinutes([date]), layout: () => context.layoutEvents(tasks) };
 }
 
-test("timed deadlines retain exact times while date-only deadlines stay accessible in the heading Due list without a duplicate band", () => {
+test("explicit deadlines and date-only defaults appear at their effective time and in the header Due list", () => {
   const tasks = [task("due", { dueTime: "17:00", scheduledStart: `${date}T15:00`, durationMinutes: 60 }), task("date-only")];
   const before = structuredClone(tasks), f = fixture(tasks), html = f.render();
   assert.doesNotMatch(html, /timeline-deadline-label|timeline-deadlines|calendar-date-only-deadlines|data-toggle-deadline-row/);
@@ -39,7 +40,8 @@ test("timed deadlines retain exact times while date-only deadlines stay accessib
   assert.match(grid, /data-calendar-kind="work" data-calendar-drag-task="due"/);
   assert.match(grid, /class="timed-deadline-marker[^\"]*"[^>]*data-select-task="due"[^>]*data-calendar-kind="deadline"/);
   assert.match(grid, /data-deadline-minute="1020"/);
-  assert.doesNotMatch(grid, /data-select-task="date-only"/);
+  assert.match(grid, /data-select-task="date-only"/);
+  assert.match(grid, /data-deadline-minute="1439"/);
   assert.deepEqual(tasks, before, "Rendering never changes task identity, dates or duration");
 });
 
@@ -47,7 +49,7 @@ test("a timed-only day removes the empty top strip and initially scrolls to its 
   const f = fixture([task("night", { dueTime: "23:59" })]);
   assert.doesNotMatch(f.render(), /timeline-deadline-label|timeline-deadlines/);
   assert.equal(f.relevant(), 1439);
-  assert.equal(fixture([task("date-only")]).relevant(), 540, "A date-only deadline does not invent a23:59 visual location");
+  assert.equal(fixture([task("date-only")]).relevant(), 1439, "A date-only deadline uses the planner's end-of-day time");
 });
 
 test("all-day work appears in a separate header band and does not scroll to midnight", () => {
@@ -90,6 +92,11 @@ test("deadline labels overlay full-width work without changing either time", () 
   assert.deepEqual(tasks, before);
 });
 
+test("work-block deadline hints show the same effective time as the schedule", () => {
+  const work = task("work", { scheduledStart: `${date}T16:30`, durationMinutes: 90 });
+  assert.match(fixture([work]).render(), /data-counterpart-hint="⚑ Due 2030-05-02 · 23:59"/);
+});
+
 test("close work headings share overlapping columns independently of a deadline", () => {
   const tasks = [task("short", { scheduledStart: `${date}T16:00`, durationMinutes: 30, dueDate: null }),
     task("long", { scheduledStart: `${date}T16:00`, durationMinutes: 120, dueDate: null }), task("due", { dueTime: "17:00" })];
@@ -102,7 +109,7 @@ test("separated overlapping headings keep full width with a five percent inset",
   const tasks = [task("earlier", { scheduledStart: `${date}T14:00`, durationMinutes: 135 }),
     task("later", { scheduledStart: `${date}T14:45`, durationMinutes: 90 })];
   const before = structuredClone(tasks), layout = fixture(tasks).layout();
-  assert.deepEqual(Array.from(layout, e => [e.task.id, e.left, e.width, e.stack]), [["earlier", 0, 100, 1], ["later", 5, 95, 2]]);
+  assert.deepEqual(Array.from(layout, e => [e.task.id, e.left, e.width]), [["earlier", 0, 100], ["later", 5, 95]]);
   assert.deepEqual(tasks, before);
 });
 
@@ -146,21 +153,16 @@ test("a long chain caps the inset and resets full width after the conflict ends"
   assert.equal(layout.at(-1).width, 100);
 });
 
-test("pointer activation resolves a visible diamond to its own group while keyboard activation keeps its focused control", () => {
-  const resolve = source.match(/^function deadlineControlAtPointer\(.*\) \{[\s\S]*?^\}/m)?.[0];
-  assert.ok(resolve);
-  const first = { key: "17:00-group" }, later = { key: "17:50-group" };
-  const point = (control, top) => ({ getBoundingClientRect: () => ({ left: 10, right: 20, top, bottom: top + 10 }),
-    closest: () => ({ querySelector: () => control }) });
-  const column = { querySelectorAll: () => [point(first, 100), point(later, 107)] };
-  const receivingAnchor = { getBoundingClientRect: () => ({ left: 10 }) };
-  const context = vm.createContext({ getComputedStyle: () => ({ getPropertyValue: () => "18px" }) }); vm.runInContext(resolve, context);
-  const event = { detail: 1, clientX: 15, clientY: 105, target: { closest: selector => selector.includes("timeline-column") ? column : receivingAnchor } };
-  assert.equal(context.deadlineControlAtPointer(event), first, "A transparent following hit rectangle must not steal the earlier diamond");
-  assert.equal(context.deadlineControlAtPointer({ ...event, clientY: 112 }), later);
-  assert.equal(context.deadlineControlAtPointer({ ...event, clientX: 30 }), null);
-  assert.equal(context.deadlineControlAtPointer({ ...event, detail: 0 }), null, "Keyboard activation needs no pointer-coordinate override");
-  receivingAnchor.getBoundingClientRect = () => ({ left: -10 });
-  assert.equal(context.deadlineControlAtPointer(event), null, "A pin hidden under another label's opaque surface cannot steal that label's click");
-  assert.equal(context.deadlineControlAtPointer({ ...event, target: { closest: () => null } }), null, "Sticky headers and outside controls do not resolve obscured pins");
+test("deadline diamonds are descendants of their own accessible button", () => {
+  const html = fixture([
+    task("first", { dueTime: "17:00" }),
+    task("nearby", { dueTime: "17:45" }),
+    task("later", { dueTime: "17:50" }),
+  ]).render();
+  const group = html.match(/<button type="button" class="timed-deadline-group-trigger"[^>]*>([\s\S]*?)<\/button>/);
+  const single = html.match(/<button type="button" class="timed-deadline-marker[^"]*"[^>]*>([\s\S]*?)<\/button>/);
+  assert.ok(group && single);
+  assert.deepEqual([...group[1].matchAll(/data-deadline-minute="(\d+)"/g)].map(match => match[1]), ["1020", "1065"]);
+  assert.match(single[1], /data-deadline-minute="1070"/);
+  assert.doesNotMatch(group[1] + single[1], /<button|tabindex=/);
 });

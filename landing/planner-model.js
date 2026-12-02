@@ -5,6 +5,7 @@
   if (root) root.DuckPlannerModel = api;
 })(typeof window !== "undefined" ? window : globalThis, function buildPlannerModel(repeat) {
   const DAY_MS = 86400000;
+  const DEFAULT_DEADLINE_TIME = "23:59";
 
   function pad(value) { return String(value).padStart(2, "0"); }
   function toDateKey(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
@@ -82,7 +83,7 @@
   }
   function deadlineAt(task = {}) {
     if (!task.dueDate) return null;
-    const value = `${task.dueDate}T${task.dueTime || "23:59"}`;
+    const value = `${task.dueDate}T${task.dueTime || DEFAULT_DEADLINE_TIME}`;
     return calendarTime(value) === null ? null : value;
   }
   function scheduledEndAt(task = {}) {
@@ -93,6 +94,11 @@
     if (explicit !== null && explicit >= start) return task.scheduledEnd;
     const duration = Number(task.durationMinutes || 45);
     return Number.isInteger(duration) && duration > 0 ? calendarWall(start + duration * 60000) : null;
+  }
+  function workSlotKey(task) {
+    const start = task?.scheduledStart;
+    const end = start && !isAllDayWork(task) && scheduledEndAt(task);
+    return end ? `${start}/${end}` : null;
   }
   function isWorkScheduledOn(task, date) {
     const anchor = task.scheduledStart?.slice(0, 10);
@@ -193,6 +199,7 @@
 
   return {
     DAY_MS,
+    DEFAULT_DEADLINE_TIME,
     addDays,
     datesForView,
     daySummary,
@@ -208,6 +215,7 @@
     isAllDayWork,
     isWorkScheduledOn,
     workForDate,
+    workSlotKey,
     shiftView,
     startOfWeek,
     timeFromMinutes,

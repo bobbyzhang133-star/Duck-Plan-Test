@@ -99,7 +99,11 @@
     const overdue = groups.overdue.length;
     const upcoming = tasks.filter((task) => !task.completed && task.dueDate > today).sort((a, b) => `${a.dueDate}${a.dueTime || "99"}`.localeCompare(`${b.dueDate}${b.dueTime || "99"}`)).slice(0, 3);
     const overdueMarkup = overdue ? `<button type="button" class="overdue-notice" data-go="tasks"><span class="status-dot overdue-dot" aria-hidden="true"></span><strong>${overdue} overdue ${overdue === 1 ? "task" : "tasks"}</strong><span>Review →</span></button>` : "";
-    document.querySelector("#dashboard-upcoming-list").innerHTML = overdueMarkup + (upcoming.length ? upcoming.map((task) => `<button type="button" class="upcoming-item" data-edit-task="${task.id}"><span class="upcoming-date"><strong>${dateObject(task.dueDate).getDate()}</strong><small>${new Intl.DateTimeFormat(undefined, {month:"short"}).format(dateObject(task.dueDate))}</small></span><span class="upcoming-copy"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${formatTime(task.dueTime)}</small></span><span aria-hidden="true">↗</span></button>`).join("") : '<p class="section-helper">No upcoming deadlines. You have room to plan ahead.</p>');
+    document.querySelector("#dashboard-upcoming-list").innerHTML = overdueMarkup + (upcoming.length ? upcoming.map((task) => {
+      const deadline = Model.deadlineAt(task);
+      const time = deadline ? formatTime(deadline.slice(11)) : "Time unavailable";
+      return `<button type="button" class="upcoming-item" data-edit-task="${safeAttribute(task.id)}"><span class="upcoming-date"><strong>${dateObject(task.dueDate).getDate()}</strong><small>${new Intl.DateTimeFormat(undefined, {month:"short"}).format(dateObject(task.dueDate))}</small></span><span class="upcoming-copy"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${safeText(time)}</small></span><span aria-hidden="true">↗</span></button>`;
+    }).join("") : '<p class="section-helper">No upcoming deadlines. You have room to plan ahead.</p>');
     const week = Model.datesForView("week", today);
     document.querySelector("#dashboard-week-strip").innerHTML = week.map((date) => {
       const dayTasks = tasks.filter(task => task.dueDate === date || Model.isWorkScheduledOn(task, date));

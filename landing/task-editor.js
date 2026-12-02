@@ -6,6 +6,7 @@
   const setText = (id, value) => { const node = document.getElementById(id); if (node && node.textContent !== value) node.textContent = value; };
   const work = document.querySelector("#task-schedule-options"), deadline = document.querySelector("#task-deadline-options");
   const expanded = section => window.DuckExpansionMotion?.isExpanded(section) ?? section.open;
+  const deadlineFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
   function refresh() {
     const fields = form.elements;
     const date = fields.scheduledDate.value, time = fields.scheduledTime.value;
@@ -21,7 +22,8 @@
     setText("task-work-label", date || time || endDate || endTime || expanded(work) ? "Work time" : "Add work time");
     if (!fields.workAllDay?.checked && !date && !time && !endDate && !endTime) setText("task-work-summary", expanded(work) ? "Choose a start and end time" : "Optional");
     setText("task-deadline-label", fields.dueDate.value || fields.dueTime.value || expanded(deadline) ? "Due date" : "Add due date");
-    setText("task-deadline-summary", fields.dueDate.value ? `${fields.dueDate.value} · ${fields.dueTime.value || "End of day"}` : expanded(deadline) ? "Choose a deadline" : "Optional");
+    const deadlineTime = fields.dueTime.value || window.DuckPlannerModel.DEFAULT_DEADLINE_TIME;
+    setText("task-deadline-summary", fields.dueDate.value ? `${fields.dueDate.value} · ${deadlineFormat.format(new Date(`2000-01-01T${deadlineTime}Z`))}` : expanded(deadline) ? "Choose a deadline" : "Optional");
     for (const section of [work, deadline]) section.querySelector("summary").setAttribute("aria-expanded", String(expanded(section)));
     setText("task-detail-summary", `${fields.classId.selectedOptions[0]?.textContent || "No class"} · ${fields.priority.value}`);
     setText("task-time-summary", fields.actualMinutes.value === "" ? "No time logged" : `${fields.actualMinutes.value} minutes logged`);
@@ -33,8 +35,10 @@
   form.addEventListener("click", event => {
     if (event.target.closest("[data-clear-due-date]")) {
       clearDueDate();
-      window.DuckExpansionMotion.setExpanded(deadline, false);
-    } else if (event.target.closest("[data-clear-work-time]")) window.DuckExpansionMotion.setExpanded(work, false);
+      if (!window.DuckTaskTimingPanel?.closeSection(deadline)) window.DuckExpansionMotion.setExpanded(deadline, false);
+    } else if (event.target.closest("[data-clear-work-time]")) {
+      if (!window.DuckTaskTimingPanel?.closeSection(work)) window.DuckExpansionMotion.setExpanded(work, false);
+    }
     refresh();
   });
   function clearDueDate() {

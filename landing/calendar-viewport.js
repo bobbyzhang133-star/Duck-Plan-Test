@@ -59,7 +59,7 @@
     function atEdge(delta) {
       return delta < 0 ? calendar.scrollTop <= 0 : delta > 0 && calendar.scrollTop >= calendar.scrollHeight - calendar.clientHeight - 1;
     }
-    const timelineTarget = target => Boolean(target?.closest?.(".time-axis,.timeline-columns"));
+    const timelineTarget = target => Boolean(target?.closest?.(".time-axis,.timeline-columns") && !target.closest(".calendar-work-stack-scroll"));
     function wheel(event) {
       if (destroyed || reduced?.matches || dragging || event.buttons || event.ctrlKey || !event.cancelable || !timelineTarget(event.target) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       if (!atEdge(event.deltaY)) { if (offset || animations.length) reset(); return; }

@@ -43,7 +43,7 @@ class Element {
   close() { this.open = false; this.fire("close"); }
 }
 
-function fixture({ deferredClose = false } = {}) {
+function fixture({ deferredClose = false, deferredHandoff = false, onSelect } = {}) {
   const doc = { defaultView: {}, activeElement: null };
   doc.createElement = tag => new Element(tag, doc); doc.body = doc.createElement("body");
   doc.querySelector = selector => doc.body.querySelector(selector);
@@ -56,7 +56,7 @@ function fixture({ deferredClose = false } = {}) {
   const today = doc.createElement("button"); today.id = "calendar-today";
   const source = doc.createElement("button"); source.className = "deadline-chip"; source.dataset = { editTask: "alpha", calendarKind: "deadline" };
   calendar.append(source); doc.body.append(today, calendar); doc.activeElement = source;
-  const calls = [], pending = [], toasts = [], errors = [], editors = [], closing = [], motionCalls = [], selections = [];
+  const calls = [], pending = [], toasts = [], errors = [], editors = [], closing = [], handoffs = [], motionCalls = [], selections = [];
   let groupIDs = null, groupExists = true;
   const groupKey = "2030-05-02-0", groupDate = "2030-05-02";
   const currentGroup = () => groupExists && groupIDs ? { key: groupKey, date: groupDate, tasks: groupIDs.map(id => tasks.find(task => task.id === id)).filter(Boolean) } : null;
@@ -70,15 +70,17 @@ function fixture({ deferredClose = false } = {}) {
     capture(element) { motionCalls.push(["capture", element]); return { element, rect: element?.getBoundingClientRect() }; },
     open(element, anchor, done) { motionCalls.push(["open", element, anchor]); done(); },
     close(element, anchor, done) { motionCalls.push(["close", element, anchor]); if (deferredClose) closing.push(done); else done(); },
+    replacePreview(element, replace, done) { motionCalls.push(["replace", element]); replace(); if (deferredHandoff) handoffs.push(done); else done(); },
     cancel(element) { motionCalls.push(["cancel", element]); },
   };
   const api = Preview.create({ document: doc, store, model: Model, motion, getOwnerVersion: () => version, getView: () => view,
-    classInfo: () => ({ name: "Calculus", color: "#538fc5" }), formatShortDate: value => `short:${value}`, formatLongDate: value => `long:${value}`, formatTime: value => `time:${value}`,
+    classInfo: task => task.classId === "physics" ? { name: "Physics", color: "#8065bc" } : { name: "Calculus", color: "#538fc5" },
+    formatShortDate: value => `short:${value}`, formatLongDate: value => `long:${value}`, formatTime: value => `time:${value}`,
     openTask: options => editors.push(options), showToast: value => toasts.push(value), reportError: error => errors.push(error),
     getDeadlineGroup: (key, date) => key === groupKey && date === groupDate ? currentGroup() : null,
-    onSelectTask: id => selections.push(id),
+    onSelectTask: id => { selections.push(id); onSelect?.(); },
   });
-  return { api, doc, source, calendar, today, calls, pending, toasts, errors, editors, closing, motionCalls, selections,
+  return { api, doc, source, calendar, today, calls, pending, toasts, errors, editors, closing, handoffs, motionCalls, selections,
     dialog: () => doc.querySelector("#calendar-task-preview"), button: name => doc.querySelector(`#calendar-preview-${name}`),
     click(name) { return this.dialog().fire("click", { target: this.button(name) }); },
     replaceTask(id, update) { tasks = tasks.map(task => task.id === id ? { ...task, ...update } : task); },
@@ -136,13 +138,14 @@ test("a repeating work preview keeps the clicked date and edits or completes the
   assert.equal(f.tasks[0].scheduledStart, "2030-05-01T23:30");
 });
 
-test("daily Due lists include timed and date-only deadlines, update live and keep an honest empty state", () => {
+test("daily Due lists show untimed deadlines at 11:59 PM, update live and show an empty state", () => {
   const f = fixture(); f.source.dataset = { dayList: "due", summaryDate: "2030-05-02" };
   f.replaceTask("beta", { dueDate: "2030-05-02", dueTime: "" });
   f.api.openDayList("2030-05-02", "due", f.source);
   let rows = f.dialog().querySelectorAll("[data-deadline-preview-task]");
   assert.deepEqual(rows.map(row => row.dataset.deadlinePreviewTask), ["alpha", "beta"]);
-  assert.match(rows[1].textContent, /End of day/);
+  assert.match(rows[1].textContent, /time:23:59/);
+  assert.equal(rows[1].querySelector("time").getAttribute("datetime"), "2030-05-02T23:59");
   rows[1].focus(); f.replaceTask("alpha", { completed: true }); f.api.sync();
   assert.equal(f.doc.activeElement, rows[1]); assert.equal(f.dialog().querySelectorAll("[data-deadline-preview-task]").length, 1);
   f.replaceTask("beta", { deleted_at: "2030-05-02" }); f.api.sync();
@@ -151,20 +154,60 @@ test("daily Due lists include timed and date-only deadlines, update live and kee
   assert.equal(f.calls.length, 0);
 });
 
-test("day-list task handoff waits for closing and cannot cross an owner or list-membership change", () => {
+test("daily Due lists keep an invalid legacy time visible at the end without inventing a time", () => {
+  const f = fixture(); f.source.dataset = { dayList: "due", summaryDate: "2030-05-02" };
+  f.replaceTask("alpha", { dueTime: "invalid" });
+  f.replaceTask("beta", { dueDate: "2030-05-02", dueTime: "" });
+  assert(f.api.openDayList("2030-05-02", "due", f.source));
+  const rows = f.dialog().querySelectorAll("[data-deadline-preview-task]");
+  assert.deepEqual(rows.map(row => row.dataset.deadlinePreviewTask), ["beta", "alpha"]);
+  const time = rows[1].querySelector("time");
+  assert.equal(time.textContent, "Time unavailable");
+  assert.equal(time.getAttribute("datetime"), "2030-05-02");
+});
+
+test("day-list handoff reuses its open dialog and rechecks owner and list membership before replacing the content", () => {
   for (const invalidate of ["none", "owner", "date"]) {
-    const f = fixture({ deferredClose: true }); f.source.dataset = { dayList: "work", summaryDate: "2030-05-01" };
+    const f = fixture({ deferredClose: true, onSelect() {
+      if (invalidate === "owner") { f.setOwner("B"); f.api.sync(); }
+      if (invalidate === "date") f.replaceTask("alpha", { scheduledStart: "2030-05-03T09:00" });
+    } }); f.source.dataset = { dayList: "work", summaryDate: "2030-05-01" };
     f.api.openDayList("2030-05-01", "work", f.source);
-    const row = f.dialog().querySelector("[data-deadline-preview-task]");
-    f.dialog().fire("click", { target: row }); assert.equal(f.selections.length, 0);
-    if (invalidate === "owner") f.setOwner("B");
-    if (invalidate === "date") f.replaceTask("alpha", { scheduledStart: "2030-05-03T09:00" });
-    f.closing.shift()();
-    assert.equal(f.selections.length, invalidate === "none" ? 1 : 0);
-    if (invalidate === "none") assert.match(f.dialog().querySelector("#calendar-preview-title").textContent, /Alpha/);
-    else assert.equal(f.dialog(), null);
+    const list = f.dialog(), row = list.querySelector("[data-deadline-preview-task]");
+    list.fire("click", { target: row });
+    assert.deepEqual(f.selections, ["alpha"]);
+    assert.equal(f.closing.length, 0);
+    if (invalidate === "owner") assert.equal(f.dialog(), null);
+    else {
+      assert.equal(f.dialog(), list);
+      assert.equal(list.open, true);
+      assert.match(list.querySelector("#calendar-preview-title").textContent, invalidate === "none" ? /Alpha/ : /0 work sessions/);
+    }
     assert.equal(f.calls.length, 0);
   }
+});
+
+test("inline stack task details restore focus to the replacement member or stack trigger", () => {
+  const f = fixture();
+  const date = "2030-05-01", workStack = Model.workSlotKey(f.tasks[0]);
+  const trigger = f.doc.createElement("button"), panel = f.doc.createElement("div");
+  trigger.dataset.calendarWorkStack = workStack;
+  panel.className = "calendar-work-stack-disclosure"; panel.previousElementSibling = trigger;
+  f.calendar.append(trigger, panel);
+  const addMember = () => {
+    const row = f.doc.createElement("button");
+    row.dataset = { calendarPreviewTask: "alpha", calendarKind: "work", workOccurrenceDate: date };
+    panel.append(row);
+    return row;
+  };
+  const member = addMember();
+  assert.equal(f.api.open("alpha", member), true);
+  member.remove();
+  const replacement = addMember();
+  f.api.close(); assert.equal(f.doc.activeElement, replacement);
+  assert.equal(f.api.open("alpha", replacement), true);
+  replacement.remove();
+  f.api.close(); assert.equal(f.doc.activeElement, trigger);
 });
 
 test("day-list source rebinding, Escape, view changes and invalid requests preserve focus and owner isolation", () => {
@@ -186,6 +229,7 @@ test("calendar preview uses one native dialog with plaintext details and complet
   assert.equal(dialog.tagName, "DIALOG"); assert.equal(dialog.querySelector("form"), null);
   assert.equal(dialog.classList.contains("task-modal"), false);
   assert.equal(dialog.querySelector("#calendar-preview-title").textContent, f.tasks[0].title);
+  assert.equal(dialog.querySelector(".category-tag").textContent, "Calculus");
   assert.equal(dialog.querySelector("script"), null);
   assert.match(dialog.querySelector(".calendar-preview-notes").textContent, /<script>plain text<\/script>/);
   assert.match(dialog.querySelector(".calendar-preview-dates").textContent, /short:2030-05-01 · time:23:30–short:2030-05-02 · time:01:00/);
@@ -322,15 +366,17 @@ test("a grouped deadline list uses plaintext exact times, current unfinished tas
   assert.equal(f.calls.length, 0); assert.equal(f.editors.length, 0);
 });
 
-test("choosing a grouped deadline waits for closing and shows its details before Edit, without a write", () => {
+test("choosing a grouped deadline replaces its open dialog immediately and shows details before Edit", () => {
   const f = fixture({ deferredClose: true }); f.replaceTask("beta", { dueDate: "2030-05-02", dueTime: "00:15" });
   const group = f.group(); f.api.openDeadlineGroup(group, group.source);
   const list = f.dialog(), entry = list.querySelectorAll(".calendar-deadline-group-item")[1];
   list.fire("click", { target: entry });
-  assert.equal(f.dialog(), list); assert.equal(list.inert, true); assert.equal(f.calls.length, 0);
-  assert.equal(f.selections.length, 0); assert.equal(f.editors.length, 0);
-  group.source.remove(); const replacement = f.doc.createElement("button"); replacement.dataset = { ...group.source.dataset }; f.calendar.append(replacement);
-  f.closing.shift()();
+  assert.equal(group.source.getAttribute("aria-expanded"), "false");
+  group.source.remove(); const replacement = f.doc.createElement("button"); replacement.dataset = { ...group.source.dataset }; replacement.setAttribute("aria-expanded", "false"); f.calendar.append(replacement);
+  assert.equal(f.dialog(), list); assert.equal(list.open, true); assert.equal(f.closing.length, 0);
+  assert.equal(f.doc.body.querySelectorAll("dialog").length, 1);
+  assert.equal(f.motionCalls.filter(call => call[0] === "replace").length, 1);
+  assert.equal(f.motionCalls.filter(call => call[0] === "open").length, 1);
   assert.equal(f.dialog().querySelector("#calendar-preview-title").textContent, "Beta");
   assert.deepEqual(f.selections, ["beta"]); assert.equal(f.calls.length, 0);
   assert.deepEqual(f.editors, []);
@@ -343,10 +389,12 @@ test("group sync re-reads canonical tasks, preserves live row focus, filters com
   const f = fixture(); f.replaceTask("beta", { dueDate: "2030-05-02", dueTime: "00:15" });
   const group = f.group(); f.api.openDeadlineGroup(group, group.source);
   const dialog = f.dialog(), entry = dialog.querySelectorAll(".calendar-deadline-group-item")[1]; entry.focus();
-  f.replaceTask("beta", { title: "Changed elsewhere", dueTime: "00:25" }); f.api.sync();
+  f.replaceTask("beta", { title: "Changed elsewhere", dueTime: "00:25", classId: "physics" }); f.api.sync();
   assert.equal(f.dialog(), dialog); assert.equal(f.doc.activeElement, entry);
   assert.equal(entry.querySelector("strong").textContent, "Changed elsewhere");
   assert.equal(entry.querySelector("time").textContent, "time:00:25");
+  assert.equal(entry.querySelector(".category-tag").textContent, "Physics");
+  assert.match(entry.getAttribute("aria-label"), /Physics/);
   f.replaceTask("beta", { completed: true }); f.api.sync();
   assert.equal(dialog.querySelector("#calendar-preview-title").textContent, "1 deadline");
   assert.equal(dialog.querySelectorAll(".calendar-deadline-group-item").length, 1);
@@ -359,15 +407,16 @@ test("group sync re-reads canonical tasks, preserves live row focus, filters com
   assert.equal(f.calls.length, 0);
 });
 
-test("a delayed grouped-deadline handoff cannot cross an owner change or replace another preview", () => {
+test("a completed handoff animation cannot steal focus after an owner change or a replacement preview", () => {
   for (const changeOwner of [false, true]) {
-    const f = fixture({ deferredClose: true }); const group = f.group(["alpha"]); f.api.openDeadlineGroup(group, group.source);
+    const f = fixture({ deferredHandoff: true }); const group = f.group(["alpha"]); f.api.openDeadlineGroup(group, group.source);
     f.dialog().fire("click", { target: f.dialog().querySelector(".calendar-deadline-group-item") });
     if (changeOwner) { f.setOwner("B"); f.api.sync(); }
-    f.api.open("beta", f.source); const next = f.dialog();
-    f.closing.shift()();
+    f.api.open("beta", f.source); const next = f.dialog(), focus = f.doc.activeElement;
+    f.handoffs.shift()();
     assert.equal(f.dialog(), next); assert.equal(next.querySelector("#calendar-preview-title").textContent, "Beta");
-    assert.equal(f.selections.length, 0); assert.equal(f.calls.length, 0); assert.equal(f.editors.length, 0);
+    assert.equal(f.doc.activeElement, focus);
+    assert.deepEqual(f.selections, ["alpha"]); assert.equal(f.calls.length, 0); assert.equal(f.editors.length, 0);
   }
 });
 
