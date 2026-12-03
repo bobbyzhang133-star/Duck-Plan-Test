@@ -24,7 +24,7 @@
       if (value !== undefined) element.textContent = value;
       return element;
     };
-    const sourceKind = source => source?.dataset?.calendarKind || source?.dataset?.calendarTaskKind || (source?.dataset?.dayList === "due" ? "deadline" : source?.dataset?.dayList === "work" ? "work" : source?.dataset?.timedDeadlineGroup || source?.classList?.contains("deadline-chip") ? "deadline" : source?.classList?.contains("calendar-event-block") ? "work" : source?.closest?.("#daily-task-panel,#view-tasks") && source.closest(".daily-task-card,.all-task-row") ? "task" : "");
+    const sourceKind = source => source?.dataset?.calendarKind || source?.dataset?.calendarTaskKind || (source?.dataset?.dayList === "due" ? "deadline" : source?.dataset?.dayList === "work" ? "work" : source?.classList?.contains("deadline-chip") ? "deadline" : source?.classList?.contains("calendar-event-block") ? "work" : source?.closest?.("#daily-task-panel,#view-tasks") && source.closest(".daily-task-card,.all-task-row") ? "task" : "");
     const sourceWorkDate = source => source?.dataset?.workOccurrenceDate
       || source?.closest?.("[data-work-occurrence-date]")?.dataset.workOccurrenceDate
       || source?.closest?.("[data-column-date]")?.dataset.columnDate
@@ -35,19 +35,9 @@
         .filter(element => element.dataset.summaryDate === date && element.dataset.dayList === kind);
       return sources.find(element => Boolean(element.closest("#phone-week-strip")) === phone) || sources[0] || null;
     }
-    function groupSource(key, date) {
-      const calendar = doc.querySelector("#planner-calendar");
-      return [...(calendar?.querySelectorAll("[data-timed-deadline-group]") || [])]
-        .find(element => element.dataset.timedDeadlineGroup === key && element.dataset.deadlineDate === date) || null;
-    }
     function sourceFor(context) {
-      if (context.source?.isConnected) return context.source;
-      if (context.type === "deadline-group") return groupSource(context.key, context.date);
+      if (context.source?.isConnected && !context.source.closest?.("[hidden], [inert]")) return context.source;
       if (context.type === "day-list") return daySource(context.date, context.kind, context.phoneSource);
-      if (context.returnGroup) {
-        const replacement = groupSource(context.returnGroup.key, context.returnGroup.date);
-        if (replacement) return replacement;
-      }
       if (context.returnDayList) {
         const { date, kind, phone } = context.returnDayList;
         const replacement = daySource(date, kind, phone);
@@ -61,8 +51,8 @@
       return taskControl || (context.workStack ? [...(root?.querySelectorAll("[data-calendar-work-stack]") || [])]
         .find(element => element.dataset.calendarWorkStack === context.workStack) : null);
     }
-    function expandGroup(context, expanded) {
-      if (!["deadline-group", "day-list"].includes(context.type)) return;
+    function expandDayList(context, expanded) {
+      if (context.type !== "day-list") return;
       for (const source of new Set([context.source, sourceFor(context)])) {
         if (!source) continue;
         source.setAttribute("aria-expanded", String(expanded));
@@ -72,13 +62,14 @@
     function retire(context, { restoreFocus = true, afterClose } = {}) {
       if (dialog !== context) return;
       const canRestore = sameOwner(context);
-      expandGroup(context, false);
+      expandDayList(context, false);
       dialog = null; generation += 1;
       motion?.cancel?.(context.element);
       if (context.element.open) context.element.close();
       context.element.remove();
       if (canRestore && restoreFocus) (sourceFor(context) || (context.view !== "calendar" ? doc.querySelector("#open-task-modal") : null) || doc.querySelector("#calendar-today") || doc.querySelector("#planner-calendar"))?.focus({ preventScroll: true });
       if (canRestore) afterClose?.();
+      host.onClose?.();
     }
     function close({ immediate = false, restoreFocus = true, afterClose } = {}) {
       const context = dialog;
@@ -136,16 +127,10 @@
       const context = dialog;
       if (!context) return;
       if (!sameOwner(context)) { close({ immediate: true, restoreFocus: false }); return; }
-      if (context.type === "deadline-group") {
-        const group = deadlineGroupFor(context);
-        if (!group) { close({ immediate: true }); return; }
-        if (!context.closing) renderDeadlineGroup(context, group);
-        return;
-      }
       if (context.type === "day-list") {
         const group = dayGroupFor(context);
         if (!group) { close({ immediate: true }); return; }
-        if (!context.closing) { renderDeadlineGroup(context, group); if (!context.element.dataset.popupMotion) positionDayList(context); }
+        if (!context.closing) { renderDayList(context, group); if (!context.element.dataset.popupMotion) positionDayList(context); }
         return;
       }
       const task = taskFor(context.id);
@@ -185,14 +170,6 @@
         host.openTask?.({ id: context.id, source: sourceFor(context) || doc.querySelector("#calendar-today"), ...(reschedule ? { reschedule: true } : {}), ...(addDueDate ? { addDueDate: true } : {}) });
       } });
     }
-    function deadlineGroupFor(context) {
-      const group = host.getDeadlineGroup ? host.getDeadlineGroup(context.key, context.date) : context.initialGroup;
-      if (!group || String(group.key) !== context.key || group.date !== context.date) return null;
-      const tasks = [...new Set((group.tasks || []).map(task => String(task.id)))].map(taskFor)
-        .filter(task => task && !task.completed && model.deadlineAt(task)?.slice(0, 10) === context.date)
-        .sort((a, b) => model.deadlineAt(a).localeCompare(model.deadlineAt(b)) || String(a.title).localeCompare(String(b.title)) || String(a.id).localeCompare(String(b.id)));
-      return tasks.length ? { ...group, tasks } : null;
-    }
     function dayGroupFor({ date, kind }) {
       if (!["work", "due"].includes(kind) || typeof date !== "string") return null;
       const parsed = model.fromDateKey(date);
@@ -231,9 +208,9 @@
       badge.style.setProperty("--course-color", /^#[\da-f]{6}$/i.test(info?.color) ? info.color : "var(--muted)");
       return name;
     }
-    function renderDeadlineGroup(context, group) {
+    function renderDayList(context, group) {
       const fields = context.fields, count = group.tasks.length;
-      const work = context.type === "day-list" && context.kind === "work", noun = work ? "work session" : "deadline";
+      const work = context.kind === "work", noun = work ? "work session" : "deadline";
       const action = "View task details";
       const date = (host.formatLongDate || (value => value))(context.date);
       text(fields.title, `${count} ${noun}${count === 1 ? "" : "s"}`);
@@ -270,15 +247,14 @@
           if (focusedID) (fields.rows.get(focusedID)?.button || fields.dismiss).focus({ preventScroll: true });
         }
       }
-      expandGroup(context, true);
+      expandDayList(context, true);
     }
-    function chooseDeadline(context, id) {
+    function chooseDayListTask(context, id) {
       if (!current(context) || context.closing) return;
-      const latest = () => context.type === "day-list" ? dayGroupFor(context) : deadlineGroupFor(context);
-      if (!latest()?.tasks.some(task => String(task.id) === id)) { sync(); return; }
+      if (!dayGroupFor(context)?.tasks.some(task => String(task.id) === id)) { sync(); return; }
       host.onSelectTask?.(id);
       if (!current(context)) return;
-      if (!latest()?.tasks.some(task => String(task.id) === id)) { sync(); return; }
+      if (!dayGroupFor(context)?.tasks.some(task => String(task.id) === id)) { sync(); return; }
       const source = sourceFor(context) || doc.querySelector("#calendar-today");
       openTaskDetails(id, source, context);
     }
@@ -347,37 +323,17 @@
       const list = node("ul", "calendar-deadline-group-list"); card.append(heading, status, list); element.append(card);
       const context = { type: "day-list", date, kind, source, phoneSource: Boolean(source?.closest?.("#phone-week-strip")), owner: ownerKey(), view: viewKey(), generation: ++generation, element,
         fields: { title, meta, status, list, dismiss, rows: new Map() }, closing: false, anchor: motion?.capture?.(source) || null };
-      dialog = context; renderDeadlineGroup(context, group);
-      show(context, dismiss, button => { if (button.dataset.deadlinePreviewTask) chooseDeadline(context, button.dataset.deadlinePreviewTask); });
-      return true;
-    }
-    function openDeadlineGroup(group, source) {
-      if (destroyed || !group?.key || !group.date) return false;
-      const key = String(group.key), date = String(group.date), latest = deadlineGroupFor({ key, date, initialGroup: group });
-      if (!latest) return false;
-      if (dialog?.type === "deadline-group" && current(dialog) && dialog.key === key && dialog.date === date && !dialog.closing) { sync(); return true; }
-      close({ immediate: true, restoreFocus: false });
-      const element = node("dialog", "calendar-task-preview calendar-deadline-group-preview"); element.id = "calendar-task-preview"; element.tabIndex = -1;
-      element.setAttribute("aria-labelledby", "calendar-preview-title"); element.setAttribute("aria-describedby", "calendar-preview-status");
-      const card = node("article", "calendar-preview-card"), heading = node("header", "calendar-preview-heading"), headingText = node("div");
-      const title = node("h2"); title.id = "calendar-preview-title";
-      const meta = node("p", "calendar-preview-meta"), dismiss = node("button", "close-button", "×"); dismiss.type = "button"; dismiss.setAttribute("aria-label", "Close deadline list");
-      headingText.append(node("p", "calendar-preview-kicker", "Timed deadlines"), title, meta); heading.append(headingText, dismiss);
-      const status = node("p", "calendar-preview-status"); status.id = "calendar-preview-status"; status.setAttribute("role", "status");
-      const list = node("ul", "calendar-deadline-group-list"); card.append(heading, status, list); element.append(card);
-      const context = { type: "deadline-group", key, date, initialGroup: group, source, owner: ownerKey(), view: viewKey(), generation: ++generation, element,
-        fields: { title, meta, status, list, dismiss, rows: new Map() }, closing: false, anchor: motion?.capture?.(source) || null };
-      dialog = context; renderDeadlineGroup(context, latest);
-      show(context, dismiss, button => { if (button.dataset.deadlinePreviewTask) chooseDeadline(context, button.dataset.deadlinePreviewTask); });
+      dialog = context; renderDayList(context, group);
+      show(context, dismiss, button => { if (button.dataset.deadlinePreviewTask) chooseDayListTask(context, button.dataset.deadlinePreviewTask); });
       return true;
     }
     function openTaskDetails(taskID, source, previous = null) {
       if (destroyed) return false;
       const id = String(taskID), task = taskFor(id), workDate = sourceWorkDate(source);
       if (!task) return false;
-      if (dialog && dialog.type !== "deadline-group" && current(dialog) && dialog.id === id &&
+      if (dialog && current(dialog) && dialog.id === id &&
         dialog.workDate === workDate && !dialog.closing) { sync(); return true; }
-      if (previous) expandGroup(previous, false);
+      if (previous) expandDayList(previous, false);
       else close({ immediate: true, restoreFocus: false });
       const element = previous?.element || node("dialog", "calendar-task-preview");
       element.id = "calendar-task-preview"; element.tabIndex = -1;
@@ -409,10 +365,9 @@
       reschedule.dataset.buttonIcon = "calendar-plus";
       completeButton.dataset.buttonIcon = "check";
       actions.append(edit, reschedule, completeButton); card.append(heading, status, dates, series, warning, notesSection, error, actions);
-      const kind = previous?.type === "day-list" ? (previous.kind === "work" ? "work" : "deadline") : previous?.type === "deadline-group" ? "deadline" : sourceKind(source);
+      const kind = previous?.type === "day-list" ? (previous.kind === "work" ? "work" : "deadline") : sourceKind(source);
       const context = { id, source, workDate: previous?.kind === "work" ? previous.date : workDate, kind, owner: ownerKey(), view: viewKey(), generation: ++generation, element,
         launcherClass: ["task-select", "task-edit", "schedule-item", "upcoming-item"].find(name => source?.classList?.contains(name)),
-        returnGroup: source?.dataset?.timedDeadlineGroup ? { key: source.dataset.timedDeadlineGroup, date: source.dataset.deadlineDate } : null,
         returnDayList: previous?.type === "day-list" ? { date: previous.date, kind: previous.kind, phone: previous.phoneSource } : null,
         workStack: source?.closest?.(".calendar-work-stack-disclosure")?.previousElementSibling?.dataset.calendarWorkStack,
         fields: { title, meta, classBadge: classLabel, status, work, due, workValue, dueValue, addWork, addDue, jumpWork, jumpDue, series, warning, notesSection, notes, error, edit, reschedule, complete: completeButton },
@@ -439,7 +394,7 @@
       return true;
     }
     return {
-      open: openTaskDetails, openDeadlineGroup, openDayList, close, sync,
+      open: openTaskDetails, openDayList, close, sync,
       get isOpen() { return Boolean(dialog?.element.open); },
       destroy() { destroyed = true; doc.defaultView?.removeEventListener?.("resize", onResize); close({ immediate: true, restoreFocus: false }); },
     };

@@ -1,0 +1,88 @@
+{
+  "runtime": "158.0.8127.91",
+  "fixture": "guest and GET/HEAD only",
+  "cases": [
+    {
+      "version": 217,
+      "viewport": [
+        320,
+        568
+      ],
+      "motion": "reduced",
+      "checks": {
+        "minuteLayout": [
+          {
+            "minute": 1020,
+            "center": 1054,
+            "deviation": 0
+          },
+          {
+            "minute": 1025,
+            "center": 1059.15625,
+            "deviation": 0.010416666666742458
+          },
+          {
+            "minute": 1035,
+            "center": 1069.5,
+            "deviation": 0
+          },
+          {
+            "minute": 1439,
+            "center": 1486.953125,
+            "deviation": 0.013541666666696983
+          }
+        ],
+        "denseRows": 25,
+        "timeHeadings": [
+          "5:00 PM",
+          "5:05 PM",
+          "5:15 PM"
+        ],
+        "cycleCount": 20
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "viewport": [
+        320,
+        568
+      ],
+      "motion": "reduced",
+      "checks": {
+        "minuteLayout": [
+          {
+            "minute": 1020,
+            "center": 1054,
+            "deviation": 0
+          },
+          {
+            "minute": 1025,
+            "center": 1059.15625,
+            "deviation": 0.010416666666742458
+          },
+          {
+            "minute": 1035,
+            "center": 1069.5,
+            "deviation": 0
+          },
+          {
+            "minute": 1439,
+            "center": 1486.953125,
+            "deviation": 0.013541666666696983
+          }
+        ],
+        "denseRows": 25,
+        "timeHeadings": [
+          "5:00 PM",
+          "5:05 PM",
+          "5:15 PM"
+        ],
+        "cycleCount": 20
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    }
+  ]
+}

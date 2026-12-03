@@ -6,7 +6,7 @@ const Model = require("../landing/planner-model.js");
 const Presentation = require("../landing/calendar-date-presentation.js");
 
 const source = fs.readFileSync("landing/app.js", "utf8");
-const functions = ["layoutEvents", "renderTimeline", "relevantCalendarMinutes"]
+const functions = ["workLaneCapacity", "layoutEvents", "renderWorkStack", "renderTimeline", "relevantCalendarMinutes"]
   .map(name => source.match(new RegExp(`^function ${name}\\(.*\\) \\{[\\s\\S]*?^\\}`, "m"))?.[0]);
 assert.ok(functions.every(Boolean), "Use the real timeline rendering and initial-scroll functions");
 const compactBlockHeight = source.match(/^const CALENDAR_COMPACT_BLOCK_HEIGHT = \d+;/m)?.[0];
@@ -15,6 +15,12 @@ const date = "2030-05-02";
 const escape = value => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 const task = (id, values = {}) => ({ id, title: `Task ${id}`, dueDate: date, dueTime: null,
   scheduledStart: null, durationMinutes: 45, completed: false, ...values });
+
+test("the timed deadline list is mounted with the timetable across layouts", () => {
+  const html = fs.readFileSync("landing/index.html", "utf8");
+  assert.match(html, /class="calendar-deadline-schedule"[^>]*>\s*<div id="planner-calendar"[^>]*><\/div>\s*<div class="calendar-deadline-tray"[^>]*>\s*<section class="calendar-deadline-disclosure" id="calendar-deadline-disclosure"/);
+  assert.equal((html.match(/id="calendar-deadline-disclosure"/g) || []).length, 1);
+});
 
 function fixture(tasks) {
   const classInfo = () => ({ name: "Calculus", color: "#538fc5", soft: "#e3eef7" });
@@ -28,7 +34,7 @@ function fixture(tasks) {
     taskScheduleText: () => "Scheduled work", Date, Intl,
   });
   vm.runInContext([compactBlockHeight, ...functions].join("\n"), context);
-  return { render: () => context.renderTimeline([date]), relevant: () => context.relevantCalendarMinutes([date]), layout: () => context.layoutEvents(tasks) };
+  return { render: width => context.renderTimeline([date], width), relevant: () => context.relevantCalendarMinutes([date]), layout: () => context.layoutEvents(tasks) };
 }
 
 test("explicit deadlines and date-only defaults appear at their effective time and in the header Due list", () => {
@@ -97,12 +103,25 @@ test("work-block deadline hints show the same effective time as the schedule", (
   assert.match(fixture([work]).render(), /data-counterpart-hint="⚑ Due 2030-05-02 · 23:59"/);
 });
 
-test("close work headings share overlapping columns independently of a deadline", () => {
+test("close work headings use independent lanes even when a deadline overlaps them", () => {
   const tasks = [task("short", { scheduledStart: `${date}T16:00`, durationMinutes: 30, dueDate: null }),
     task("long", { scheduledStart: `${date}T16:00`, durationMinutes: 120, dueDate: null }), task("due", { dueTime: "17:00" })];
   const html = fixture(tasks).render();
-  assert.match(html, /data-calendar-drag-task="long"[^>]*left:0%;width:85%/);
+  assert.match(html, /data-calendar-drag-task="long"[^>]*data-work-lane="true"[^>]*left:0%;width:50%/);
   assert.match(html, /data-calendar-drag-task="short"[^>]*left:50%;width:50%/);
+});
+
+test("exact-slot work renders separate task buttons when readable and one inline trigger when dense", () => {
+  const start = `${date}T09:00`;
+  const tasks = ["a", "b", "c"].map(id => task(id, { scheduledStart: start, durationMinutes: 60, dueDate: null }));
+  const f = fixture(tasks);
+  const wide = f.render(380), narrow = f.render(295);
+  assert.match(wide, /data-work-lane-breakpoints="3" data-work-lane-capacity="3"/);
+  assert.equal((wide.match(/data-work-slot=/g) || []).length, tasks.length);
+  assert.doesNotMatch(wide, /data-calendar-work-stack=/);
+  assert.match(narrow, /data-work-lane-breakpoints="3" data-work-lane-capacity="2"/);
+  assert.match(narrow, /data-calendar-work-stack="2030-05-02T09:00\/2030-05-02T10:00"[^>]*aria-expanded="false"/);
+  assert.doesNotMatch(narrow, /data-calendar-drag-task=/);
 });
 
 test("separated overlapping headings keep full width with a five percent inset", () => {

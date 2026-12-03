@@ -1,0 +1,3934 @@
+{
+  "runtime": "158.0.8127.91",
+  "fixture": "live public v217 versus local v219; isolated guest browser data and GET/HEAD only",
+  "cases": [
+    {
+      "version": 217,
+      "label": "phone-small",
+      "viewport": [
+        320,
+        568
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              22,
+              204,
+              276,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              22,
+              204,
+              165.8,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              188.8,
+              127,
+              110.2,
+              272.7
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": true,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 396.953125
+          },
+          "closed": {
+            "timeGrid": [
+              22,
+              204,
+              276,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": true,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 110.1875,
+            "height": 272.71875
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 48.1875,
+              "height": 32.5
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 100.1875,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 100.1875,
+              "height": 88.359375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 82.1875,
+              "height": 48.5625
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 110.1875,
+              "height": 227.71875
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            22,
+            226,
+            165.8,
+            172.7
+          ],
+          "sidebar": [
+            8,
+            504,
+            304,
+            431.7
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2879,
+          "tray": [
+            188.8,
+            225,
+            110.2,
+            174.7
+          ],
+          "schedule": [
+            21,
+            225,
+            278,
+            174.7
+          ],
+          "side": true,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1326,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            21,
+            21,
+            278,
+            106
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 396.953125
+        },
+        "work": "inline collapse and expansion",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 217,
+      "label": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "openFrame": {
+          "count": 2,
+          "width": 348,
+          "height": 116.40625,
+          "opacity": 0.71419,
+          "inert": false,
+          "hidden": false
+        },
+        "day": {
+          "before": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              470.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 1028,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              307.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              21,
+              512.7,
+              348,
+              163
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1189,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 511.953125
+          },
+          "closed": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              470.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1028,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 348,
+            "height": 163
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 338,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 338,
+              "height": 44
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 348,
+              "height": 118
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "closeFrame": {
+          "count": 2,
+          "width": 348,
+          "height": 46.578125,
+          "opacity": 0.28581,
+          "inert": true,
+          "hidden": false
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            22,
+            226,
+            346,
+            293.7
+          ],
+          "sidebar": [
+            8,
+            780,
+            374,
+            641.4
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2799,
+          "tray": [
+            21,
+            520.7,
+            348,
+            155
+          ],
+          "schedule": [
+            21,
+            225,
+            348,
+            450.7
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1203,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            21,
+            21,
+            348,
+            106
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 519.953125
+        },
+        "work": "inline collapse and expansion",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 217,
+      "label": "phone-landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "dark",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              26,
+              124,
+              792,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              26,
+              124,
+              520,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              547,
+              79,
+              272,
+              167.9
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": true,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 243.953125
+          },
+          "closed": {
+            "timeGrid": [
+              26,
+              124,
+              792,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": true,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(236, 128, 119) 0px 0px 0px 1px inset",
+            "background": "rgb(74, 48, 46)",
+            "foreground": "rgb(246, 222, 221)",
+            "gap": "normal",
+            "width": 272,
+            "height": 167.90625
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 262,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.23549 0.179412 0.162745)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "3px 9px",
+              "width": 262,
+              "height": 55.984375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.260314 0.23451 0.138431)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 272,
+              "height": 122.90625
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            26,
+            128,
+            520,
+            117.9
+          ],
+          "sidebar": [
+            16,
+            326,
+            812,
+            282
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2597,
+          "tray": [
+            547,
+            127,
+            272,
+            119.9
+          ],
+          "schedule": [
+            25,
+            127,
+            794,
+            119.9
+          ],
+          "side": true,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1381,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            25,
+            25,
+            794,
+            54
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 243.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 217,
+      "label": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              846
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3213,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 653,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              846
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 3479,
+            "tray": [
+              109,
+              115,
+              227,
+              256
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 653,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 1075.953125
+          },
+          "closed": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              846
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 3213,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 653,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": false,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 227,
+            "height": 256
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 217,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 217,
+              "height": 55.984375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 227,
+              "height": 211
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            366,
+            232,
+            439,
+            846
+          ],
+          "sidebar": [
+            93,
+            17,
+            260,
+            1078
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 3479,
+          "tray": [
+            109,
+            115,
+            227,
+            256
+          ],
+          "schedule": [
+            365,
+            155,
+            441,
+            924
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": false,
+          "shownInSidebar": true,
+          "overflow": false,
+          "scrollTop": 653,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            365,
+            33,
+            441,
+            122
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 1075.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 217,
+      "label": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "openFrame": {
+          "count": 3,
+          "width": 239,
+          "height": 182.828125,
+          "opacity": 0.71419,
+          "inert": false,
+          "hidden": false
+        },
+        "day": {
+          "before": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 7,
+            "sidebarContentHeight": 3495,
+            "tray": [
+              113,
+              114,
+              239,
+              256
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 857.953125
+          },
+          "closed": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": false,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 239,
+            "height": 256
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 229,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 229,
+              "height": 55.984375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 239,
+              "height": 211
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "closeFrame": {
+          "count": 3,
+          "width": 239,
+          "height": 73.15625,
+          "opacity": 0.28581,
+          "inert": true,
+          "hidden": false
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            396,
+            170,
+            844,
+            690
+          ],
+          "sidebar": [
+            93,
+            17,
+            280,
+            866
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 3495,
+          "tray": [
+            113,
+            121,
+            239,
+            256
+          ],
+          "schedule": [
+            395,
+            93,
+            846,
+            768
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": false,
+          "shownInSidebar": true,
+          "overflow": false,
+          "scrollTop": 809,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            395,
+            35,
+            846,
+            58
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 857.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 217,
+      "label": "desktop-reduced",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "reduce",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 3495,
+            "tray": [
+              113,
+              121,
+              239,
+              256
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 857.953125
+          },
+          "closed": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": false,
+            "shownInSidebar": true,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": false,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                    ×\n                  \n                  \n        11:59 PM\n        Fixture: date-only de",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 239,
+            "height": 256
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 229,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 229,
+              "height": 55.984375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 239,
+              "height": 211
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            396,
+            170,
+            844,
+            690
+          ],
+          "sidebar": [
+            93,
+            17,
+            280,
+            866
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 3495,
+          "tray": [
+            113,
+            121,
+            239,
+            256
+          ],
+          "schedule": [
+            395,
+            93,
+            846,
+            768
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": false,
+          "shownInSidebar": true,
+          "overflow": false,
+          "scrollTop": 809,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            395,
+            35,
+            846,
+            58
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 857.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "phone-small",
+      "viewport": [
+        320,
+        568
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              22,
+              204,
+              276,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              22,
+              204,
+              165.8,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              188.8,
+              127,
+              110.2,
+              272.7
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": true,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 396.953125
+          },
+          "closed": {
+            "timeGrid": [
+              22,
+              204,
+              276,
+              194.7
+            ],
+            "sidebar": [
+              8,
+              504,
+              304,
+              431.7
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2879,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              278,
+              272.7
+            ],
+            "side": true,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1304,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              278,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 110.1875,
+            "height": 272.71875
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 48.1875,
+              "height": 32.5
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 100.1875,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 100.1875,
+              "height": 88.359375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 82.1875,
+              "height": 48.5625
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 110.1875,
+              "height": 227.71875
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            22,
+            226,
+            165.8,
+            172.7
+          ],
+          "sidebar": [
+            8,
+            504,
+            304,
+            431.7
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2879,
+          "tray": [
+            188.8,
+            225,
+            110.2,
+            174.7
+          ],
+          "schedule": [
+            21,
+            225,
+            278,
+            174.7
+          ],
+          "side": true,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1326,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            21,
+            21,
+            278,
+            106
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 396.953125
+        },
+        "work": "inline collapse and expansion",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "openFrame": {
+          "count": 2,
+          "width": 348,
+          "height": 116.40625,
+          "opacity": 0.71419,
+          "inert": false,
+          "hidden": false
+        },
+        "day": {
+          "before": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              470.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1028,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              307.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              21,
+              512.7,
+              348,
+              163
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1189,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 511.953125
+          },
+          "closed": {
+            "timeGrid": [
+              22,
+              204,
+              346,
+              470.7
+            ],
+            "sidebar": [
+              8,
+              780,
+              374,
+              641.4
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2799,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              21,
+              127,
+              348,
+              548.7
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1028,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              21,
+              21,
+              348,
+              106
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 348,
+            "height": 163
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 338,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 338,
+              "height": 44
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 348,
+              "height": 118
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "closeFrame": {
+          "count": 2,
+          "width": 348,
+          "height": 46.578125,
+          "opacity": 0.28581,
+          "inert": true,
+          "hidden": false
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            22,
+            226,
+            346,
+            293.7
+          ],
+          "sidebar": [
+            8,
+            780,
+            374,
+            641.4
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2799,
+          "tray": [
+            21,
+            520.7,
+            348,
+            155
+          ],
+          "schedule": [
+            21,
+            225,
+            348,
+            450.7
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1203,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            21,
+            21,
+            348,
+            106
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 519.953125
+        },
+        "work": "inline collapse and expansion",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "phone-landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "dark",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              26,
+              124,
+              792,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              26,
+              124,
+              520,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              547,
+              79,
+              272,
+              167.9
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": true,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 243.953125
+          },
+          "closed": {
+            "timeGrid": [
+              26,
+              124,
+              792,
+              121.9
+            ],
+            "sidebar": [
+              16,
+              326,
+              812,
+              282
+            ],
+            "sidebarScrollTop": 0,
+            "sidebarContentHeight": 2597,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              25,
+              79,
+              794,
+              167.9
+            ],
+            "side": true,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 1377,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              25,
+              25,
+              794,
+              54
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(236, 128, 119) 0px 0px 0px 1px inset",
+            "background": "rgb(74, 48, 46)",
+            "foreground": "rgb(246, 222, 221)",
+            "gap": "normal",
+            "width": 272,
+            "height": 167.90625
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 262,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.23549 0.179412 0.162745)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "3px 9px",
+              "width": 262,
+              "height": 55.984375
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.260314 0.23451 0.138431)",
+              "foreground": "rgb(247, 243, 232)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 272,
+              "height": 122.90625
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(246, 222, 221)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            26,
+            128,
+            520,
+            117.9
+          ],
+          "sidebar": [
+            16,
+            326,
+            812,
+            282
+          ],
+          "sidebarScrollTop": 0,
+          "sidebarContentHeight": 2597,
+          "tray": [
+            547,
+            127,
+            272,
+            119.9
+          ],
+          "schedule": [
+            25,
+            127,
+            794,
+            119.9
+          ],
+          "side": true,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 1381,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            25,
+            25,
+            794,
+            54
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 243.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "input": "emulated touch and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              846
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3213,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 653,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              654
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3213,
+            "tray": [
+              365,
+              887,
+              441,
+              192
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 843,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 885.953125
+          },
+          "closed": {
+            "timeGrid": [
+              366,
+              232,
+              439,
+              846
+            ],
+            "sidebar": [
+              93,
+              17,
+              260,
+              1078
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3213,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              365,
+              155,
+              441,
+              924
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 653,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              365,
+              33,
+              441,
+              122
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 441,
+            "height": 192
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 431,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 431,
+              "height": 44
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 441,
+              "height": 147
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            366,
+            232,
+            439,
+            654
+          ],
+          "sidebar": [
+            93,
+            17,
+            260,
+            1078
+          ],
+          "sidebarScrollTop": 180,
+          "sidebarContentHeight": 3213,
+          "tray": [
+            365,
+            887,
+            441,
+            192
+          ],
+          "schedule": [
+            365,
+            155,
+            441,
+            924
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 843,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            365,
+            33,
+            441,
+            122
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 885.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "no-preference",
+      "checks": {
+        "openFrame": {
+          "count": 2,
+          "width": 846,
+          "height": 137.109375,
+          "opacity": 0.71419,
+          "inert": false,
+          "hidden": false
+        },
+        "day": {
+          "before": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              498
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              395,
+              669,
+              846,
+              192
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 999,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 667.953125
+          },
+          "closed": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 846,
+            "height": 192
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 836,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 836,
+              "height": 44
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 846,
+              "height": 147
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "closeFrame": {
+          "count": 2,
+          "width": 846,
+          "height": 54.875,
+          "opacity": 0.28581,
+          "inert": true,
+          "hidden": false
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            396,
+            170,
+            844,
+            498
+          ],
+          "sidebar": [
+            93,
+            17,
+            280,
+            866
+          ],
+          "sidebarScrollTop": 180,
+          "sidebarContentHeight": 3229,
+          "tray": [
+            395,
+            669,
+            846,
+            192
+          ],
+          "schedule": [
+            395,
+            93,
+            846,
+            768
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 999,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            395,
+            35,
+            846,
+            58
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 667.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    },
+    {
+      "version": 219,
+      "label": "desktop-reduced",
+      "viewport": [
+        1280,
+        900
+      ],
+      "input": "mouse and keyboard",
+      "mode": "guest",
+      "colorScheme": "light",
+      "motion": "reduce",
+      "checks": {
+        "day": {
+          "before": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          },
+          "open": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              498
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              395,
+              669,
+              846,
+              192
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": false,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": 857.953125
+          },
+          "closed": {
+            "timeGrid": [
+              396,
+              170,
+              844,
+              690
+            ],
+            "sidebar": [
+              93,
+              17,
+              280,
+              866
+            ],
+            "sidebarScrollTop": 180,
+            "sidebarContentHeight": 3229,
+            "tray": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "schedule": [
+              395,
+              93,
+              846,
+              768
+            ],
+            "side": false,
+            "hidden": true,
+            "shownInCalendar": true,
+            "shownInSidebar": false,
+            "overflow": false,
+            "scrollTop": 809,
+            "workspaceScrollTop": 0,
+            "pageScrollTop": 0,
+            "tools": [
+              395,
+              35,
+              846,
+              58
+            ],
+            "taskSheetOpen": false,
+            "anchorBottom": null
+          }
+        },
+        "sidebarStationary": true,
+        "surfaces": {
+          "tray": {
+            "text": "3 due · Dec 2\n                      ×\n                    \n                    \n        11:59 PM\n        Fixture: date-o",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "24.8px",
+            "padding": "0px",
+            "borderWidth": "0px",
+            "borderRadius": "12px",
+            "boxShadow": "rgb(198, 81, 75) 0px 0px 0px 1px inset",
+            "background": "rgb(251, 238, 237)",
+            "foreground": "rgb(123, 51, 45)",
+            "gap": "normal",
+            "width": 846,
+            "height": 192
+          },
+          "children": {
+            "h3": {
+              "text": "3 due · Dec 2",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "lineHeight": "16.25px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 83.609375,
+              "height": 16.25
+            },
+            ".calendar-deadline-time-heading": {
+              "text": "11:59 PM",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "15px",
+              "padding": "1px 4px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 836,
+              "height": 17
+            },
+            ".calendar-deadline-row": {
+              "text": "Fixture: date-only deadlineNo class",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "lineHeight": "16.2px",
+              "padding": "6px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.991373 0.963333 0.961176)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "3px 9px",
+              "width": 836,
+              "height": 44
+            },
+            ".calendar-deadline-row strong": {
+              "text": "Fixture: date-only deadline",
+              "fontSize": "12px",
+              "fontWeight": "700",
+              "lineHeight": "16.2px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "normal",
+              "width": 162.859375,
+              "height": 16.1875
+            },
+            ".calendar-deadline-row .category-tag": {
+              "text": "No class",
+              "fontSize": "12px",
+              "fontWeight": "650",
+              "lineHeight": "16.8px",
+              "padding": "2px 8px",
+              "borderWidth": "1px",
+              "borderRadius": "8px",
+              "boxShadow": "none",
+              "background": "color(srgb 0.975294 0.94949 0.87702)",
+              "foreground": "rgb(41, 41, 41)",
+              "gap": "6px",
+              "width": 80.4375,
+              "height": 22.796875
+            },
+            ".calendar-deadline-disclosure-list": {
+              "text": "11:59 PM\n        Fixture: date-only deadlineNo classFixture: exact 11:59 PM deadline with a long name that wraps inside ",
+              "fontSize": "16px",
+              "fontWeight": "400",
+              "lineHeight": "24.8px",
+              "padding": "5px",
+              "borderWidth": "0px",
+              "borderRadius": "0px",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 846,
+              "height": 147
+            },
+            ".close-button": {
+              "text": "×",
+              "fontSize": "20px",
+              "fontWeight": "600",
+              "lineHeight": "31px",
+              "padding": "0px",
+              "borderWidth": "0px",
+              "borderRadius": "50%",
+              "boxShadow": "none",
+              "background": "rgba(0, 0, 0, 0)",
+              "foreground": "rgb(123, 51, 45)",
+              "gap": "normal",
+              "width": 44,
+              "height": 44
+            }
+          }
+        },
+        "detailFocusAndClosing": true,
+        "week": {
+          "timeGrid": [
+            396,
+            170,
+            844,
+            498
+          ],
+          "sidebar": [
+            93,
+            17,
+            280,
+            866
+          ],
+          "sidebarScrollTop": 180,
+          "sidebarContentHeight": 3229,
+          "tray": [
+            395,
+            669,
+            846,
+            192
+          ],
+          "schedule": [
+            395,
+            93,
+            846,
+            768
+          ],
+          "side": false,
+          "hidden": false,
+          "shownInCalendar": true,
+          "shownInSidebar": false,
+          "overflow": false,
+          "scrollTop": 999,
+          "workspaceScrollTop": 0,
+          "pageScrollTop": 0,
+          "tools": [
+            395,
+            35,
+            846,
+            58
+          ],
+          "taskSheetOpen": false,
+          "anchorBottom": 667.953125
+        },
+        "work": "four separate work lanes",
+        "reversalAndPersistence": true
+      },
+      "pageErrors": [],
+      "status": "PASS"
+    }
+  ]
+}

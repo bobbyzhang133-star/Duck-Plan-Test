@@ -86,7 +86,7 @@ test("deadline strip orders precise times and exposes all overflow without creat
   assert.doesNotMatch(collapsed, /data-calendar-drag-task=/);
   const expanded = ui.deadlineChips(tasks, "2030-05-02", { expanded: true });
   assert.deepEqual([...expanded.matchAll(/data-edit-task="([^"]+)"/g)].map(match => match[1]), ["early", "middle", "late", "all-day"]);
-  assert.match(expanded, /End of day/);
+  assert.match(expanded, /23:59/);
   assert.match(expanded, /aria-expanded="true"/);
   assert.match(expanded, /Show fewer/);
   assertNoNestedButtons(expanded);
@@ -196,19 +196,20 @@ test("date-only strip option removes timed milestones while retaining undated-ti
   assert.match(defaultHtml, /data-edit-task="timed"/);
   const dateOnly = ui.deadlineChips(tasks, "2030-05-02", { dateOnly: true });
   assert.doesNotMatch(dateOnly, /data-edit-task="timed"/);
-  assert.match(dateOnly, /data-edit-task="date-only"/); assert.match(dateOnly, /End of day/);
+  assert.match(dateOnly, /data-edit-task="date-only"/); assert.match(dateOnly, /23:59/);
   assert.match(dateOnly, /data-edit-task="invalid-time"/); assert.match(dateOnly, /Time unavailable/);
 });
 
-test("timed deadline groups use only explicit valid active deadlines without deriving work sessions or end-of-day markers", () => {
+test("deadline groups place valid active deadlines at explicit times or the end-of-day default", () => {
   const ui = setup();
   const tasks = [task("timed", { dueTime: "17:00", scheduledStart: "2030-05-01T09:00" }),
     task("date-only", { dueTime: "" }), task("done", { completed: true }), task("deleted", { deleted_at: "2030-05-02" }),
     task("invalid-hour", { dueTime: "24:00" }), task("invalid-minute", { dueTime: "12:60" }), task("invalid-shape", { dueTime: "9:00" }),
     task("different-date", { dueDate: "2030-05-03" }), task("work-only", { dueDate: "", dueTime: "", scheduledStart: "2030-05-02T15:00" })];
   const before = structuredClone(tasks), groups = ui.timedDeadlineGroups(tasks, "2030-05-02");
-  assert.deepEqual(groups.flatMap(group => group.tasks.map(item => item.id)), ["timed"]);
+  assert.deepEqual(groups.flatMap(group => group.tasks.map(item => item.id)), ["timed", "date-only"]);
   assert.equal(groups[0].minutes, 17 * 60); assert.equal(groups[0].key, "2030-05-02-1020");
+  assert.equal(groups[1].minutes, 1439);
   assert.deepEqual(tasks, before, "presentation must not modify deadline, work or alert fields");
   assert.deepEqual(ui.timedDeadlineGroups([task("bad-date", { dueDate: "2030-02-30" })], "2030-02-30"), []);
 });
@@ -227,6 +228,11 @@ test("midnight and late-night diamonds stay at their exact minute while only lab
   assert.match(html, /timed-deadline-point is-day-end/);
   assert.match(html, new RegExp(`style="top:${last.markerTop - last.top}px" aria-hidden="true"`));
   assert.match(html, /timed-deadline-time">23:59</);
+  const [nearStart, nearEnd] = ui.timedDeadlineGroups([
+    task("early", { dueTime: "00:06" }), task("nearly-midnight", { dueTime: "23:53" }),
+  ], "2030-05-02");
+  assert.match(ui.timedDeadlineMarker(nearStart), /timed-deadline-point is-day-start" data-deadline-minute="6"/);
+  assert.match(ui.timedDeadlineMarker(nearEnd), /timed-deadline-point is-day-end" data-deadline-minute="1433"/);
 });
 
 test("nearby deadline groups use one fixed label box and do not chain an entire morning transitively", () => {
@@ -243,12 +249,12 @@ test("nearby deadline groups use one fixed label box and do not chain an entire 
 
 test("same-instant and nearby late-night group hit spans stay inside the day without moving their timestamp anchors", () => {
   const ui = setup();
-  for (const times of [["23:59", "23:59"], ["23:30", "23:59"]]) {
+  for (const times of [["23:59", "23:59"], ["23:30", "23:59"], ["23:59", ""]]) {
     const tasks = times.map((dueTime, index) => task(`late-${index}`, { dueTime }));
     const before = structuredClone(tasks), groups = ui.timedDeadlineGroups(tasks, "2030-05-02");
     assert.equal(groups.length, 1); const group = groups[0];
     assert.equal(group.bottom, group.dayHeight); assert.ok(group.bottom >= group.top + group.height);
-    assert.deepEqual(group.entries.map(entry => entry.markerTop), times.map(time => Model.minutesFromTime(time) * 62 / 60));
+    assert.deepEqual(group.entries.map(entry => entry.markerTop), times.map(time => Model.minutesFromTime(time || "23:59") * 62 / 60));
     const html = ui.timedDeadlineMarker(group);
     assert.match(html, /timed-deadline-group-trigger/);
     const span = html.match(/class="timed-deadline-anchor[^\"]*"[^>]*style="top:([\d.]+)px;height:([\d.]+)px"/);
@@ -278,15 +284,24 @@ test("single timed milestone keeps deadline preview semantics, selected state an
   assertNoNestedButtons(html);
 });
 
-test("same-instant deadlines retain every task, render one counted pin and open a bounded nearby-time group", () => {
+test("nearby deadlines share a disclosure launcher and keep their own exact-minute diamonds and counts", () => {
   const ui = setup(), tasks = [task("b", { title: "Same title", dueTime: "17:00" }), task("a", { title: "Same title", dueTime: "17:00" }), task("nearby", { dueTime: "17:05" })];
   const before = structuredClone(tasks), groups = ui.timedDeadlineGroups(tasks, "2030-05-02");
   assert.equal(groups.length, 1); assert.deepEqual(groups[0].tasks.map(item => item.id), ["a", "b", "nearby"]);
   const html = ui.timedDeadlineMarker(groups[0]);
   assert.equal((html.match(/class="timed-deadline-point"/g) || []).length, 2);
-  assert.match(html, /timed-deadline-point-count">2</); assert.match(html, /timed-deadline-kind">Deadlines</); assert.match(html, /timed-deadline-count">3</); assert.match(html, /17:00–17:05/);
-  assert.match(html, /data-timed-deadline-group="2030-05-02-1020" data-deadline-date="2030-05-02" aria-haspopup="dialog" aria-expanded="false"/);
-  assert.doesNotMatch(html, /data-select-task|data-edit-task|data-calendar-drag-task|\bdata-date=/);
+  assert.match(html, /data-deadline-minute="1020"[^>]*><svg[^>]*><title>2 deadlines at 17:00<\/title>.*?<\/svg><span class="timed-deadline-point-count">2<\/span>/);
+  assert.match(html, /data-deadline-minute="1025"[^>]*><svg[^>]*><title>1 deadline at 17:05<\/title>.*?<\/svg><\/span>/);
+  assert.match(html, /timed-deadline-kind">Deadlines</);
+  assert.match(html, /timed-deadline-count">3</);
+  assert.match(html, /timed-deadline-title">17:00–17:05</);
+  assert.match(html, /data-timed-deadline-group="2030-05-02-1020" data-deadline-date="2030-05-02" aria-expanded="false" aria-controls="calendar-deadline-disclosure"/);
+  assert.match(html, /aria-label="Show 3 deadlines from 17:00 to 17:05 on 2030-05-02"/);
+  assert.doesNotMatch(html, /data-select-task|data-edit-task|data-calendar-drag-task|\bdata-date=|aria-haspopup/);
   assertNoNestedButtons(html); assert.deepEqual(tasks, before);
+  const exactMinute = ui.timedDeadlineGroups(tasks.slice(0, 2), "2030-05-02")[0];
+  const exactMarkup = ui.timedDeadlineMarker(exactMinute);
+  assert.match(exactMarkup, /aria-label="Show 2 deadlines at 17:00 on 2030-05-02"/);
+  assert.match(exactMarkup, /timed-deadline-title">17:00</);
   assert.equal(ui.timedDeadlineMarker(null), "");
 });

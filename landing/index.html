@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="./assets/duckplan-sigma-icon-v11-transparent-192.png" />
     <link rel="stylesheet" href="./styles.css?v=complete-overdue-20261120" />
     <link rel="stylesheet" href="./planner-ui.css?v=phone-planner-20261112" />
-    <link rel="stylesheet" href="./duck-theme.css?v=original-bill-happy-eyes-20261122" />
+    <link rel="stylesheet" href="./duck-theme.css?v=tinted-section-outlines-20261201" />
     <link rel="stylesheet" href="./planner-library.css?v=assignment-tints-20261126" />
     <link rel="stylesheet" href="./work-alerts.css?v=yellow-alerts-20261129" />
     <link rel="stylesheet" href="./task-matrix.css?v=task-class-labels-20261201" />
@@ -20,9 +20,9 @@
     <link rel="stylesheet" href="./phone-navigation.css?v=phone-navigation-20261112" />
     <link rel="stylesheet" href="./calendar-library-tabs.css?v=template-library-20261113" />
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
-    <link rel="stylesheet" href="./calendar-date-clarity.css?v=inline-work-stack-20261201" />
-    <link rel="stylesheet" href="./calendar-task-preview.css?v=task-class-labels-20261201" />
-    <link rel="stylesheet" href="./calendar-relationships.css?v=task-detail-timing-panels-20261201" />
+    <link rel="stylesheet" href="./calendar-date-clarity.css?v=deadline-tray-20261201" />
+    <link rel="stylesheet" href="./calendar-task-preview.css?v=tinted-section-outlines-20261201" />
+    <link rel="stylesheet" href="./calendar-relationships.css?v=calendar-deadline-tray-20261202" />
     <link rel="stylesheet" href="./task-editor.css?v=smooth-editor-reveal-20261130" />
     <link rel="stylesheet" href="./alert-offset-picker.css?v=1" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
@@ -133,7 +133,18 @@
               </div>
               <div class="phone-week-strip" id="phone-week-strip" role="group" aria-label="Choose a day" hidden></div>
               <p class="sr-only" id="calendar-status" role="status" aria-live="polite"></p><p class="sr-only" id="calendar-drag-instructions">Drag scheduled work to another day or time. Keyboard users can hold Alt and use the arrow keys to reschedule in 15-minute steps.</p>
-              <div id="planner-calendar" class="planner-calendar" tabindex="0" role="region" aria-label="Calendar schedule"></div>
+              <div class="calendar-deadline-schedule">
+                <div id="planner-calendar" class="planner-calendar" tabindex="0" role="region" aria-label="Calendar schedule"></div>
+                <div class="calendar-deadline-tray">
+                  <section class="calendar-deadline-disclosure" id="calendar-deadline-disclosure" aria-labelledby="calendar-deadline-disclosure-title" hidden>
+                    <header class="calendar-deadline-disclosure-heading">
+                      <h3 id="calendar-deadline-disclosure-title" tabindex="-1"></h3>
+                      <button type="button" class="close-button" aria-label="Close deadline list">×</button>
+                    </header>
+                    <div class="calendar-deadline-disclosure-list" tabindex="0" role="region" aria-label="Deadline times"></div>
+                  </section>
+                </div>
+              </div>
               <button class="phone-task-summary" id="phone-task-summary" type="button" aria-controls="daily-task-panel" aria-expanded="false"><span>Tasks for this day</span><small id="phone-task-summary-copy"></small><span aria-hidden="true">⌃</span></button>
             </section>
           </div>
@@ -415,7 +426,8 @@
     <script src="./work-time-range.js?v=work-time-wheel"></script>
     <script src="./calendar-viewport.js?v=inline-work-stack-20261201"></script>
     <script src="./calendar-swipe.js?v=calendar-swipe-20261120-final"></script>
-    <script src="./calendar-date-presentation.js?v=task-class-labels-20261201"></script>
+    <script src="./calendar-date-presentation.js?v=deadline-tray-20261201"></script>
+    <script src="./calendar-deadline-disclosure.js?v=calendar-deadline-tray-20261202"></script>
     <script src="./calendar-relationships.js?v=calendar-selection-20261130"></script>
     <script src="./planner-ui.js?v=full-day-calendar-20261114"></script>
     <script src="./ical-parser.js"></script>
@@ -435,7 +447,7 @@
     <script src="./motion-tokens.js?v=content-morph-20261115"></script>
     <script src="./view-transitions.js?v=fluid-slide-20261113"></script>
     <script src="./popup-motion.js?v=calendar-stacks-deadlines-20261201"></script>
-    <script src="./calendar-task-preview.js?v=inline-work-stack-20261201"></script>
+    <script src="./calendar-task-preview.js?v=deadline-tray-20261201"></script>
     <script src="./page-navigation-feedback.js?v=two-button-rules-1"></script>
     <script src="./button-interactions.js?v=local-buttons-1"></script>
     <script src="./phone-navigation.js?v=phone-navigation-20261112"></script>
@@ -457,7 +469,7 @@
     <script src="./task-date-picker.js?v=combined-deadline-timing-20261130"></script>
     <script src="./alert-offset-picker.js?v=alerts-follow-through-20261130"></script>
     <script src="./alert-time-picker.js?v=editor-follow-20261130"></script>
-    <script src="./app.js?v=guest-sample-class-20261201"></script>
+    <script src="./app.js?v=calendar-chat-check-20261202"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=calendar-stacks-deadlines-20261201"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>

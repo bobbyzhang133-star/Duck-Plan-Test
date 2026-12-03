@@ -14,4 +14,11 @@ When the user asks for a **Chat Check**:
 5. Ask for concrete mismatches, source-level causes, severity, and recommended next changes; do not ask for vague general feedback.
 6. Report where the review request was sent and summarize the response when one is available.
 
+When the user asks to follow a Chat Check plan:
+
+1. Record the exact review conversation, the reviewed TEST commit, the approved recommendations, and any later user corrections before implementing.
+2. Run the [reference comparison process](../../docs/reference-comparison-handbook.md). Inspect the agreed original screen or reference first. After each UI revision, return to that same source and repeat the interaction in matched browser and viewport conditions. For a review that provides wireframes or acceptance criteria, compare against those criteria and verify the original and revised DuckPlan behavior separately. Identify any unobservable states.
+3. After implementation and verification, return to the same ChatGPT review conversation with the new TEST commit, reference evidence, and any approved deviations. Ask which criteria the exact commit meets and which remain open.
+4. Record the review conversation and the title and ID of the Codex chat that decided or implemented the plan. Link the follow-up review and record any access or verification still pending.
+
 Example: “Chat Check, focus on lettering” means push the test repository, then request a plan-compliance review centered on whether fur-formed words are readable at production button size.

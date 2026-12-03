@@ -167,12 +167,21 @@ const calendarTaskPreview = window.DuckCalendarTaskPreview.create({
   store, model: Model, classInfo, taskStatusTone, formatLongDate, formatShortDate, formatTime,
   getOwnerVersion: () => plannerOwnerVersion,
   getView: () => document.body.dataset.view || "calendar",
-  getDeadlineGroup: (key, date) => calendarDates.timedDeadlineGroups(tasks, date).find(group => group.key === key),
   onSelectTask: id => { if (selectedTaskId !== id) selectTask(id); },
   getSelectedTaskId: () => selectedTaskId,
   navigateRelationship: (id, date, kind) => showTaskRelationship(id, date, kind),
   openTask: options => openModal(options), showToast, reportError,
   setupButtons: setupButtonMaterial, motion: window.DuckPopupMotion,
+  onClose: () => requestAnimationFrame(refreshWorkLanesOnResize),
+});
+const deadlineDisclosure = window.DuckCalendarDeadlineDisclosure.create({
+  calendar: els.calendar, phone: phonePlannerQuery,
+  getGroups: date => calendarDates.timedDeadlineGroups(tasks, date),
+  formatTime, formatShortDate, taskClassMarkup, safeText, safeAttribute, setupButtons: setupButtonMaterial,
+  openDetails: (id, source) => {
+    if (selectedTaskId !== id) selectTask(id);
+    calendarTaskPreview.open(id, source);
+  },
 });
 const calendarRelationships = window.DuckCalendarRelationships.create({
   calendar: els.calendar, panel: els.calendarPanel, model: Model,
@@ -1027,24 +1036,22 @@ function deadlinePinAtClick(event) {
   }
   return nearestPin;
 }
-function layoutEvents(dayTasks, { hourHeight = 62 } = {}) {
-  const slots = new Map(), events = [];
-  for (const task of dayTasks) {
+function workLaneCapacity(calendarWidth, dayCount) {
+  // Week columns can scroll horizontally. Reserve the time gutter and card
+  // insets before counting the number of readable title and time lanes.
+  const gridWidth = Math.max(calendarWidth || Infinity, dayCount > 1 ? 650 : 0);
+  return Math.max(1, Math.floor(((gridWidth - 80) / dayCount - 6) / 80));
+}
+function layoutEvents(dayTasks, { hourHeight = 62, laneCapacity = Infinity } = {}) {
+  const events = dayTasks.map(task => {
     const { minutes: start } = Model.scheduledParts(task);
-    const slot = Model.workSlotKey(task), existing = slots.get(slot);
-    if (existing) {
-      existing.members.push(task);
-      continue;
-    }
+    const slot = Model.workSlotKey(task);
     const duration = slot ? (Date.parse(`${slot.split("/")[1]}Z`) - Date.parse(`${task.scheduledStart}Z`)) / 60000 : Number(task.durationMinutes || 45);
-    const event = { task, slot, members: [task], start, end: start + duration,
-      top: start * hourHeight / 60, height: Math.max(30, duration * hourHeight / 60), lane: 0 };
-    events.push(event);
-    if (slot) slots.set(slot, event);
-  }
-  const sorted = events.sort((a, b) => a.start - b.start || b.end - a.end || String(a.task.id).localeCompare(String(b.task.id)));
+    return { task, slot, members: [task], start, end: start + duration,
+      top: start * hourHeight / 60, height: Math.max(30, duration * hourHeight / 60) };
+  }).sort((a, b) => a.start - b.start || b.end - a.end || String(a.task.id).localeCompare(String(b.task.id)));
   const clusters = [];
-  for (const event of sorted) {
+  for (const event of events) {
     let cluster = clusters.at(-1);
     if (!cluster || event.top >= cluster.bottom) {
       cluster = { bottom: event.top + event.height, events: [] };
@@ -1053,30 +1060,63 @@ function layoutEvents(dayTasks, { hourHeight = 62 } = {}) {
     cluster.events.push(event);
     cluster.bottom = Math.max(cluster.bottom, event.top + event.height);
   }
-  for (const cluster of clusters) {
+  function assignLanes(entries) {
     const active = [];
     let lanes = 1, crowdedHeadings = false;
-    for (const event of cluster.events) {
+    for (const event of entries) {
       for (let index = active.length - 1; index >= 0; index -= 1) if (active[index].top + active[index].height <= event.top) active.splice(index, 1);
       // Keep the title and start time exposed before layering the next block.
       crowdedHeadings ||= active.some(other => event.top - other.top < (other.height < CALENDAR_COMPACT_BLOCK_HEIGHT ? 30 : 42));
       const used = new Set(active.map(item => item.lane));
+      event.lane = 0;
       while (used.has(event.lane)) event.lane += 1;
       active.push(event);
       lanes = Math.max(lanes, event.lane + 1);
     }
+    return { lanes, crowdedHeadings };
+  }
+  return clusters.flatMap(cluster => {
+    const slots = new Map();
+    for (const event of cluster.events) {
+      if (!event.slot) continue;
+      if (!slots.has(event.slot)) slots.set(event.slot, []);
+      slots.get(event.slot).push(event);
+    }
+    let breakpoint = 0;
+    if ([...slots.values()].some(group => group.length > 1)) {
+      // Measure peak overlap before allocating lanes so a dense exact slot
+      // does not do lane calculations for every member it will collapse.
+      const bottoms = cluster.events.map(event => event.top + event.height).sort((a, b) => a - b);
+      let ended = 0;
+      cluster.events.forEach((event, index) => {
+        while (bottoms[ended] <= event.top) ended += 1;
+        breakpoint = Math.max(breakpoint, index + 1 - ended);
+      });
+    }
+    if (breakpoint > laneCapacity) {
+      cluster.events = cluster.events.filter(event => {
+        const group = slots.get(event.slot);
+        if (!group || group.length < 2) return true;
+        if (event !== group[0]) return false;
+        event.members = group.map(member => member.task);
+        return true;
+      });
+    }
+    const { lanes, crowdedHeadings } = assignLanes(cluster.events);
     cluster.events.forEach((event, index) => {
       event.lanes = lanes;
       event.overlapping = cluster.events.length > 1;
-      // Like Calendar: close headings share overlapping columns; otherwise a
-      // small inset preserves nearly the entire width and earlier headings.
+      event.sideBySide = crowdedHeadings;
+      event.laneBreakpoint = breakpoint;
+      // Nearby headings get independent hit areas. Spaced headings can retain
+      // a small inset because the later block does not hide the earlier title.
       event.left = crowdedHeadings ? event.lane * 100 / lanes : Math.min(index * 5, 40);
-      event.width = crowdedHeadings ? Math.min(100 - event.left, 170 / lanes) : 100 - event.left;
+      event.width = crowdedHeadings ? Math.min(100 - event.left, 100 / lanes) : 100 - event.left;
     });
-  }
-  return sorted;
+    return cluster.events;
+  });
 }
-function renderWorkStack({ members, slot, top, height, left, width, overlapping }, date) {
+function renderWorkStack({ members, slot, top, height, left, width, overlapping, sideBySide }, date) {
   const colors = members.map(classInfo);
   const uniformColor = colors.every(info => info.color === colors[0].color && info.soft === colors[0].soft);
   const info = uniformColor ? colors[0] : { color: "#538fc5", soft: "#e3edf7" };
@@ -1086,7 +1126,7 @@ function renderWorkStack({ members, slot, top, height, left, width, overlapping 
   const label = `Show ${count} work sessions on ${formatLongDate(date)}, ${time}${endAt.slice(0, 10) > date ? " the next day" : ""}`;
   const memberIds = safeAttribute(JSON.stringify(members.map(task => String(task.id))));
   const disclosureId = `work-stack-${slot.replace(/\D/g, "-")}`;
-  return `<div class="calendar-work-stack-group" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || "initial"};top:${top}px;left:${left}%;width:${width}%">
+  return `<div class="calendar-work-stack-group" data-work-lane="${sideBySide}" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || "initial"};--work-lane-width:${width}%;top:${top}px;left:${left}%;width:${width}%">
     <button type="button" class="calendar-event-block calendar-work-stack${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? " is-short" : ""}" data-calendar-work-stack="${safeAttribute(slot)}" data-work-stack-date="${date}" data-work-occurrence-date="${date}" data-relationship-kind="work" data-relationship-members="${memberIds}" data-overlapping-work="${overlapping}" aria-expanded="false" aria-controls="${disclosureId}" aria-label="${safeAttribute(label)}" style="height:${height}px"><strong>${count} work</strong><small>${safeText(start)}</small></button>
     <div class="calendar-work-stack-disclosure" id="${disclosureId}" hidden></div>
   </div>`;
@@ -1130,10 +1170,12 @@ function toggleWorkStack(trigger) {
   else sizeWorkStackDisclosure(trigger, scroller);
   window.DuckExpansionMotion.setExpanded(list, true, { trigger, reveal: true, scrollContainer: scroller });
 }
-function renderTimeline(dates) {
+function renderTimeline(dates, calendarWidth = Infinity) {
   const startHour = CALENDAR_START_HOUR;
   const endHour = CALENDAR_END_HOUR;
   const hourHeight = 62;
+  const laneCapacity = workLaneCapacity(calendarWidth, dates.length);
+  const laneBreakpoints = new Set();
   if (!dates.includes(calendarFocusSlot.date)) calendarFocusSlot = { date: selectedDate, time: calendarFocusSlot.time || "09:00" };
   const headers = dates.map((date) => { const summary = calendarDates.daySummary(tasks, date); return `<div role="group" class="calendar-date-button calendar-day-heading ${[0, 6].includes(dateObject(date).getDay()) ? "weekend" : ""} ${date === selectedDate ? "selected" : ""} ${date === nowKey() ? "today" : ""}" data-date="${date}" aria-label="${safeText(summary.label).replaceAll('"', "&quot;")}" ${date === nowKey() ? ' aria-current="date"' : ""}><span>${new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(dateObject(date))}</span><strong>${dateObject(date).getDate()}</strong>${summary.markup}</div>`; }).join("");
   const timeLabels = Array.from({ length: endHour - startHour }, (_, index) => `<span><span class="time-axis-label">${formatTime(`${String(startHour + index).padStart(2, "0")}:00`)}</span></span>`).join("");
@@ -1147,11 +1189,12 @@ function renderTimeline(dates) {
     const scheduled = tasks.filter(task => !task.completed && !Model.isAllDayWork(task))
       .map(task => Model.workForDate(task, date)).filter(Boolean);
     const deadlineGroups = calendarDates.timedDeadlineGroups(tasks, date, { hourHeight });
-    const workEvents = layoutEvents(scheduled, { hourHeight });
+    const workEvents = layoutEvents(scheduled, { hourHeight, laneCapacity });
     const overlapsDeadline = (event, group) => event.top < group.bottom + 2 && event.top + event.height > group.top - 2;
     const events = workEvents.map(event => {
+      if (event.laneBreakpoint) laneBreakpoints.add(event.laneBreakpoint);
       if (event.members.length > 1) return renderWorkStack(event, date);
-      const { task, top, height, left, width, overlapping } = event;
+      const { task, slot, top, height, left, width, overlapping, sideBySide } = event;
       const info = classInfo(task);
       const timing = Model.taskTiming(task);
       const dueTime = timing.deadlineAt ? ` · ${formatTime(timing.deadlineAt.slice(11))}` : "";
@@ -1159,7 +1202,7 @@ function renderTimeline(dates) {
         ? `data-work-occurrence-date="${date}"`
         : `data-calendar-drag-task="${task.id}" aria-describedby="calendar-drag-instructions"`) + (height >= 72 && task.dueDate ? ` data-counterpart-hint="${safeAttribute(`⚑ Due ${formatShortDate(task.dueDate)}${dueTime}`)}"` : "");
       const workLabel = task.workRepeat ? "Repeating work session" : "Work session";
-      return `<button type="button" class="calendar-event-block ${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? "is-short " : ""}${task.id === selectedTaskId ? "selected" : ""}" data-select-task="${task.id}" data-edit-task="${task.id}" data-calendar-kind="work" ${workAttributes} data-overlapping-work="${overlapping}" aria-label="${safeAttribute(`${workLabel}: ${task.title}. ${info.name}. ${taskScheduleText(task)}${timing.plannedAfterDeadline ? ". Work ends after deadline" : ""}`)}" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || 'initial'};top:${top}px;height:${height}px;left:${left}%;width:${width}%"><strong>${safeText(task.title)}</strong><small>${formatTime(Model.scheduledParts(task).time)}<span class="calendar-entry-class">${safeText(info.name)}</span></small>${timing.plannedAfterDeadline ? '<span class="calendar-work-warning" aria-hidden="true">!</span>' : ""}</button>`;
+      return `<button type="button" class="calendar-event-block ${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? "is-short " : ""}${task.id === selectedTaskId ? "selected" : ""}" data-select-task="${task.id}" data-edit-task="${task.id}" data-calendar-kind="work" ${workAttributes} data-overlapping-work="${overlapping}" data-work-lane="${sideBySide}"${event.laneBreakpoint && slot ? ` data-work-slot="${safeAttribute(slot)}"` : ""} aria-label="${safeAttribute(`${workLabel}: ${task.title}. ${info.name}. ${taskScheduleText(task)}${timing.plannedAfterDeadline ? ". Work ends after deadline" : ""}`)}" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || 'initial'};--work-lane-width:${width}%;top:${top}px;height:${height}px;left:${left}%;width:${width}%"><strong>${safeText(task.title)}</strong><small>${formatTime(Model.scheduledParts(task).time)}<span class="calendar-entry-class">${safeText(info.name)}</span></small>${timing.plannedAfterDeadline ? '<span class="calendar-work-warning" aria-hidden="true">!</span>' : ""}</button>`;
     }).join("");
     const timedDeadlines = deadlineGroups.map(group => {
       const overlapsWork = workEvents.some(event => overlapsDeadline(event, group));
@@ -1174,7 +1217,48 @@ function renderTimeline(dates) {
     return `<div class="timeline-column ${[0, 6].includes(dateObject(date).getDay()) ? "weekend" : ""} ${date === selectedDate ? "selected-day" : ""}" data-column-date="${date}" style="--timeline-height:${(endHour - startHour) * hourHeight}px">${slots}${currentTimeLine}<div class="calendar-work-layer">${events}</div>${timedDeadlines}</div>`;
   }).join("");
   const allDay = calendarDates.allDayRow(tasks, dates);
-  return `<div class="timeline-calendar${hasTimedDeadlineWorkOverlap ? " has-timed-deadline-work-overlap" : ""}" style="--day-count:${dates.length};--hour-count:${endHour - startHour};--hour-height:${hourHeight}px"><div class="calendar-header-viewport"><div class="calendar-header-grid"><div class="timeline-corner" aria-hidden="true"></div><div class="timeline-days">${headers}</div>${allDay}</div></div><div class="calendar-timeline-scroller" role="region" aria-label="Hourly schedule" tabindex="0"><div class="calendar-body-grid"><div class="time-axis">${timeLabels}</div><div class="timeline-columns">${columns}</div></div></div></div>`;
+  return `<div class="timeline-calendar${hasTimedDeadlineWorkOverlap ? " has-timed-deadline-work-overlap" : ""}"${laneBreakpoints.size ? ` data-work-lane-breakpoints="${[...laneBreakpoints].join(",")}" data-work-lane-capacity="${laneCapacity}"` : ""} style="--day-count:${dates.length};--hour-count:${endHour - startHour};--hour-height:${hourHeight}px"><div class="calendar-header-viewport"><div class="calendar-header-grid"><div class="timeline-corner" aria-hidden="true"></div><div class="timeline-days">${headers}</div>${allDay}</div></div><div class="calendar-timeline-scroller" role="region" aria-label="Hourly schedule" tabindex="0"><div class="calendar-body-grid"><div class="time-axis">${timeLabels}</div><div class="timeline-columns">${columns}</div></div></div></div>`;
+}
+function refreshWorkLanesOnResize() {
+  if (document.body.dataset.view !== "calendar" || calendarDrag || templateDrag || document.querySelector("dialog[open]")) return;
+  const timeline = els.calendar.querySelector("[data-work-lane-breakpoints]");
+  const width = els.calendar.clientWidth;
+  if (!timeline || !width) return;
+  const oldCapacity = Number(timeline.dataset.workLaneCapacity);
+  const newCapacity = workLaneCapacity(width, Number(timeline.style.getPropertyValue("--day-count")));
+  const layoutChanges = timeline.dataset.workLaneBreakpoints.split(",").some(value =>
+    (Number(value) > oldCapacity) !== (Number(value) > newCapacity));
+  const stack = workStackControl();
+  if (!layoutChanges) {
+    if (stack) sizeWorkStackDisclosure(stack);
+    return;
+  }
+  const focused = els.calendar.contains(document.activeElement) ? document.activeElement : null;
+  const focusedScroller = focused === calendarScrollElement();
+  const focusedColumn = focused?.closest("[data-column-date]")?.dataset.columnDate;
+  const focusedSlot = focused?.dataset.workSlot || focused?.dataset.calendarWorkStack
+    || focused?.closest(".calendar-work-stack-group")?.firstElementChild.dataset.calendarWorkStack;
+  const focusedWorkTask = focused?.dataset.calendarKind === "work"
+    ? focused.dataset.selectTask || focused.dataset.calendarPreviewTask : null;
+  const focusAttributes = ["data-select-task", "data-calendar-kind", "data-calendar-preview-task", "data-work-occurrence-date",
+    "data-calendar-work-stack", "data-timed-deadline-group", "data-day-list", "data-summary-date", "data-slot-date", "data-slot-time"]
+    .filter(name => focused?.hasAttribute(name));
+  renderCalendar();
+  setupButtonMaterial(els.calendar);
+  if (focusedScroller) {
+    calendarScrollElement().focus({ preventScroll: true });
+  } else if (focused) {
+    const scope = focusedColumn ? els.calendar.querySelector(`[data-column-date="${focusedColumn}"]`) : els.calendar;
+    const buttons = [...(scope?.querySelectorAll("button") || [])];
+    const replacement = focusAttributes.length
+      ? buttons.find(button => focusAttributes.every(name => button.getAttribute(name) === focused.getAttribute(name)))
+      : null;
+    const sameTask = focusedWorkTask && buttons.find(button => button.dataset.calendarKind === "work"
+      && (button.dataset.selectTask === focusedWorkTask || button.dataset.calendarPreviewTask === focusedWorkTask));
+    const sameSlot = focusedSlot && buttons.find(button =>
+      button.dataset.workSlot === focusedSlot || button.dataset.calendarWorkStack === focusedSlot);
+    (replacement || sameTask || sameSlot)?.focus({ preventScroll: true });
+  }
 }
 function renderMonth(dates) {
   return calendarDates.month(tasks, dates, selectedDate);
@@ -1322,7 +1406,7 @@ function renderCalendar({ autoScroll = false } = {}) {
     ? new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(dateObject(selectedDate))
     : rangeLabel(dates);
   els.calendar.className = `planner-calendar ${calendarView}-view${singleDayWeek ? " phone-single-day" : ""}`;
-  els.calendar.innerHTML = calendarView === "overview" ? renderRelationshipOverview() : calendarView === "month" ? renderMonth(dates) : renderTimeline(visibleDates);
+  els.calendar.innerHTML = calendarView === "overview" ? renderRelationshipOverview() : calendarView === "month" ? renderMonth(dates) : renderTimeline(visibleDates, els.calendar.clientWidth);
   if (calendarView === "overview") els.calendarRange.textContent = "Work and due date overview";
   renderPhoneWeekStrip(dates);
   calendarScrollElement().scrollLeft = position.left;
@@ -1333,6 +1417,7 @@ function renderCalendar({ autoScroll = false } = {}) {
     expandedStack.setAttribute("aria-expanded", "true");
   } else expandedWorkStack = "";
   calendarScrollElement().scrollTop = position.top;
+  deadlineDisclosure.sync();
   calendarViewport?.refresh();
   calendarRelationships.update(tasks, selectedTaskId);
   document.querySelectorAll("[data-calendar-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.calendarView === calendarView)));
@@ -1349,7 +1434,7 @@ function renderCalendar({ autoScroll = false } = {}) {
 
 // Native labels remain sharp; lightweight CSS glass replaces live fur canvases.
 function setupButtonMaterial(root = document) {
-  const contentControls = ".sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.task-select,.task-section-heading";
+  const contentControls = ".sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.calendar-deadline-disclosure button,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.task-select,.task-section-heading";
   root.querySelectorAll("button, a.secondary-button, a.nav-open-button").forEach(button => {
     button.classList.toggle("glass-button", !button.matches(contentControls));
   });
@@ -1472,7 +1557,10 @@ function applyView(name, preserveDrawer = false) {
   const requested = name === "today" ? "home" : name;
   const next = els.views.find((view) => view.id === `view-${requested}`) || document.querySelector("#view-calendar");
   const normalized = next.id.replace("view-", "");
-  if (normalized !== "calendar") calendarTaskPreview.close({ immediate: true, restoreFocus: false });
+  if (normalized !== "calendar") {
+    calendarTaskPreview.close({ immediate: true, restoreFocus: false });
+    deadlineDisclosure.close({ immediate: true, restoreFocus: false });
+  }
   document.body.dataset.view = normalized;
   els.views.forEach((view) => view.classList.toggle("active", view === next));
   els.navItems.forEach((item) => { const active = item.dataset.view === normalized; item.classList.toggle("active", active); active ? item.setAttribute("aria-current", "page") : item.removeAttribute("aria-current"); });
@@ -2181,9 +2269,8 @@ document.addEventListener("click", (event) => {
   const calendarClick = deadlinePinAtClick(event);
   const deadlineGroup = calendarClick.closest("#planner-calendar [data-timed-deadline-group]");
   if (deadlineGroup) {
-    const group = calendarDates.timedDeadlineGroups(tasks, deadlineGroup.dataset.deadlineDate)
-      .find(item => item.key === deadlineGroup.dataset.timedDeadlineGroup);
-    if (group) calendarTaskPreview.openDeadlineGroup(group, deadlineGroup);
+    const minute = event.detail ? calendarClick.closest("[data-deadline-minute]")?.dataset.deadlineMinute : null;
+    deadlineDisclosure.toggle(deadlineGroup, minute);
     return;
   }
   const calendarItem = calendarClick.closest("#planner-calendar [data-select-task]");
@@ -2503,6 +2590,7 @@ document.addEventListener("keydown", (event) => {
   if (calendarDrag?.started) cancelCalendarDrag({ announce: true });
   else if (document.body.classList.contains("task-panel-open")) setTaskPanel(false);
   else if (document.body.classList.contains("sidebar-open")) setSidebar(false);
+  else if (deadlineDisclosure.isOpen) { event.preventDefault(); deadlineDisclosure.close(); }
   else if (document.body.dataset.view === "calendar" && expandedWorkStack) {
     const stack = workStackControl();
     if (stack) {
@@ -2514,10 +2602,26 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
+let observedWorkWidth = 0, workWidthTimer = null;
+const workWidthObserver = window.ResizeObserver && new ResizeObserver(() => {
+  const width = els.calendar.clientWidth;
+  if (width === observedWorkWidth) return;
+  observedWorkWidth = width;
+  clearTimeout(workWidthTimer);
+  // Let an animating sidebar or deadline tray finish changing the available
+  // width before replacing work controls and restoring focus.
+  workWidthTimer = setTimeout(refreshWorkLanesOnResize, 120);
+});
+workWidthObserver?.observe(els.calendar);
+document.addEventListener("close", event => {
+  if (event.target.matches?.("dialog")) refreshWorkLanesOnResize();
+}, true);
 window.addEventListener("resize", () => {
-  if (document.body.dataset.view !== "calendar" || !expandedWorkStack) return;
-  const stack = workStackControl();
-  if (stack) sizeWorkStackDisclosure(stack);
+  if (!workWidthObserver) refreshWorkLanesOnResize();
+  else if (expandedWorkStack && document.body.dataset.view === "calendar") {
+    const stack = workStackControl();
+    if (stack) sizeWorkStackDisclosure(stack);
+  }
 });
 window.addEventListener("hashchange", () => { if (location.hash === "#planner-sidebar") setSidebar(true); });
 document.querySelector("#calendar-previous").addEventListener("click", () => selectDate(Model.shiftView(calendarView, selectedDate, -1)));
@@ -2863,9 +2967,10 @@ store.subscribe(({ reason }) => {
   if (reason === "context") taskPages.clear();
   if (reason === "context") window.DuckExpansionMotion?.settleWithin();
   if (["context", "error"].includes(reason)) window.DuckTaskCompletion?.cancel({ flush: false });
-  if (reason === "context") { taskListDrag?.cancel(); cancelCalendarDrag(); clearTemplateDrag(); hideToast(); calendarTaskPreview.close({ immediate: true, restoreFocus: false }); expandedDeadlineDates.clear(); expandedWorkStack = ""; }
+  if (reason === "context") { taskListDrag?.cancel(); cancelCalendarDrag(); clearTemplateDrag(); hideToast(); calendarTaskPreview.close({ immediate: true, restoreFocus: false }); deadlineDisclosure.close({ immediate: true, restoreFocus: false }); expandedDeadlineDates.clear(); expandedWorkStack = ""; }
   const owner = store.user?.id || "local";
   if (owner !== renderedPlannerOwner) {
+    deadlineDisclosure.close({ immediate: true, restoreFocus: false });
     relationshipNavigation += 1; relationshipOverview = null; selectedTaskId = null;
     expandedWorkStack = "";
     if (calendarView === "overview") calendarView = "month";

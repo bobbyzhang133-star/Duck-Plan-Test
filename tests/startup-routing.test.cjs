@@ -19,6 +19,7 @@ test("Calendar is the default while explicit section links and the Dashboard rem
   } };
   let route;
   let previewsClosed = 0;
+  let disclosuresClosed = 0;
   const workspace = { scrollTop: 420, scrollLeft: 30, scrollTo({ top, left }) { this.scrollTop = top; this.scrollLeft = left; } };
   const context = vm.createContext({
     document, workspace, els: { views, navItems: [], pageTitle: {}, pageEyebrow: {} },
@@ -28,6 +29,7 @@ test("Calendar is the default while explicit section links and the Dashboard rem
     updatePrimaryAction() {},
     viewTransitions: { cancel() {} },
     calendarTaskPreview: { close(options) { assert.equal(options.immediate, true); assert.equal(options.restoreFocus, false); previewsClosed += 1; } },
+    deadlineDisclosure: { close(options) { assert.equal(options.immediate, true); assert.equal(options.restoreFocus, false); disclosuresClosed += 1; } },
   });
   vm.runInContext(`${applyView}\n${setView}`, context);
   for (const name of ["", "unknown", "broken[route"]) {
@@ -49,6 +51,7 @@ test("Calendar is the default while explicit section links and the Dashboard rem
   vm.runInContext('setView("today")', context);
   assert.equal(document.body.dataset.view, "home", "Existing Today deep links remain compatible");
   assert.equal(previewsClosed, 7, "Leaving Calendar dismisses its preview without moving focus to an old launcher");
+  assert.equal(disclosuresClosed, 7, "Leaving Calendar closes its deadline list without moving focus to an old launcher");
 });
 
 test("initial markup, brand link and installed-app launch all point to Calendar", () => {

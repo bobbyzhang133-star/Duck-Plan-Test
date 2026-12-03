@@ -42,10 +42,12 @@ test("calendar task selection preserves popup launchers, scroll and focus across
 
 test("template calendar drops use the target heading or time slot without changing the selected day", () => {
   const source = fs.readFileSync("landing/app.js", "utf8");
-  const renderTimeline = source.match(/^function renderTimeline\(dates\) \{[\s\S]*?^\}/m)?.[0];
+  const renderTimeline = source.match(/^function renderTimeline\(.*\) \{[\s\S]*?^\}/m)?.[0];
+  const workLaneCapacity = source.match(/^function workLaneCapacity\(.*\) \{[\s\S]*?^\}/m)?.[0];
   const dropHandler = source.match(/^document\.addEventListener\("drop", \(event\) => \{[\s\S]*?^\}\);/m)?.[0];
   const placement = source.match(/^function templateCalendarPlacement\(event, template\) \{[\s\S]*?^\}/m)?.[0];
   assert.ok(renderTimeline);
+  assert.ok(workLaneCapacity);
   assert.ok(dropHandler);
   assert.ok(placement);
   let onDrop;
@@ -73,7 +75,7 @@ test("template calendar drops use the target heading or time slot without changi
       handleTemplateDrop(event, options) { scheduled = options; },
     },
   });
-  vm.runInContext(renderTimeline, context);
+  vm.runInContext([workLaneCapacity, renderTimeline].join("\n"), context);
   vm.runInContext(placement, context);
   vm.runInContext(dropHandler, context);
   const html = vm.runInContext('renderTimeline(["2026-11-09", "2026-11-12"])', context);
