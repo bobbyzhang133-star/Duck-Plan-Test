@@ -74,8 +74,8 @@ body:has(#calendar-tutorial[open]) :is([data-duck-state], .welcome-duck, .duck-c
 .tutorial-duck[data-pose=reach] { --sprite-x: 33.3333%; --sprite-y: 100%; }
 .tutorial-duck[data-pose=sit] { --sprite-x: 66.6667%; --sprite-y: 100%; }
 .tutorial-duck[data-pose=celebrate] { --sprite-x: 100%; --sprite-y: 100%; }
-#calendar-tutorial[open] .tutorial-duck[data-pose=wave]::after { animation: tutorial-wave .65s ease-in-out 2; transform-origin: 50% 88%; }
-#calendar-tutorial[open] .tutorial-duck[data-pose=celebrate]::after { animation: tutorial-celebrate .44s ease-out; }
+#calendar-tutorial[open][data-mascot-motion=on] .tutorial-duck[data-pose=wave]::after { animation: tutorial-wave .65s ease-in-out 2; transform-origin: 50% 88%; }
+#calendar-tutorial[open][data-mascot-motion=on] .tutorial-duck[data-pose=celebrate]::after { animation: tutorial-celebrate .44s ease-out; }
 @keyframes tutorial-wave { 30% { transform: rotate(7deg); } 65% { transform: rotate(-4deg); } }
 @keyframes tutorial-celebrate { 40% { transform: translateY(-9px) rotate(5deg); } }
 
@@ -266,9 +266,9 @@ body:has(#calendar-tutorial[open]) :is([data-duck-state], .welcome-duck, .duck-c
 .tutorial-demo-map li span { line-height: 1.35; }
 .tutorial-demo-map i { display: inline-block; margin-right: 5px; }
 @media (prefers-reduced-motion: no-preference) {
-  .tutorial-demo-map.is-playing li:nth-child(1) { animation: tutorial-example-cue 460ms 180ms both; }
-  .tutorial-demo-map.is-playing li:nth-child(2) { animation: tutorial-example-cue 460ms 610ms both; }
-  .tutorial-demo-map.is-playing li:nth-child(3) { animation: tutorial-example-cue 460ms 1050ms both; }
+  #calendar-tutorial[data-mascot-motion=on] .tutorial-demo-map.is-playing li:nth-child(1) { animation: tutorial-example-cue 460ms 180ms both; }
+  #calendar-tutorial[data-mascot-motion=on] .tutorial-demo-map.is-playing li:nth-child(2) { animation: tutorial-example-cue 460ms 610ms both; }
+  #calendar-tutorial[data-mascot-motion=on] .tutorial-demo-map.is-playing li:nth-child(3) { animation: tutorial-example-cue 460ms 1050ms both; }
   @keyframes tutorial-example-cue {
     0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
     50% { box-shadow: inset 0 0 0 2px currentColor; }

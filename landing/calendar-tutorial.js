@@ -7,7 +7,9 @@
 
   const model = window.DuckPlannerModel;
   const motion = window.DuckPopupMotion;
+  const motionControl = document.querySelector("#mascot-motion");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const mascotMotionAllowed = () => !reduced.matches && motionControl?.checked !== false;
   const stage = dialog.querySelector(".tutorial-stage");
   const duck = dialog.querySelector(".tutorial-duck");
   const heading = dialog.querySelector("#tutorial-step-title");
@@ -81,10 +83,12 @@
     return `<button type="button" class="${primary ? "primary-button" : "secondary-button"}" data-tutorial-action="${action}">${text}</button>`;
   }
 
-  function cancelPerformance() {
+  function cancelPerformance({ keepTarget = false } = {}) {
     clearTimeout(showTimer);
-    demoTarget?.classList.remove("tutorial-demo-target");
-    demoTarget = null;
+    if (!keepTarget) {
+      demoTarget?.classList.remove("tutorial-demo-target");
+      demoTarget = null;
+    }
     animation?.cancel();
     propAnimation?.cancel();
     animation = propAnimation = null;
@@ -99,10 +103,16 @@
     duck.dataset.expression = expressions[pose];
   }
 
+  function syncMascotMotion() {
+    const allowed = mascotMotionAllowed();
+    dialog.dataset.mascotMotion = allowed ? "on" : "off";
+    if (!allowed) cancelPerformance({ keepTarget: true });
+  }
+
   function perform(from, to, pose, prop = "", path = null) {
     cancelPerformance();
     setPose(pose);
-    if (!from || !to || reduced.matches || !duck.animate) return;
+    if (!from || !to || !mascotMotionAllowed() || !duck.animate) return;
     const art = duck.getBoundingClientRect(), start = from.getBoundingClientRect(), end = to.getBoundingClientRect();
     const left = art.left + art.width / 2, top = art.top + art.height / 2;
     const origin = [start.left + start.width / 2 - left, start.top + start.height / 2 - top];
@@ -331,6 +341,7 @@
     task = freshTask();
     draft = null;
     anchor = motion?.capture(launcher, false);
+    syncMascotMotion();
     render();
     dialog.showModal();
     launcher.setAttribute("aria-expanded", "true");
@@ -378,7 +389,7 @@
     perform(origin, target, step === 2 ? "carry" : "reach", task.title);
     demoTarget = target;
     demoTarget?.classList.add("tutorial-demo-target");
-    showTimer = setTimeout(() => demoTarget?.classList.remove("tutorial-demo-target"), reduced.matches ? 650 : 1550);
+    showTimer = setTimeout(() => demoTarget?.classList.remove("tutorial-demo-target"), mascotMotionAllowed() ? 1550 : 650);
   }
 
   function showConnection() {
@@ -526,7 +537,8 @@
   window.addEventListener("resize", fitViewport);
   window.visualViewport?.addEventListener("resize", fitViewport);
   window.visualViewport?.addEventListener("scroll", fitViewport);
-  reduced.addEventListener?.("change", cancelPerformance);
+  motionControl?.addEventListener("change", syncMascotMotion);
+  reduced.addEventListener?.("change", syncMascotMotion);
   window.addEventListener("pagehide", () => close({ immediate: true }));
   window.addEventListener("duckplan:planner-owner-change", () => close({ immediate: true }));
 })();
