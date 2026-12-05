@@ -31,10 +31,22 @@
     ["See your assignments", "After connecting, imported assignments appear in DuckPlan. These assignments are examples.", "celebrate"],
   ];
   const demos = [
-    ["Create work from a calendar slot", "Choose an empty Calendar slot to open Add task with work time filled in.", "point", "demo-slot"],
-    ["Add a deadline from a work block", "Open the work block and choose Add due date to set when the assignment is due.", "reach", "demo-work"],
-    ["Find an existing deadline", "Select a work block for an assignment that already has a deadline. DuckPlan shows their connection. If the deadline is offscreen, choose Show due date.", "walk", "demo-due"],
-    ["Schedule work from a deadline", "Open the deadline and choose Add work time, or drag the deadline to a work slot.", "carry", "demo-slot"],
+    {
+      title: "Create work from a calendar slot", pose: "point",
+      steps: [["Empty Calendar slot", "Choose 3:00 PM", "work"], ["Add task", "Name the assignment"], ["Work time", "Starts at 3:00 PM", "work"]],
+    },
+    {
+      title: "Add a deadline from a work block", pose: "reach",
+      steps: [["Work block", "Open the assignment", "work"], ["Add due date", "Choose a date and time"], ["Deadline", "Due at 7:00 PM", "due"]],
+    },
+    {
+      title: "Find an existing deadline", pose: "walk",
+      steps: [["Work block", "Select it to see the connection", "work"], ["Show due date", "Choose this when the deadline is offscreen"], ["Deadline", "DuckPlan brings it into view", "due"]],
+    },
+    {
+      title: "Schedule work from a deadline", pose: "carry", prop: "Practice task",
+      steps: [["Deadline", "Open the assignment", "due"], ["Add work time", "Choose a time or drag the deadline to a slot"], ["Work block", "Scheduled at 3:00 PM", "work"]],
+    },
   ];
   const expressions = {
     stand: "reassuring",
@@ -76,6 +88,7 @@
     animation?.cancel();
     propAnimation?.cancel();
     animation = propAnimation = null;
+    stage.querySelector(".tutorial-demo-map")?.classList.remove("is-playing");
     dialog.querySelector(".tutorial-prop")?.remove();
     duck.style.removeProperty("z-index");
     delete duck.dataset.facing;
@@ -98,19 +111,22 @@
     const length = path?.getTotalLength();
     const bounds = path?.ownerSVGElement.getBoundingClientRect();
     const move = (x, y, angle = 0) => `translate(${x}px,${y}px) rotate(${angle}deg)`;
-    const trip = length > 1 ? [0, .25, .5, .75, 1].map((point, index) => {
+    const trip = length > 1 ? [0, .2, .4, .6, .8, 1].map((point, index) => {
       const position = path.getPointAtLength(point * length);
-      return { transform: move(bounds.left + position.x - left, bounds.top + position.y - top - art.height * .35 - (index % 2) * 5) };
+      return { transform: move(bounds.left + position.x - left, bounds.top + position.y - top - art.height * .35 - (index % 2) * 4), offset: .17 + index * .132 };
     }) : [
-      { transform: move(...origin, -8) },
-      { transform: move(origin[0] + (nearTarget - origin[0]) * .24, origin[1] + (dest[1] - origin[1]) * .24 - 6, 6) },
-      { transform: move(origin[0] + (nearTarget - origin[0]) * .55, origin[1] + (dest[1] - origin[1]) * .55, -4) },
-      { transform: move(origin[0] + (nearTarget - origin[0]) * .77, origin[1] + (dest[1] - origin[1]) * .77 - 5, 4) },
-      { transform: move(nearTarget, dest[1]) },
+      { transform: move(...origin, -5), offset: .17 },
+      { transform: move(...origin), offset: .28 },
+      { transform: move(origin[0] + (nearTarget - origin[0]) * .24, origin[1] + (dest[1] - origin[1]) * .24 - 6, 5), offset: .4 },
+      { transform: move(origin[0] + (nearTarget - origin[0]) * .55, origin[1] + (dest[1] - origin[1]) * .55, -4), offset: .54 },
+      { transform: move(origin[0] + (nearTarget - origin[0]) * .77, origin[1] + (dest[1] - origin[1]) * .77 - 5, 4), offset: .65 },
+      { transform: move(nearTarget, dest[1]), offset: .78 },
+      { transform: move(nearTarget, dest[1]), offset: .85 },
     ];
     duck.dataset.facing = dest[0] < origin[0] ? "left" : "right";
     duck.style.zIndex = "5";
-    animation = duck.animate([{ transform: move(0, 0) }, ...trip, { transform: move(0, 0) }], { duration: 1280, easing: "ease-in-out" });
+    const timing = { duration: 1500, easing: "linear" };
+    animation = duck.animate([{ transform: move(0, 0), easing: "ease-out" }, ...trip, { transform: move(0, 0) }], timing);
     if (prop) {
       const chip = document.createElement("span");
       chip.className = `tutorial-prop ${pose === "reach" ? "tutorial-prop-due" : ""}`;
@@ -122,10 +138,12 @@
       chip.style.top = `${start.top + start.height / 2 - frame.top}px`;
       propAnimation = chip.animate([
         { opacity: 0, transform: move(0, 3, -7) },
-        { opacity: 1, transform: move(0, 0), offset: .21 },
-        { opacity: 1, transform: move(dest[0] - origin[0], dest[1] - origin[1]), offset: .79 },
+        { opacity: 0, transform: move(0, 0), offset: .17 },
+        { opacity: 1, transform: move(0, 0), offset: .28 },
+        { opacity: 1, transform: move(dest[0] - origin[0], dest[1] - origin[1]), offset: .78 },
+        { opacity: 0, transform: move(dest[0] - origin[0], dest[1] - origin[1]), offset: .85 },
         { opacity: 0, transform: move(dest[0] - origin[0], dest[1] - origin[1]) },
-      ], { duration: 1100, easing: "ease-in-out" });
+      ], timing);
       propAnimation.finished.then(() => chip.remove(), () => {});
     }
     animation.finished.then(() => {
@@ -192,27 +210,28 @@
   }
 
   function alternativesMarkup() {
-    const explanation = demos[demoIndex];
+    const demo = demos[demoIndex];
+    const choices = demos.map(({ title }, index) =>
+      `<button type="button" class="secondary-button" data-tutorial-action="demo-${index}" aria-controls="tutorial-example" aria-pressed="${index === demoIndex}">${title}</button>`).join("");
     return `<div class="tutorial-alternatives">
-      <div class="tutorial-demo-choices">${demos.map((item, index) => button(item[0], `demo-${index}`)).join("")}</div>
-      <div class="tutorial-demo-board" aria-label="Scheduling example">
-        <p class="tutorial-demo-summary">${explanation ? explanation[1] : "Choose a demonstration to play it."}</p>
-        <div class="tutorial-demo-map">
-          <span class="tutorial-work" data-example="demo-work">Work block</span>
-          <span data-example="demo-slot">Calendar slot</span>
-          <span class="tutorial-due" data-example="demo-due"><i aria-hidden="true"></i> Deadline</span>
-        </div>
+      <div class="tutorial-demo-choices">${choices}</div>
+      <div class="tutorial-demo-board" id="tutorial-example">
+        ${demo ? `<ol class="tutorial-demo-map" role="list" aria-label="${demo.title}">${demo.steps.map(([label, detail, kind = ""]) =>
+          `<li class="${kind ? `tutorial-${kind}` : ""}"><strong>${kind === "due" ? '<i aria-hidden="true"></i>' : ""}${label}</strong><span>${detail}</span></li>`).join("")}</ol>`
+          : "<p>Choose a demonstration to play it.</p>"}
       </div>
     </div>`;
   }
 
   function axisMarkup() {
     return `<div class="tutorial-axis">
-      <section data-example="axis-source" class="tutorial-axis-card"><h3>School calendar</h3><span>Calendar subscription</span>${step >= 1 ? "<span class='tutorial-example-link'>Sample iCal link</span>" : ""}</section>
-      <section data-example="axis-target" class="tutorial-axis-card"><h3>DuckPlan · Axis</h3><span>Private Axis calendar link</span>
-        <div class="tutorial-example-link">${step >= 1 ? "Sample link pasted" : "Subscription link goes here"}</div>
-        ${step === 1 ? "<span class='tutorial-axis-connect'>Connect Axis</span>" : ""}
-        ${step >= 2 ? "<div class='tutorial-imports'><strong>Example assignments</strong><span>Read chapter 4</span><span>Submit lab notes</span></div>" : ""}
+      <section class="tutorial-axis-card"><h3>School calendar</h3><span>Calendar subscription</span>
+        <span class="tutorial-example-link${step === 0 ? " tutorial-demo-target" : ""}" data-example="axis-source">Sample iCal link</span>
+      </section>
+      <section class="tutorial-axis-card"><h3>DuckPlan Settings · Axis</h3>
+        ${step < 2 ? `<span>Private Axis calendar link</span><div class="tutorial-example-link" data-example="axis-target">${step === 1 ? "Sample iCal link pasted" : "Subscription link goes here"}</div>` : ""}
+        ${step === 1 ? "<span class='tutorial-axis-connect tutorial-demo-target'>Connect Axis</span>" : ""}
+        ${step === 2 ? "<div class='tutorial-imports tutorial-demo-target'><strong>Example assignments</strong><span>Read chapter 4</span><span>Submit lab notes</span></div>" : ""}
       </section>
     </div>`;
   }
@@ -359,7 +378,7 @@
     perform(origin, target, step === 2 ? "carry" : "reach", task.title);
     demoTarget = target;
     demoTarget?.classList.add("tutorial-demo-target");
-    showTimer = setTimeout(() => demoTarget?.classList.remove("tutorial-demo-target"), reduced.matches ? 650 : 1300);
+    showTimer = setTimeout(() => demoTarget?.classList.remove("tutorial-demo-target"), reduced.matches ? 650 : 1550);
   }
 
   function showConnection() {
@@ -374,18 +393,17 @@
   }
 
   function showDemo(index) {
-    if (!demos[index]) return;
+    const demo = demos[index];
+    if (!demo) return;
     demoIndex = index;
     render();
     const chosen = stage.querySelector(`[data-tutorial-action="demo-${index}"]`);
     chosen.focus({ preventScroll: true });
-    chosen.setAttribute("aria-current", "true");
-    const [, , pose, target] = demos[index];
-    const from = stage.querySelector(index === 3 ? "[data-example=demo-due]" : "[data-example=demo-work]");
-    const to = stage.querySelector(`[data-example="${target}"]`);
-    perform(from === to ? chosen : from, to, pose, index === 3 ? "Practice task" : "");
-    demoTarget = to;
-    to.classList.add("tutorial-demo-target");
+    const beats = stage.querySelectorAll(".tutorial-demo-map li");
+    perform(beats[0], beats[2], demo.pose, demo.prop);
+    beats[0].parentElement.classList.add("is-playing");
+    demoTarget = beats[2];
+    demoTarget.classList.add("tutorial-demo-target");
   }
 
   launcher.addEventListener("click", open);
