@@ -9,7 +9,6 @@
   const motion = window.DuckPopupMotion;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stage = dialog.querySelector(".tutorial-stage");
-  const coach = dialog.querySelector(".tutorial-coach");
   const duck = dialog.querySelector(".tutorial-duck");
   const heading = dialog.querySelector("#tutorial-step-title");
   const instruction = dialog.querySelector("#tutorial-instruction");
@@ -37,6 +36,16 @@
     ["Find an existing deadline", "Select a work block for an assignment that already has a deadline. DuckPlan shows their connection. If the deadline is offscreen, choose Show due date.", "walk", "demo-due"],
     ["Schedule work from a deadline", "Open the deadline and choose Add work time, or drag the deadline to a work slot.", "carry", "demo-slot"],
   ];
+  const expressions = {
+    stand: "reassuring",
+    wave: "welcoming",
+    walk: "curious",
+    point: "attentive",
+    carry: "focused",
+    reach: "determined",
+    sit: "patient",
+    celebrate: "pleased",
+  };
   const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
   const day = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
 
@@ -74,7 +83,7 @@
 
   function setPose(pose) {
     duck.dataset.pose = pose;
-    coach.dataset.pose = pose;
+    duck.dataset.expression = expressions[pose];
   }
 
   function perform(from, to, pose, prop = "", path = null) {
@@ -217,7 +226,7 @@
     heading.textContent = current?.[0] || "Welcome to DuckPlan";
     instruction.textContent = current?.[1] || "I’ll show you how to plan an assignment. Practice changes are temporary.";
     progress.textContent = current ? `${step + 1} of ${(lesson === "calendar" ? steps : axisSteps).length}` : "";
-    setPose(current?.[2] || "wave");
+    setPose(editor ? "sit" : current?.[2] || "wave");
     if (!current) {
       stage.innerHTML = `<div class="tutorial-choices">
         <div><h3>Calendar &amp; Task Planning</h3><p>Add an assignment, schedule work, and move its deadline.</p>${button("Start Calendar lesson", "calendar", true)}</div>
@@ -341,6 +350,7 @@
     else if (step === 4) task.due = time;
     else return;
     go(step + 1);
+    setPose("celebrate");
   }
 
   function showDrag() {
@@ -399,10 +409,17 @@
     else if (action === "show-link") showConnection();
     else if (action.startsWith("demo-")) showDemo(Number(action.slice(5)));
   });
+  stage.addEventListener("invalid", event => {
+    if (editor && event.target.form?.matches(".tutorial-form")) setPose("stand");
+  }, true);
   stage.addEventListener("input", event => {
     if (!editor || !Object.hasOwn(draft, event.target.name)) return;
     draft[event.target.name] = event.target.value;
-    if (event.target.value.trim()) stage.querySelector(".tutorial-error").hidden = true;
+    const { title, date, due } = event.target.form.elements;
+    if (title.value.trim() && date.validity.valid && due.validity.valid) {
+      stage.querySelector(".tutorial-error").hidden = true;
+      setPose("sit");
+    }
   });
   stage.addEventListener("submit", event => {
     if (!event.target.matches(".tutorial-form")) return;
@@ -413,6 +430,7 @@
       const error = event.target.querySelector(".tutorial-error");
       error.textContent = "Enter a task name, date, and time.";
       error.hidden = false;
+      setPose("stand");
       if (!title) event.target.elements.title.focus();
       return;
     }
@@ -422,10 +440,16 @@
   });
 
   function resetDrag() {
-    drag?.origin.classList.remove("tutorial-dragging");
-    drag?.target?.classList.remove("tutorial-drop-target");
-    drag?.ghost?.remove();
+    const gesture = drag;
     drag = null;
+    gesture?.origin.classList.remove("tutorial-dragging");
+    gesture?.target?.classList.remove("tutorial-drop-target");
+    gesture?.ghost?.remove();
+    return gesture;
+  }
+
+  function cancelDragGesture() {
+    if (resetDrag()?.ghost) setPose(steps[step][2]);
   }
 
   stage.addEventListener("pointerdown", event => {
@@ -439,6 +463,7 @@
     if (drag?.id !== event.pointerId) return;
     if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
     if (!drag.ghost) {
+      setPose(drag.origin.dataset.dragKind === "work" ? "carry" : "reach");
       drag.origin.classList.add("tutorial-dragging");
       drag.ghost = document.createElement("span");
       drag.ghost.className = `tutorial-drag-ghost tutorial-${drag.origin.dataset.dragKind}`;
@@ -453,12 +478,13 @@
   });
   stage.addEventListener("pointerup", event => {
     if (drag?.id !== event.pointerId) return;
-    const time = drag.target?.dataset.time;
-    resetDrag();
+    const gesture = resetDrag();
+    const time = gesture.target?.dataset.time;
     if (time) chooseSlot(time);
+    else if (gesture.ghost) setPose("stand");
   });
-  stage.addEventListener("pointercancel", resetDrag);
-  stage.addEventListener("lostpointercapture", resetDrag);
+  stage.addEventListener("pointercancel", cancelDragGesture);
+  stage.addEventListener("lostpointercapture", cancelDragGesture);
 
   function layoutForKeyboard() {
     const viewport = window.visualViewport;
@@ -474,7 +500,7 @@
   function fitViewport() {
     if (!dialog.open) return;
     cancelPerformance();
-    resetDrag();
+    cancelDragGesture();
     layoutForKeyboard();
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(refreshLine);
