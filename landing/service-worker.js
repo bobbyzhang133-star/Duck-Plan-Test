@@ -1,4 +1,4 @@
-const CACHE_VERSION = "duckplan-app-original-duck-tutorial-review-v239";
+const CACHE_VERSION = "duckplan-app-original-duck-tutorial-review-v240";
 const APP_SHELL = [
   "./",
   "./index.html",

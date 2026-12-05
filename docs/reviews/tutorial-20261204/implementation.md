@@ -26,3 +26,11 @@ One signed-in dark 390×844 browser case used actual DuckPlan backend route code
 Physical Safari, real mobile keyboard, installed PWA, native app runtime and production signed-in mode were not run for this change.
 
 Final reference revisit: Scratch Getting Started loaded, opened the thumbnail chooser and advanced to the next in-editor card after the connector revision. The last revision passed line/diamond alignment at all five working-tree viewports and at 390×844 and 1280×900 on the exact TEST source. SVG placement matched the practice timeline and the endpoint landed on the diamond vertex. The signed-in fixture also exited the tutorial automatically when its actual account signed out.
+
+## Mascot correction requested December 5
+
+The user asked to broaden the tutorial duck’s neck and make the body visibly larger than its head. The previous generated sheet referenced the approved profile art but did not preserve the approved full-body proportions. ImageGen redrew all eight cells using the approved full-body front art as the shape reference, the v11 head as the face reference, and the first tutorial sheet for pose ordering. The revised body has a broad neck that flares gradually into a larger rounded belly, a clean resting chest and smaller orange webbed feet. The deployed brand art and shared app mascot are separate source assets.
+
+Asset prompt: redraw the eight tutorial sprites with a compact head, broad continuous neck and a round torso about 150–165% as wide as the head apart from raised wings. Match the approved full-body front outline and v11 face. Keep the same poses, grids and colors, and output transparent artwork without text or props.
+
+Mascot revision verification: Chromium loaded the versioned atlas (HTTP 200) and displayed the wave and carry poses at 320×568, 390×844, 844×390 dark, 835×1112 and 1280×900. The transparent sprite measured 640×320 and contained all eight cells. In the front-standing frame, the torso is about 40% wider than the head. The original full-body reference is `docs/profile-mascots-20261121/approved-poses.png`.
