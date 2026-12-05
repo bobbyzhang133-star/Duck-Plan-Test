@@ -2981,6 +2981,7 @@ store.subscribe(({ reason }) => {
     taskListDrag?.cancel();
     clearTemplateDrag();
     plannerOwnerVersion += 1;
+    window.dispatchEvent(new Event("duckplan:planner-owner-change"));
     accountStateVersion += 1;
     shownRecoveryCode = null;
     accountMode = store.user ? null : "sign-in";

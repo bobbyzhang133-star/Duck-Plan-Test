@@ -36,6 +36,7 @@
     <title>DuckPlan | Tasks and time together</title>
     <link rel="stylesheet" href="./account-connections.css?v=github-signin-20261124" />
     <link rel="stylesheet" href="./account-entry.css?v=github-signin-20261124" />
+    <link rel="stylesheet" href="./calendar-tutorial.css?v=4" />
   </head>
   <body class="motion-preview">
     <a class="skip-link" href="#main-content">Skip to planner</a>
@@ -123,7 +124,7 @@
                 <div class="calendar-toolbar-primary">
                   <button type="button" class="secondary-button compact-button calendar-today-button" id="calendar-today" data-button-icon="calendar">Today</button>
                   <div class="calendar-stepper" aria-label="Move calendar"><button type="button" id="calendar-previous" aria-label="Previous period">‹</button><button type="button" id="calendar-next" aria-label="Next period">›</button></div>
-                  <div class="calendar-title-copy"><h2 id="calendar-heading">Calendar</h2><p class="calendar-range" id="calendar-range"></p></div>
+                  <div class="calendar-title-copy"><div class="calendar-tutorial-title"><h2 id="calendar-heading">Calendar</h2><button class="secondary-button" id="calendar-tutorial-launcher" type="button" aria-haspopup="dialog" aria-controls="calendar-tutorial" aria-expanded="false">Tutorial</button></div><p class="calendar-range" id="calendar-range"></p></div>
                 </div>
                 <div class="calendar-toolbar-actions"><button class="secondary-button task-panel-toggle" type="button" id="toggle-task-panel" aria-controls="daily-task-panel" aria-expanded="false">Tasks</button>
                   <button class="primary-button phone-calendar-add" type="button" id="phone-add-task" aria-label="Add task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
@@ -418,6 +419,14 @@
         </div>
       </dialog>
     </form></dialog>
+    <dialog id="calendar-tutorial" aria-labelledby="tutorial-step-title" aria-describedby="tutorial-instruction">
+      <div class="tutorial-header"><strong>Tutorial</strong><output id="tutorial-progress" aria-live="polite"></output><button class="secondary-button" type="button" data-tutorial-action="exit">Exit</button></div>
+      <div class="tutorial-scroll">
+        <div class="tutorial-coach"><span class="tutorial-duck" aria-hidden="true"></span><div><h2 id="tutorial-step-title" tabindex="-1"></h2><p id="tutorial-instruction" aria-live="polite"></p></div></div>
+        <div class="tutorial-stage"></div>
+      </div>
+      <div class="tutorial-actions"></div>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-message"></span><button type="button" id="toast-action" hidden></button></div>
     <aside class="completion-note" id="completion-note" role="status" aria-live="polite" hidden><div class="completion-note-duck" data-duck-state="celebrating" aria-hidden="true"></div><div><strong>Today’s plan is complete!</strong><p id="completion-note-copy"></p></div><button type="button" id="dismiss-celebration" aria-label="Dismiss celebration">×</button></aside>
     <div class="completion-effects" id="completion-effects" aria-hidden="true"></div>
@@ -469,12 +478,13 @@
     <script src="./task-date-picker.js?v=combined-deadline-timing-20261130"></script>
     <script src="./alert-offset-picker.js?v=alerts-follow-through-20261130"></script>
     <script src="./alert-time-picker.js?v=editor-follow-20261130"></script>
-    <script src="./app.js?v=calendar-chat-check-20261202"></script>
+    <script src="./app.js?v=tutorial-review-20261205"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=calendar-stacks-deadlines-20261201"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
     <script src="./planner-presentation.js?v=calendar-stacks-deadlines-20261201"></script>
     <script src="./duck-interactions.js?v=bulk-overdue-20261124"></script>
     <script src="./planner-clarity.js?v=repeat-work"></script>
+    <script src="./calendar-tutorial.js?v=4"></script>
   </body>
 </html>
