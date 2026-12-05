@@ -64,7 +64,7 @@ body:has(#calendar-tutorial[open]) :is([data-duck-state], .welcome-duck, .duck-c
   position: absolute;
   inset: 0;
   content: "";
-  background: url("./assets/duckplan-tutorial-poses.webp?v=3") var(--sprite-x, 0%) var(--sprite-y, 0%) / 400% 200% no-repeat;
+  background: url("./assets/duckplan-tutorial-poses.webp?v=4") var(--sprite-x, 0%) var(--sprite-y, 0%) / 400% 200% no-repeat;
 }
 .tutorial-duck[data-facing=left]::after { scale: -1 1; }
 .tutorial-duck[data-pose=wave] { --sprite-x: 33.3333%; }

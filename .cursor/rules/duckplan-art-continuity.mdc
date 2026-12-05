@@ -1,0 +1,13 @@
+---
+description: Keep approved DuckPlan artwork consistent across poses, expressions, and variants
+alwaysApply: true
+---
+
+# DuckPlan Art Continuity
+
+- Before making a variant, open the original approved artwork and the approved version for the intended angle or pose. Record the asset path or reviewed commit. Use an intermediate draft only to locate the requested change.
+- Carry unchanged artwork forward from the approved source. Reuse its layers or composite the approved pixels when possible. Make the smallest edit that expresses the requested emotion or movement.
+- For Sigma, compare against the v11 face master, the [approved full-body poses](../../docs/profile-mascots-20261121/approved-poses.png), and the corresponding approved drawing for each tutorial pose. Keep the broad neck, rounded body, outline weight, orange feet, and face proportions.
+- Use the established brows, pupils, and lids for expression and gaze. Keep the pupil and lid visually connected, with clean endings. Move the gaze within the eye design and preserve the separate eyebrow. Closed eyes use the established simple curved stroke.
+- Reuse each approved bill outline and its plain orange interior. Carry the bill with the head under the pose's transformation. Eye and brow changes leave the bill untouched. Use a separately approved bill drawing when a requested angle or motion needs one.
+- Compare each finished variant against the approved original at matching scale and in the rendered app. Inspect the silhouette, eyes, bill, and line details for partial marks or new strokes. Where a feature was carried forward as pixels, verify its preservation before approval.
