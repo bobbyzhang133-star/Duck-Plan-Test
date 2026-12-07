@@ -4,6 +4,38 @@ const Library = require("../landing/planner-library.js");
 
 const template = Object.freeze({ id: "template-1", title: "Weekly reading", classId: "class-1", durationMinutes: 35, priority: "High", notes: "Read chapters 1–2", reminderChoice: "60" });
 
+test("OCS resources remain available without classes and stay separate from editable class links", () => {
+  const listeners = new Map();
+  const target = { innerHTML: "", contains: () => false, querySelector: () => null };
+  const document = {
+    querySelector: selector => selector === "#class-library" ? target : null,
+    addEventListener: (name, listener) => listeners.set(name, listener),
+    removeEventListener: name => listeners.delete(name),
+  };
+  let classes = [];
+  const store = {
+    mode: "local",
+    listClasses: () => classes,
+    listItems: () => [],
+    listTemplates: () => [],
+    listResources: ({ classId } = {}) => classId === "class-1"
+      ? [{ id: "saved-link", title: "Saved class handout", url: "https://example.com/handout" }]
+      : [],
+  };
+  const library = Library.create({ store, document });
+  const selectResources = () => listeners.get("click")({ target: { closest: () => ({ dataset: { libraryTab: "resources" } }) } });
+  assert.doesNotMatch(target.innerHTML, /OCS Learning Site/);
+  selectResources();
+  assert.match(target.innerHTML, /OCS Learning Site/);
+  assert.match(target.innerHTML, /href="https:\/\/ocs-learning-site\.ocs-learning\.workers\.dev\/bc-calculus" target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(target.innerHTML, /data-library-action="(?:new|edit|delete)-resource"/);
+  classes = [{ id: "class-1", name: "Math" }];
+  library.render();
+  assert.match(target.innerHTML, /OCS Learning Site[\s\S]*Class resources[\s\S]*Saved class handout/);
+  assert.equal([...target.innerHTML.matchAll(/data-library-action="edit-resource"/g)].length, 1);
+  library.destroy();
+});
+
 test("each template use creates an independent unscheduled assignment without changing the template", () => {
   let sequence = 0;
   const makeId = () => `new-task-${++sequence}`;

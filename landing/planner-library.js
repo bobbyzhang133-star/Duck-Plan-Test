@@ -10,6 +10,24 @@
   const REMINDERS = ["default", "off", "15", "60", "1440"];
   const REMINDER_LABELS = { default: "Use Settings default", off: "No reminder", "15": "15 minutes before", "60": "1 hour before", "1440": "1 day before" };
 
+  const OCS_ORIGIN = "https://ocs-learning-site.ocs-learning.workers.dev";
+  const OCS_LINKS = [
+    ["/", "Browse all OCS courses"],
+    ["/ap-psychology", "AP Psychology"],
+    ["/bc-calculus", "BC Calculus"],
+    ["/sat", "SAT"],
+  ];
+
+  function ocsResources() {
+    return `<section class="library-ocs" aria-labelledby="library-ocs-heading">
+      <div class="library-subheading"><h3 id="library-ocs-heading">OCS Learning Site</h3></div>
+      <p class="library-ocs-note" id="library-ocs-navigation">OCS links open in a new tab.</p>
+      <ul class="library-resource-list library-ocs-links">${OCS_LINKS.map(([path, title]) => `<li>
+        <a class="library-ocs-link" href="${OCS_ORIGIN}${path}" target="_blank" rel="noopener noreferrer" data-library-focus="class:ocs:${path}" aria-describedby="library-ocs-navigation">${title}<span class="library-external" aria-hidden="true">↗</span></a>
+      </li>`).join("")}</ul>
+    </section>`;
+  }
+
   function invalid(field, message) {
     const error = new Error(message);
     error.field = field;
@@ -343,8 +361,9 @@
       let content = '<p class="library-empty">Create a class to keep its assignments and resources together.</p>';
       if (selected && selectedTab === "assignments") {
         content = `<div class="library-subheading"><h3>Assignments</h3>${button("new-class-task", selected.id, "Add assignment", { primary: true, context: "class" })}</div>${classTasks.length ? `<ul class="library-assignment-list">${classTasks.map(item => `<li><button type="button" class="library-assignment-link ${item.completed ? "is-complete" : ""}" data-library-action="open-task" data-library-id="${escapeHtml(item.id)}" data-library-focus="class:task:${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><span>${item.completed ? "Completed" : item.dueDate ? `Due ${escapeHtml(item.dueDate)}` : "No deadline"}${item.durationMinutes ? ` · ${Number(item.durationMinutes)} min` : ""}</span></button></li>`).join("")}</ul>` : '<p class="library-empty">No assignments in this class yet.</p>'}<div class="library-subheading"><h3>Reusable templates</h3>${button("new-template", selected.id, "New template", { context: "class" })}</div>${templateCards(classTemplates, "class")}`;
-      } else if (selected && selectedTab === "resources") {
-        content = `<div class="library-subheading"><h3>Class resources</h3>${button("new-resource", selected.id, "Add resource", { primary: true, context: "class" })}</div>${resourceCards(classResources)}`;
+      } else if (selectedTab === "resources") {
+        content = ocsResources();
+        if (selected) content += `<div class="library-subheading"><h3>Class resources</h3>${button("new-resource", selected.id, "Add resource", { primary: true, context: "class" })}</div>${resourceCards(classResources)}`;
       } else if (selected) {
         const incomplete = classTasks.filter(item => !item.completed).length;
         content = `<h3 class="library-overview-name">${escapeHtml(selected.name)}</h3><dl class="library-overview">${selected.teacher ? `<div><dt>Teacher</dt><dd>${escapeHtml(selected.teacher)}</dd></div>` : ""}${selected.period ? `<div><dt>Period</dt><dd>${escapeHtml(selected.period)}</dd></div>` : ""}<div><dt>Open assignments</dt><dd>${incomplete}</dd></div><div><dt>Completed assignments</dt><dd>${classTasks.length - incomplete}</dd></div><div><dt>Saved templates</dt><dd>${classTemplates.length}</dd></div><div><dt>Resources</dt><dd>${classResources.length}</dd></div></dl>${selected.archived ? '<p class="library-footnote">This class is archived.</p>' : ""}`;
