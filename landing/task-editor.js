@@ -36,12 +36,21 @@
     setText("task-alert-summary", alertSummary || "No alerts");
     const repeat = fields.workRepeatPreset?.value ? fields.workRepeatPreset.selectedOptions[0]?.label : "";
     const repeatSummary = document.getElementById("task-work-repeat-summary");
+    const clearWork = document.querySelector("[data-clear-work-time]");
+    const clearWasFocused = clearWork && document.activeElement === clearWork;
+    if (clearWork) clearWork.hidden = !(date || time || endDate || endTime);
+    if (clearWasFocused && clearWork.hidden) document.querySelector("#task-more-options > summary")?.focus({ preventScroll: true });
     if (repeatSummary) repeatSummary.hidden = !repeat;
     setText("task-work-repeat-summary", repeat ? `Repeats · ${repeat}` : "");
     const more = document.getElementById("task-more-summary");
-    const parts = [fields.classId.value && taskClass, fields.priority.value !== "Medium" && `${fields.priority.value} priority`,
+    const deviceAlertStorage = document.getElementById("task-alert-storage-help");
+    const parts = [deviceAlertStorage && !deviceAlertStorage.hidden && alertCount && "Device-only alerts",
+      fields.workRepeatPreset?.disabled && "Repeat unavailable",
+      fields.classId.value && taskClass, fields.priority.value !== "Medium" && `${fields.priority.value} priority`,
       alertCount > 1 ? `${alertCount} alerts` : alertSummary,
-      fields.actualMinutes.value !== "" && `${fields.actualMinutes.value} min logged`, !date && repeat].filter(Boolean);
+      fields.actualMinutes.value !== "" && `${fields.actualMinutes.value} min logged`, !date && repeat,
+      fields.notes?.value.trim() && "Notes", fields.reminderChoice?.value !== undefined && fields.reminderChoice.value !== "default" && "Deadline reminder",
+      (fields.importance?.value || (fields.urgency?.value && fields.urgency.value !== "auto")) && "Matrix settings"].filter(Boolean);
     if (more) {
       more.hidden = !parts.length;
       setText("task-more-summary", parts.join(" · "));
