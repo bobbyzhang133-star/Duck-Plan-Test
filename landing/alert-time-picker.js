@@ -148,7 +148,9 @@
     const lead = node("button", "alert-lead-trigger");
     lead.type = "button";
     lead.hidden = true;
-    lead.dataset.buttonIcon = input.closest("[data-alert-channel]")?.dataset.alertChannel === "notification" ? "mail" : "bell";
+    if (!input.closest(".work-alert-main")) {
+      lead.dataset.buttonIcon = input.closest("[data-alert-channel]")?.dataset.alertChannel === "notification" ? "mail" : "bell";
+    }
     const leadValue = node("span", "alert-lead-value");
     leadValue.id = `alert-lead-value-${input.id}`;
     const caret = icon("m6 9 6 6 6-6");

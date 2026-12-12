@@ -81,9 +81,6 @@
 .motion-preview .task-modal .editor-summary-copy { display: block; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 400; }
 .motion-preview .task-modal .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; margin-top: 8px; }
 .motion-preview .task-modal .schedule-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; margin-top: 0; }
-.motion-preview .task-modal .work-end-row > .work-endpoint-fields {
-  border-block-start: 1px solid var(--task-timing-divider);
-}
 .motion-preview .task-modal .task-editor-timing {
   --task-timing-radius: 10px;
   margin-top: 16px;
@@ -180,7 +177,6 @@
 }
 .motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 0; }
 .motion-preview .task-modal .timing-field-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0; }
-.motion-preview .task-modal .timing-field-row { background: var(--task-editor-field); }
 .motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; background: transparent; box-shadow: none; }
 .motion-preview .task-modal .work-endpoint-fields input { height: 44px; min-height: 44px; padding-inline: 4px; background: transparent; font-size: 16px; }
 .motion-preview .task-modal .work-endpoint-fields input::-webkit-date-and-time-value { text-align: left; }
@@ -191,7 +187,7 @@
 }
 .motion-preview .task-modal .timing-field-value,
 .motion-preview .task-modal .work-endpoint-fields label:has(input[data-work-presented="false"])::before {
-  text-decoration: underline dotted color-mix(in srgb,var(--ink-deep) 42%,transparent);
+  text-decoration: underline color-mix(in srgb,var(--ink-deep) 65%,transparent);
   text-underline-offset: 3px;
 }
 .motion-preview .task-modal .work-endpoint-fields label > .timing-field-value {
@@ -218,7 +214,9 @@
 .motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger):is(:active,.interaction-pressed) .timing-field-value {
   background: color-mix(in srgb,var(--task-editor-field) 86%,var(--ink-deep));
 }
-.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger)[aria-invalid="true"] .timing-field-value { outline: 1px solid #be6551; }
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger)[aria-invalid="true"] .timing-field-value {
+  outline: 1px solid #be6551; text-decoration-color: #be6551;
+}
 .motion-preview .task-modal .task-date-control { display: grid; align-content: start; gap: 3px; min-width: 0; }
 .motion-preview .task-modal .task-date-caption { color: var(--ink-deep); font-size: 12px; }
 .motion-preview .task-modal .task-date-trigger {
@@ -606,20 +604,22 @@
   color: var(--ink); box-shadow: none;
 }
 .motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger) {
-  --alert-control-fill: var(--task-editor-field);
+  --alert-control-fill: var(--accent-soft);
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
   min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px;
   background: var(--alert-control-fill); color: var(--ink-deep); text-align: start; font-size: 16px; line-height: 20px;
-  box-shadow: var(--task-timing-shadow); overflow-wrap: anywhere;
+  box-shadow: none; overflow-wrap: anywhere;
 }
 .motion-preview .task-modal .alert-timing-icon {
   flex: 0 0 18px; width: 18px; height: 18px;
   fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
 .motion-preview .task-modal .alert-lead-trigger {
-  --alert-control-fill: color-mix(in srgb,var(--task-editor-field) 87%,var(--alert-field-tone));
-  margin-block-start: 6px;
   font-weight: 600;
+}
+.motion-preview .task-modal :is(.alert-time-value,.alert-lead-value) {
+  text-decoration: underline color-mix(in srgb,var(--ink-deep) 65%,transparent);
+  text-underline-offset: 3px;
 }
 .motion-preview .task-modal .alert-lead-value { flex: 1 1 auto; min-inline-size: 0; }
 .motion-preview .task-modal .alert-lead-caret { transition: transform 160ms ease; }
@@ -634,8 +634,10 @@
   background: color-mix(in srgb,var(--alert-control-fill) 86%,var(--ink-deep));
 }
 .motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):disabled {
-  background: color-mix(in srgb,var(--task-editor-field) 40%,var(--accent-soft));
   color: var(--muted); box-shadow: none;
+}
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):disabled :is(.alert-time-value,.alert-lead-value) {
+  text-decoration: none;
 }
 .motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):focus-visible { outline: 2px solid var(--task-timing-focus); outline-offset: -2px; }
 .motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger)[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #be6551; }
@@ -657,7 +659,33 @@
 .motion-preview .task-modal .editor-alerts .work-extra-alert-heading button:is(:active,.interaction-pressed) {
   background: color-mix(in srgb,var(--task-editor-field) 84%,var(--ink-deep));
 }
-.motion-preview .task-modal #task-alarm-options .work-alert-toggle { min-height: 32px; margin-bottom: 4px; font-size: 14px; }
+.motion-preview .task-modal .work-alert-main {
+  display: grid; grid-template-columns: 20px minmax(0,1fr) 48px; align-items: center; gap: 4px 6px;
+}
+.motion-preview .task-modal .work-alert-main > .editor-row-icon { grid-area: 1 / 1; }
+.motion-preview .task-modal .work-alert-main > :is(.alert-time-trigger,.alert-lead-trigger) {
+  grid-area: 1 / 2; padding-inline: 4px; font-size: 14px;
+}
+.motion-preview .task-modal .work-alert-main > :is(.alert-time-wheel,.alert-lead-panel) { grid-column: 1 / -1; }
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle {
+  grid-area: 1 / 3; min-height: 44px; margin: 0; justify-content: center; cursor: pointer;
+}
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle input {
+  appearance: none; position: relative; flex: 0 0 40px; width: 40px; height: 24px; min-height: 24px;
+  border: 0; border-radius: 12px; background: color-mix(in srgb,var(--ink-deep) 25%,var(--accent-soft));
+  cursor: inherit; transition: background-color 160ms ease;
+}
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle input::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: white; transition: transform 160ms ease;
+}
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle input:checked { background: var(--accent-strong,var(--accent)); }
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle input:checked::before { transform: translateX(16px); }
+.motion-preview .task-modal #task-alarm-options .work-alert-toggle input:focus-visible { outline: 2px solid var(--task-timing-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-preview .task-modal #task-alarm-options .work-alert-toggle input { transition: none; }
+  .motion-preview .task-modal #task-alarm-options .work-alert-toggle input::before { transition: none; }
+}
 .motion-preview .task-modal .work-alert-link { gap: 6px; margin-top: 6px; }
 .motion-preview .task-modal .work-alert-link button { min-height: 32px; margin-inline-start: auto; padding: 4px 10px; border: 0; border-radius: 18px; font-size: 12px; }
 .motion-preview .task-modal #task-alarm-options .work-extra-alert { padding: 10px 0 4px; }

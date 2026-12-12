@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="./calendar-date-clarity.css?v=317" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=ocs-work-study" />
     <link rel="stylesheet" href="./calendar-relationships.css?v=228" />
-    <link rel="stylesheet" href="./task-editor.css?v=323" />
+    <link rel="stylesheet" href="./task-editor.css?v=324" />
     <link rel="stylesheet" href="./alert-offset-picker.css?v=254" />
     <link rel="stylesheet" href="./task-list-categories.css?v=294" />
     <link rel="stylesheet" href="./planner-actions.css?v=notification-mail-20261202" />
@@ -344,25 +344,39 @@
           <button type="button" class="text-link work-clear-button" data-clear-due-date>Remove due date</button>
         </fieldset>
       </details>
-      <details id="task-more-options">
-        <summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span class="editor-summary-label"><span>More options</span><span class="editor-summary-copy" id="task-more-summary" hidden></span></span></summary>
-        <div id="task-more-fields">
-      <div id="task-repeat-optional"></div>
-      <button type="button" class="text-link work-clear-button" data-clear-work-time hidden>Clear work time</button>
       <details class="editor-alerts" id="task-alarm-options"><summary role="button"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8Zm4 11h4"/></svg><span class="editor-summary-label"><span class="sr-only">Alerts</span><span class="editor-summary-copy" id="task-alert-summary"></span></span></summary>
-        <fieldset class="form-section" data-alert-channel="alarm"><legend class="sr-only" id="task-alarm-legend">Ringing alarm</legend><label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" checked /><span aria-hidden="true" data-button-icon="bell"></span><span>Ringing alarm</span></label><p id="task-alarm-help">Rings in the iPhone app only.</p><label><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label><div class="work-alert-link"><small id="alarm-link-status">At work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet" hidden>Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
+        <fieldset class="form-section" data-alert-channel="alarm"><legend class="sr-only" id="task-alarm-legend">Ringing alarm</legend>
+          <div class="work-alert-main">
+            <svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 1M4 5l3-2m10 0 3 2M7 19l-2 2m12-2 2 2"/></svg>
+            <label class="sr-only"><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label>
+            <label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" role="switch" checked /><span class="sr-only">Ringing alarm</span></label>
+          </div>
+          <p id="task-alarm-help">Rings in the iPhone app only.</p>
+          <div class="work-alert-link"><small id="alarm-link-status">At work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet" hidden>Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
           <div class="work-extra-alerts" data-extra-alerts="alarm"></div>
-          <button type="button" class="text-link add-work-alert" data-add-alert="alarm">Add another alarm</button>
+          <button type="button" class="text-link add-work-alert" data-add-alert="alarm">Add alarm</button>
         </fieldset>
         <hr class="work-alert-divider" aria-hidden="true" />
-        <fieldset class="form-section" data-alert-channel="notification"><legend class="sr-only">Normal notification</legend><label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" checked /><span aria-hidden="true" data-button-icon="mail"></span><span>Normal notification</span></label><p id="task-notification-help">While DuckPlan is open.</p><label>Notification date and time<input name="notificationAt" type="datetime-local" aria-describedby="task-notification-help notification-link-status" /></label><div class="work-alert-link"><small id="notification-link-status">At alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="mail" data-button-tone="quiet" hidden>Use alarm time</button></div>
+        <fieldset class="form-section" data-alert-channel="notification"><legend class="sr-only">Normal notification</legend>
+          <div class="work-alert-main">
+            <svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <label class="sr-only"><span>Notification date and time</span><input name="notificationAt" type="datetime-local" aria-describedby="task-notification-help notification-link-status" /></label>
+            <label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" role="switch" checked /><span class="sr-only">Normal notification</span></label>
+          </div>
+          <p id="task-notification-help">While DuckPlan is open.</p>
+          <div class="work-alert-link"><small id="notification-link-status">At alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="mail" data-button-tone="quiet" hidden>Use alarm time</button></div>
           <div class="work-extra-alerts" data-extra-alerts="notification"></div>
-          <button type="button" class="text-link add-work-alert" data-add-alert="notification">Add another notification</button>
+          <button type="button" class="text-link add-work-alert" data-add-alert="notification">Add notification</button>
         </fieldset>
         <p id="task-alert-offset-help" class="work-alert-note" hidden>Before-work alerts need a server update.</p>
         <p id="task-extra-alert-help" class="work-alert-note" role="status" hidden></p>
         <p id="task-alert-time-help" class="work-alert-note"></p><p id="task-alert-storage-help" class="work-alert-note" hidden>Alert settings save on this device only.</p>
       </details>
+      <details id="task-more-options">
+        <summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span class="editor-summary-label"><span>More options</span><span class="editor-summary-copy" id="task-more-summary" hidden></span></span></summary>
+        <div id="task-more-fields">
+      <div id="task-repeat-optional"></div>
+      <button type="button" class="text-link work-clear-button" data-clear-work-time hidden>Clear work time</button>
       <details class="plain-disclosure task-extra-options" id="task-detail-options"><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="editor-summary-label"><span class="sr-only">Class &amp; priority</span><span class="editor-summary-copy" id="task-detail-summary"></span></span></summary><div class="form-grid"><label>Class<select name="classId"></select></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Deadline reminder<select name="reminderChoice">
             <option value="default">Default</option>
             <option value="off">No reminder</option>
@@ -494,19 +508,19 @@
     <script src="./scroll-wheel.js?v=1"></script>
     <script src="./task-timing-panel.js?v=297"></script>
     <script src="./work-time-wheel.js?v=252"></script>
-    <script src="./work-repeat-editor.js?v=323"></script>
+    <script src="./work-repeat-editor.js?v=324"></script>
     <script src="./task-date-calendar.js?v=1"></script>
     <script src="./task-date-picker.js?v=combined-deadline-timing-20261130"></script>
     <script src="./alert-offset-picker.js?v=252"></script>
-    <script src="./alert-time-picker.js?v=252"></script>
+    <script src="./alert-time-picker.js?v=324"></script>
     <script src="./account-ocs-link.js?v=1"></script>
-    <script src="./app.js?v=323"></script>
+    <script src="./app.js?v=324"></script>
     <script src="./account-entry.js?v=interactive-account-opening"></script>
-    <script src="./task-editor.js?v=323"></script>
+    <script src="./task-editor.js?v=324"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
     <script src="./planner-presentation.js?v=316"></script>
     <script src="./duck-interactions.js?v=233"></script>
-    <script src="./planner-clarity.js?v=323"></script>
+    <script src="./planner-clarity.js?v=324"></script>
     <script src="./calendar-tutorial.js?v=317"></script>
   </body>
 </html>

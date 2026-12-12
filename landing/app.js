@@ -2692,8 +2692,6 @@ function updateAdditionalAlertControls() {
     if (count) counts.push(`${count} ${channel}${count === 1 ? "" : "s"}`);
   }
   const summary = document.querySelector("#task-alert-summary");
-  summary.dataset.alertCount = String(additionalAlertDraft.alarm.length + additionalAlertDraft.notification.length
-    + Number(taskAlertPreferences.alarm.enabled) + Number(taskAlertPreferences.notification.enabled));
   if (additionalAlertDraft.alarm.length || additionalAlertDraft.notification.length) {
     summary.dataset.additionalAlertSummary = counts.join(" · ");
     summary.textContent = summary.dataset.additionalAlertSummary;
@@ -3712,7 +3710,6 @@ els.form.addEventListener("submit", async (event) => {
   } catch (error) {
     document.querySelector("#task-alarm-save-error").textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-alarm-options"), true);
-    window.DuckExpansionMotion.setExpanded(document.querySelector("#task-more-options"), true);
     const field = document.getElementById(error.field) || els.form.elements[error.field];
     field?.setAttribute("aria-invalid", "true");
     const picker = field && window.DuckAlertTimePicker;
