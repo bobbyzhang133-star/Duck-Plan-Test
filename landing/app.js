@@ -94,6 +94,7 @@ let selectedTaskId = null;
 let relationshipOverview = null;
 let relationshipNavigation = 0;
 let calendarZoom = null;
+let calendarPeriodTarget = null;
 let editingTaskId = null;
 let pendingTaskDraft = null;
 let taskLayout = "list";
@@ -1745,46 +1746,58 @@ function renderRelationshipOverview() {
   const due = Model.deadlineAt(task);
   return `<section class="calendar-relationship-overview"><h3>${safeText(task.title)}</h3><p>Work → Due · ${safeText(formatShortDate(context.workDate))} – ${safeText(formatShortDate(task.dueDate))}</p><div class="relationship-endpoints">${endpoint("work", context.workDate, Model.isAllDayWork(work) ? "All day" : formatTime(start.time))}${endpoint("deadline", task.dueDate, due ? formatTime(due.slice(11)) : "Time unavailable")}</div><div class="relationship-months">${mini}</div></section>`;
 }
-function animateCalendarZoom(update, direction = "out") {
+function animateCalendarZoom(update, direction = "out", { period = false } = {}) {
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   calendarZoom?.cancel();
+  if (!period) calendarPeriodTarget = null;
   if (motion.matches || document.hidden) { update(); return; }
 
   const animateLive = () => {
     if (!update() || !els.calendar.animate) return;
     const scale = direction === "in" ? .975 : 1.025;
-    const animation = els.calendar.animate([{ opacity: .78, transform: `scale(${scale})` }, { opacity: 1, transform: "scale(1)" }], {
-      duration: window.DuckMotion.duration.popupOpen,
-      easing: window.DuckMotion.easing,
-    });
-    const active = { cancel: () => { animation.cancel(); cleanup(); } };
+    const from = period
+      ? { opacity: .65, transform: `translateX(${direction === "next" ? 24 : -24}px)` }
+      : { opacity: .78, transform: `scale(${scale})` };
+    const tasksPanel = document.querySelector("#calendar-tasks-panel:not([hidden])");
+    const targets = period
+      ? [els.calendar, els.calendarRange, els.phoneWeekStrip, phonePlannerQuery.matches ? els.phoneTaskSummaryCopy : tasksPanel]
+      : [els.calendar];
+    const animations = targets.filter(node => node?.animate && node.getClientRects().length)
+      .map(node => node.animate([from, { opacity: 1, transform: "none" }], {
+        duration: window.DuckMotion.duration.popupOpen,
+        easing: window.DuckMotion.easing,
+      }));
+    const active = { cancel: () => { animations.forEach(animation => animation.cancel()); cleanup(); } };
     const cleanup = () => {
       motion.removeEventListener("change", active.cancel);
       if (calendarZoom === active) calendarZoom = null;
     };
     calendarZoom = active;
     motion.addEventListener("change", active.cancel, { once: true });
-    animation.finished.then(cleanup, cleanup);
+    Promise.allSettled(animations.map(animation => animation.finished)).then(cleanup);
   };
   if (!document.startViewTransition || root.dataset.pageTransition) { animateLive(); return; }
 
-  root.dataset.calendarZoom = direction;
+  const effect = period ? "calendarSlide" : "calendarZoom";
+  root.dataset[effect] = direction;
   let transition;
   try { transition = document.startViewTransition(() => { update(); }); }
-  catch { delete root.dataset.calendarZoom; animateLive(); return; }
+  catch { delete root.dataset[effect]; animateLive(); return; }
   const controller = new AbortController();
   const active = { cancel: () => { transition.skipTransition(); cleanup(); } };
   const cleanup = () => {
     controller.abort();
     if (calendarZoom !== active) return;
     calendarZoom = null;
-    delete root.dataset.calendarZoom;
+    delete root.dataset[effect];
   };
   calendarZoom = active;
   const options = { once: true, capture: true, signal: controller.signal };
-  document.addEventListener("pointerdown", active.cancel, options);
-  document.addEventListener("keydown", active.cancel, options);
+  if (!period) {
+    document.addEventListener("pointerdown", active.cancel, options);
+    document.addEventListener("keydown", active.cancel, options);
+  }
   window.addEventListener("resize", active.cancel, options);
   motion.addEventListener("change", active.cancel, options);
   transition.ready.catch(() => {});
@@ -2213,6 +2226,7 @@ function applyView(name, preserveDrawer = false) {
   if (document.body.dataset.view !== normalized) taskLibrary?.closeStudy({ immediate: true, restoreFocus: false });
   if (document.body.dataset.view === "link-google" && normalized !== "link-google") clearGoogleLink();
   if (normalized !== "calendar") {
+    calendarPeriodTarget = null;
     calendarZoom?.cancel();
     calendarTaskPreview.close({ immediate: true, restoreFocus: false });
     deadlineDisclosure.close({ immediate: true, restoreFocus: false });
@@ -2339,7 +2353,9 @@ function showToast(message, { actionLabel = "", onAction = null, duration = 2600
   els.toast.classList.add("show");
   toastTimer = setTimeout(hideToast, duration);
 }
-function selectDate(date, { autoScroll = true } = {}) {
+function selectDate(date, { autoScroll = true, period = false } = {}) {
+  calendarPeriodTarget = null;
+  if (!period && document.documentElement.dataset.calendarSlide) calendarZoom?.cancel();
   relationshipNavigation += 1;
   relationshipOverview = null;
   if (date !== selectedDate) expandedWorkStack = "";
@@ -2350,8 +2366,22 @@ function selectDate(date, { autoScroll = true } = {}) {
   selectedTaskId = null;
   calendarFocusSlot = { date, time: calendarFocusSlot.time };
   renderDailyPlan();
-  renderCalendar({ autoScroll });
+  renderCalendar({ autoScroll, immediateScroll: period });
   requestAnimationFrame(() => setupButtonMaterial());
+}
+
+function navigateCalendarPeriod(direction) {
+  const from = calendarPeriodTarget?.date ?? selectedDate;
+  const target = { date: Model.shiftView(calendarView, from, direction) };
+  const owner = plannerOwnerVersion;
+  calendarPeriodTarget = target;
+  animateCalendarZoom(() => {
+    if (calendarPeriodTarget !== target) return false;
+    calendarPeriodTarget = null;
+    if (document.body.dataset.view !== "calendar" || owner !== plannerOwnerVersion) return false;
+    selectDate(target.date, { period: true });
+    return true;
+  }, direction > 0 ? "next" : "previous", { period: true });
 }
 
 function selectCalendarTab(control) {
@@ -2662,6 +2692,8 @@ function updateAdditionalAlertControls() {
     if (count) counts.push(`${count} ${channel}${count === 1 ? "" : "s"}`);
   }
   const summary = document.querySelector("#task-alert-summary");
+  summary.dataset.alertCount = String(additionalAlertDraft.alarm.length + additionalAlertDraft.notification.length
+    + Number(taskAlertPreferences.alarm.enabled) + Number(taskAlertPreferences.notification.enabled));
   if (additionalAlertDraft.alarm.length || additionalAlertDraft.notification.length) {
     summary.dataset.additionalAlertSummary = counts.join(" · ");
     summary.textContent = summary.dataset.additionalAlertSummary;
@@ -2804,6 +2836,7 @@ function renderTaskAlertFields() {
   timeHelp.hidden = store.mode === "cloud" && store.supportsTaskDetails && !current?.taskDetailsDeviceOnly;
   timeHelp.textContent = timeHelp.hidden ? "" : "Saved on this device.";
   updateAdditionalAlertControls();
+  window.DuckTaskEditorSummary?.refresh();
 }
 function validateEditedTaskAlerts(task) {
   const prefs = window.DuckWorkAlerts.normalize(task.workAlerts);
@@ -2900,12 +2933,17 @@ els.form.addEventListener("click", event => {
   renderTaskAlertFields();
 });
 function openModal(prefill = {}) {
+  const expandQuick = prefill.expandQuick === true;
+  const previousForm = expandQuick ? els.form.getBoundingClientRect() : null;
+  const previousFill = expandQuick ? getComputedStyle(els.form).backgroundColor : null;
   cancelModalFocus();
-  calendarTaskPreview.close({ immediate: true, restoreFocus: false });
-  viewTransitions.settle();
-  const source = prefill.source || (document.activeElement?.matches("button,[role='button'],a")
-    ? document.activeElement : document.querySelector("#open-task-modal"));
-  modalAnchor = DuckPopupMotion.capture(source);
+  if (!expandQuick) {
+    calendarTaskPreview.close({ immediate: true, restoreFocus: false });
+    viewTransitions.settle();
+    const source = prefill.source || (document.activeElement?.matches("button,[role='button'],a")
+      ? document.activeElement : document.querySelector("#open-task-modal"));
+    modalAnchor = DuckPopupMotion.capture(source);
+  }
   modalClosing = false;
   tutorialTaskEditor = prefill.tutorial ?? null;
   els.modal.toggleAttribute("data-tutorial-editor", Boolean(tutorialTaskEditor));
@@ -2913,8 +2951,10 @@ function openModal(prefill = {}) {
   editingTaskId = prefill.id || null;
   const { id: ignoredDraftId, ...draft } = prefill.draft || {};
   pendingTaskDraft = editingTaskId ? null : draft;
+  if (expandQuick && !tutorialTaskEditor) pendingTaskDraft.id = ignoredDraftId;
   els.form.reset();
   els.modal.toggleAttribute("data-quick-entry", prefill.quick === true);
+  document.querySelector("#task-quick-full").hidden = !prefill.quick || Boolean(tutorialTaskEditor);
   document.querySelector("#task-form-error").hidden = true;
   document.querySelector("#task-alarm-save-error").textContent = "";
   const editorVersion = ++taskAlertEditorVersion;
@@ -2971,16 +3011,28 @@ function openModal(prefill = {}) {
     taskAlertHydrationError = error;
     reportError(error);
   }) : Promise.resolve();
-  document.querySelector("#task-alarm-options").open = false;
-  // Set this before synchronous reduced-motion focus measures the form; the
-  // clarity observer applies the same state after the dialog opens.
   window.DuckExpansionMotion?.settleWithin(els.modal);
-  document.querySelector("#task-detail-options").open = Boolean(editingTaskId);
-  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value);
-  document.querySelector("#task-deadline-options").open = Boolean(els.form.elements.dueDate.value);
+  for (const id of ["task-more-options", "task-alarm-options", "task-detail-options", "actual-time-options"]) {
+    const section = document.getElementById(id);
+    section.open = false;
+    section.querySelector("summary").setAttribute("aria-expanded", "false");
+  }
+  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value) && (Boolean(prefill.reschedule) || !editingTaskId);
+  document.querySelector("#task-deadline-options").open = Boolean(prefill.addDueDate && els.form.elements.dueDate.value);
   window.DuckTaskTimingPanel?.sync();
-  document.querySelector("#actual-time-options").open = Boolean(task && Number.isInteger(task.actualMinutes));
+  window.DuckTaskEditorSummary?.refresh();
   taskLibrary?.renderTaskResources(els.form.elements.classId.value);
+  if (expandQuick) {
+    const nextHeight = els.form.getBoundingClientRect().height;
+    els.form.elements.title.focus({ preventScroll: true });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.form.animate([
+        { height: `${previousForm.height}px`, backgroundColor: previousFill },
+        { height: `${nextHeight}px`, backgroundColor: getComputedStyle(els.form).backgroundColor },
+      ], { duration: window.DuckMotion.duration.control, easing: window.DuckMotion.easing });
+    }
+    return;
+  }
   DuckPopupMotion.mark(modalAnchor, "fields");
   const occurrence = (task || practiceEdit) && prefill.addDueDate && prefill.workDate ? Model.workForDate(values, prefill.workDate) : null;
   const workDate = occurrence && prefill.workDate;
@@ -3471,8 +3523,8 @@ window.addEventListener("hashchange", () => {
     setView(route);
   } else if (route === "planner-sidebar" && document.body.dataset.view !== "link-google") setSidebar(true);
 });
-document.querySelector("#calendar-previous").addEventListener("click", () => selectDate(Model.shiftView(calendarView, selectedDate, -1)));
-document.querySelector("#calendar-next").addEventListener("click", () => selectDate(Model.shiftView(calendarView, selectedDate, 1)));
+document.querySelector("#calendar-previous").addEventListener("click", () => navigateCalendarPeriod(-1));
+document.querySelector("#calendar-next").addEventListener("click", () => navigateCalendarPeriod(1));
 document.querySelector("#calendar-today").addEventListener("click", () => selectDate(nowKey()));
 const calendarSwipe = window.DuckCalendarSwipe?.create({
   roots: [els.calendar, els.phoneWeekStrip], getScroller: calendarScrollElement,
@@ -3481,7 +3533,7 @@ const calendarSwipe = window.DuckCalendarSwipe?.create({
   getContext: () => `${store.mode}:${store.user?.id || "local"}:${calendarView}:${selectedDate}:${phonePlannerQuery.matches}`,
   ignoreTarget: target => Boolean(target.closest("input,select,textarea,a,[contenteditable],.calendar-deadline-disclosure,[data-due-pointer-drag]")
     || (!phonePlannerQuery.matches && target.closest("[data-calendar-drag-task]"))),
-  navigate: direction => selectDate(Model.shiftView(calendarView, selectedDate, direction)),
+  navigate: navigateCalendarPeriod,
 });
 window.addEventListener("blur", () => calendarSwipe?.cancel());
 window.addEventListener("pagehide", () => calendarSwipe?.cancel());
@@ -3571,6 +3623,11 @@ els.calendar.addEventListener("keydown", (event) => {
   target.scrollIntoView({ block: "nearest", inline: "nearest" });
 });
 document.querySelector("#plan-selected-date").addEventListener("click", event => openModal({ source: event.currentTarget, quick: true }));
+document.querySelector("#task-quick-full").addEventListener("click", () => {
+  if (!els.modal.hasAttribute("data-quick-entry") || modalClosing || els.saveTask.disabled) return;
+  const { title, quickDescription } = els.form.elements;
+  openModal({ expandQuick: true, draft: { id: pendingTaskDraft.id, title: title.value, notes: quickDescription.value, classId: null } });
+});
 document.querySelector("#phone-add-task")?.addEventListener("click", event => openModal({ source: event.currentTarget }));
 document.querySelector("#open-task-modal").addEventListener("click", event => openPrimaryAction(event.currentTarget));
 document.querySelector("#close-task-modal").addEventListener("click", closeModal);
@@ -3625,7 +3682,9 @@ els.form.addEventListener("submit", async (event) => {
     if (store.supportsWorkRepeat !== false) workRange.workRepeat = repeat;
   }
   catch (error) {
-    window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
+    if (error.control?.name !== "scheduledDate" || !window.DuckTaskTimingPanel?.openForMissingField("scheduledDate")) {
+      window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
+    }
     if (workRepeatEditor.revealError?.(error)) return;
     const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     const target = window.DuckTaskDatePicker?.triggerFor(error.control?.name || error.field) || error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]
@@ -3653,6 +3712,7 @@ els.form.addEventListener("submit", async (event) => {
   } catch (error) {
     document.querySelector("#task-alarm-save-error").textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-alarm-options"), true);
+    window.DuckExpansionMotion.setExpanded(document.querySelector("#task-more-options"), true);
     const field = document.getElementById(error.field) || els.form.elements[error.field];
     field?.setAttribute("aria-invalid", "true");
     const picker = field && window.DuckAlertTimePicker;

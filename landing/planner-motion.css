@@ -542,3 +542,74 @@
   from { opacity: 0; transform: scale(var(--calendar-incoming-scale)); }
   to { opacity: 1; transform: scale(1); }
 }
+
+:root[data-calendar-slide] {
+  --period-exit: -100%;
+  --period-enter: 100%;
+  view-transition-name: none;
+}
+:root[data-calendar-slide="previous"] {
+  --period-exit: 100%;
+  --period-enter: -100%;
+}
+:root[data-calendar-slide] #planner-calendar { view-transition-name: duck-period-calendar; }
+:root[data-calendar-slide] #calendar-range { view-transition-name: duck-period-title; }
+:root[data-calendar-slide] #phone-week-strip:not([hidden]) { view-transition-name: duck-period-week; }
+:root[data-calendar-slide] #phone-task-summary-copy { view-transition-name: duck-period-phone-tasks; }
+:root[data-calendar-slide]::view-transition { pointer-events: none; }
+@media (min-width: 701px) {
+  :root[data-calendar-slide] #daily-task-panel:has(#calendar-tasks-panel:not([hidden])) { view-transition-name: duck-period-tasks; }
+}
+@media (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  :root[data-calendar-slide] #daily-task-panel { view-transition-name: none; }
+}
+::view-transition-image-pair(duck-period-calendar) { border-radius: 12px; }
+::view-transition-image-pair(duck-period-calendar),
+::view-transition-image-pair(duck-period-title),
+::view-transition-image-pair(duck-period-week),
+::view-transition-image-pair(duck-period-tasks),
+::view-transition-image-pair(duck-period-phone-tasks) { overflow: clip; }
+::view-transition-group(duck-period-calendar),
+::view-transition-group(duck-period-title),
+::view-transition-group(duck-period-week),
+::view-transition-group(duck-period-tasks),
+::view-transition-group(duck-period-phone-tasks) {
+  animation-duration: var(--motion-popupOpen,320ms);
+  animation-timing-function: var(--motion-ease,ease);
+}
+::view-transition-old(duck-period-calendar),
+::view-transition-old(duck-period-week),
+::view-transition-old(duck-period-tasks),
+::view-transition-old(duck-period-phone-tasks) {
+  mix-blend-mode: normal;
+  animation: duck-period-out var(--motion-popupOpen,320ms) var(--motion-ease,ease) both;
+}
+::view-transition-new(duck-period-calendar),
+::view-transition-new(duck-period-week),
+::view-transition-new(duck-period-tasks),
+::view-transition-new(duck-period-phone-tasks) {
+  mix-blend-mode: normal;
+  animation: duck-period-in var(--motion-popupOpen,320ms) var(--motion-ease,ease) both;
+}
+::view-transition-old(duck-period-title) {
+  mix-blend-mode: normal;
+  animation: duck-period-title-out var(--motion-popupOpen,320ms) var(--motion-ease,ease) both;
+}
+::view-transition-new(duck-period-title) {
+  mix-blend-mode: normal;
+  animation: duck-period-title-in var(--motion-popupOpen,320ms) var(--motion-ease,ease) both;
+}
+@keyframes duck-period-title-out {
+  50%, 100% { opacity: 0; transform: translateX(calc(var(--period-exit) * .12)); }
+}
+@keyframes duck-period-title-in {
+  0%, 50% { opacity: 0; transform: translateX(calc(var(--period-enter) * .12)); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes duck-period-out {
+  to { transform: translateX(var(--period-exit)); }
+}
+@keyframes duck-period-in {
+  from { transform: translateX(var(--period-enter)); }
+  to { transform: translateX(0); }
+}

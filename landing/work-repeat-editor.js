@@ -19,6 +19,9 @@
     const surface = dialog.querySelector("[data-popup-surface]");
     const heading = dialog.querySelector("h2");
     const launcher = form.querySelector('[data-repeat-field="workRepeatPreset"]');
+    const repeat = launcher.closest(".work-repeat");
+    const inline = form.querySelector("#task-repeat-inline");
+    const optional = form.querySelector("#task-repeat-optional");
     const presets = dialog.querySelector("#workRepeatPreset-drawer");
     const dismiss = dialog.querySelector("[data-repeat-dismiss]");
     const back = dialog.querySelector("[data-repeat-back]");
@@ -190,7 +193,10 @@
       clearError();
       render();
       launcher.setAttribute("aria-expanded", "false");
-      if (restoreFocus && modal.open && launcher.getClientRects().length) focus(launcher);
+      if (restoreFocus && modal.open) {
+        const section = launcher.closest("details");
+        focus(launcher.getClientRects().length ? launcher : section?.querySelector("summary"));
+      }
     }
     function closePopup({ apply = false, immediate = false } = {}) {
       const state = session;
@@ -261,6 +267,11 @@
       help.hidden = !mode.value && !mode.disabled;
       help.textContent = mode.disabled ? "Repeat requires an updated server."
         : "Completing the task ends the series. Alerts follow the first session or the dates you set.";
+      if (!session && inline && optional) {
+        const destination = mode.value && date.value ? inline : optional;
+        if (repeat.parentElement !== destination) destination.append(repeat);
+        window.DuckTaskEditorSummary?.refresh();
+      }
     }
 
     function startWeekday() {
@@ -351,6 +362,9 @@
       if (mode.value !== "custom") {
         for (const input of optionDays) input.checked = Number(input.value) === startWeekday();
       }
+    });
+    form.addEventListener("input", event => {
+      if (event.target === date && (mode.value || repeat.parentElement === inline)) render();
     });
     form.addEventListener("click", event => {
       const trigger = event.target.closest("[data-repeat-field]");
