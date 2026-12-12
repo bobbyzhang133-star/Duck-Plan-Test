@@ -1,14 +1,80 @@
 (function plannerLibraryFactory(root, factory) {
-  const api = factory();
+  const model = typeof module === "object" && module.exports ? require("./planner-model.js") : root?.DuckPlannerModel;
+  const api = factory(model);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DuckPlanLibrary = api;
-})(typeof window !== "undefined" ? window : globalThis, function buildPlannerLibrary() {
+})(typeof window !== "undefined" ? window : globalThis, function buildPlannerLibrary(model) {
   "use strict";
 
   const TEMPLATE_MIME = "application/x-duckplan-template";
   const PRIORITIES = ["High", "Medium", "Low"];
   const REMINDERS = ["default", "off", "15", "60", "1440"];
   const REMINDER_LABELS = { default: "Use Settings default", off: "No reminder", "15": "15 minutes before", "60": "1 hour before", "1440": "1 day before" };
+  const OCS_ORIGIN = "https://ocs-learning-site.ocs-learning.workers.dev";
+  const OCS_CATALOG = `${OCS_ORIGIN}/`;
+  const OCS_PREVIOUS_ORIGIN = "https://ocs-learning-site.michellejohndoe.chatgpt.site";
+  const OCS_COURSES = [
+    ["/rhetoric-style", "Rhetoric & Style"],
+    ["/spanish-3", "Spanish 3", "Spanish III", "Spanish III Honors", "Spanish 3 Honors"],
+    ["/ap-psychology", "AP Psychology", "AP Psych", "Advanced Placement Psychology"],
+    ["/bc-calculus", "BC Calculus", "Calculus BC", "AP Calculus BC", "AP BC Calculus"],
+    ["/grammar-composition", "Grammar & Composition"],
+    ["/analytical-reading", "Analytical Reading"],
+    ["/apes", "AP Environmental Science", "APES"],
+    ["/sat", "SAT"],
+    ["/american-ideology", "American Argumentation Ideology"],
+    ["/author-seminar", "Author Seminar"],
+  ];
+  const OCS_LINKS = [
+    ["/", "Browse all OCS courses"],
+    ["/ap-psychology", "AP Psychology"],
+    ["/bc-calculus", "BC Calculus"],
+    ["/sat", "SAT"],
+  ];
+
+  function normalizeCourseName(title) {
+    return String(title || "").normalize("NFKC").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function ocsClassStudy(className, savedResources) {
+    const links = new Map();
+    const linkedCourses = new Set();
+    for (const resource of savedResources) {
+      const safeUrl = safeResourceUrl(resource.url);
+      if (!safeUrl) continue;
+      const url = new URL(safeUrl);
+      if (url.origin !== OCS_ORIGIN && url.origin !== OCS_PREVIOUS_ORIGIN) continue;
+      const course = OCS_COURSES.find(([path]) => url.pathname === path || url.pathname.startsWith(`${path}/`));
+      if (!course) continue;
+      linkedCourses.add(course);
+      const href = `${OCS_ORIGIN}${url.pathname}${url.search}${url.hash}`;
+      if (!links.has(href)) links.set(href, { href, title: resource.title || course[1] });
+    }
+    const classKey = normalizeCourseName(className);
+    const namedCourse = OCS_COURSES.find(([, ...names]) => names.some(name => normalizeCourseName(name) === classKey));
+    const course = namedCourse || (linkedCourses.size === 1 ? linkedCourses.values().next().value : null);
+    if (!course) return { course: null, links: [...links.values()] };
+    const homepage = { href: `${OCS_ORIGIN}${course[0]}`, title: course[1] };
+    links.delete(homepage.href);
+    return { course, links: [homepage, ...links.values()] };
+  }
+
+  function ocsLink(href, title, attrs, primary = false) {
+    return `<a class="library-ocs-link${primary ? " ocs-course-button" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" ${attrs}>${escapeHtml(title)}<span class="library-external" aria-hidden="true">↗</span></a>`;
+  }
+
+  function ocsResources(course) {
+    const links = course
+      ? [[course[0], `Open ${course[1]} in OCS`], ...OCS_LINKS.filter(([path]) => path !== course[0])]
+      : OCS_LINKS;
+    return `<section class="library-ocs" aria-labelledby="library-ocs-heading">
+      <div class="library-subheading"><h3 id="library-ocs-heading">OCS Learning Site</h3></div>
+      <p class="library-ocs-note" id="library-ocs-navigation">OCS links open in a new tab.</p>
+      <ul class="library-resource-list library-ocs-links">${links.map(([path, title], index) => `<li>
+        ${ocsLink(`${OCS_ORIGIN}${path}`, title, `data-library-focus="class:ocs:${path}" aria-describedby="library-ocs-navigation"`, index === 0)}
+      </li>`).join("")}</ul>
+    </section>`;
+  }
 
   function invalid(field, message) {
     const error = new Error(message);
@@ -119,6 +185,10 @@
     return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
   }
 
+  function classPaletteButton(selected, color) {
+    return `<button class="secondary-button class-palette-action" type="button" data-edit-class-color="${escapeHtml(selected.id)}" data-library-focus="class:color" aria-label="Change color for ${escapeHtml(selected.name)}" style="--class-accent:${color}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.2-3.1 1.8 1.8 0 0 1 1.2-3.1H18a3 3 0 0 0 3-3 9 9 0 0 0-9-8.8Z"/><path d="M7 12h.01M9 8h.01M14 7h.01M17 10h.01" stroke-width="2.6"/></svg><span aria-hidden="true"></span></button>`;
+  }
+
   function create(host) {
     const doc = host.document || document;
     const store = host.store;
@@ -131,6 +201,7 @@
     let dialogAnchor = null;
     const closingDialogs = new Set();
     let taskClassId = null;
+    let studyDialog = null;
     let templateMenu = null;
     let ownerKey = currentOwnerKey();
     let ownerGeneration = 0;
@@ -185,6 +256,7 @@
       ownerKey = next;
       ownerGeneration += 1;
       detachDialog();
+      closeStudy({ immediate: true, restoreFocus: false });
       selectedClassId = null;
       selectedTab = "assignments";
       taskClassId = null;
@@ -331,9 +403,20 @@
       }).join("")}</ul>`;
     }
 
+    function assignmentList(items) {
+      return `<ul class="library-assignment-list">${items.map(item => {
+        const dueDate = model.activeDeadlineDate(item);
+        const status = item.completed ? "Completed" : item.axisMissing ? "No longer in Axis" : dueDate ? `Due ${escapeHtml(dueDate)}` : "No deadline";
+        return `<li><button type="button" class="library-assignment-link${item.completed ? " is-complete" : ""}" data-library-action="open-task" data-library-id="${escapeHtml(item.id)}" data-library-focus="class:task:${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><span>${status}${item.durationMinutes ? ` · ${Number(item.durationMinutes)} min` : ""}</span></button></li>`;
+      }).join("")}</ul>`;
+    }
+
     function renderClassLibrary() {
       const target = find("#class-library");
       if (!target) return;
+      const previousCompleted = selectedClassId && target.querySelector(".library-completed-assignments");
+      const motion = doc.defaultView?.DuckExpansionMotion;
+      motion?.settleWithin(target);
       const allClasses = classes();
       if (!allClasses.some(item => item.id === selectedClassId)) selectedClassId = allClasses.find(item => !item.archived)?.id || allClasses[0]?.id || null;
       const selected = allClasses.find(item => item.id === selectedClassId);
@@ -342,14 +425,35 @@
       const classResources = selected ? resources(selectedClassId) : [];
       let content = '<p class="library-empty">Create a class to keep its assignments and resources together.</p>';
       if (selected && selectedTab === "assignments") {
-        content = `<div class="library-subheading"><h3>Assignments</h3>${button("new-class-task", selected.id, "Add assignment", { primary: true, context: "class" })}</div>${classTasks.length ? `<ul class="library-assignment-list">${classTasks.map(item => `<li><button type="button" class="library-assignment-link ${item.completed ? "is-complete" : ""}" data-library-action="open-task" data-library-id="${escapeHtml(item.id)}" data-library-focus="class:task:${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><span>${item.completed ? "Completed" : item.dueDate ? `Due ${escapeHtml(item.dueDate)}` : "No deadline"}${item.durationMinutes ? ` · ${Number(item.durationMinutes)} min` : ""}</span></button></li>`).join("")}</ul>` : '<p class="library-empty">No assignments in this class yet.</p>'}<div class="library-subheading"><h3>Reusable templates</h3>${button("new-template", selected.id, "New template", { context: "class" })}</div>${templateCards(classTemplates, "class")}`;
-      } else if (selected && selectedTab === "resources") {
-        content = `<div class="library-subheading"><h3>Class resources</h3>${button("new-resource", selected.id, "Add resource", { primary: true, context: "class" })}</div>${resourceCards(classResources)}`;
+        const upcoming = classTasks.filter(item => !item.completed);
+        const completed = classTasks.filter(item => item.completed);
+        const completedOpen = previousCompleted?.dataset.completedClassId === selected.id && previousCompleted.open;
+        content = `<div class="library-subheading"><h3>Assignments</h3>${button("new-class-task", selected.id, "Add assignment", { primary: true, context: "class" })}</div>
+          ${upcoming.length ? assignmentList(upcoming) : `<p class="library-empty">${completed.length ? "No open assignments." : "No assignments in this class yet."}</p>`}
+          ${completed.length ? `<details class="library-completed-assignments" data-completed-class-id="${escapeHtml(selected.id)}" data-expansion-scroll-container="main-content" ${completedOpen ? "open" : ""}>
+            <summary data-library-focus="class:completed:${escapeHtml(selected.id)}" aria-expanded="${completedOpen}">Completed assignments <span class="library-completed-count">${completed.length}</span><span class="library-completed-chevron" aria-hidden="true"></span></summary>
+            ${assignmentList(completed)}
+          </details>` : ""}
+          <div class="library-subheading"><h3>Reusable templates</h3>${button("new-template", selected.id, "New template", { context: "class" })}</div>${templateCards(classTemplates, "class")}`;
+      } else if (selectedTab === "resources") {
+        content = ocsResources(selected ? ocsClassStudy(selected.name, classResources).course : null);
+        if (selected) content += `<div class="library-subheading"><h3>Class resources</h3>${button("new-resource", selected.id, "Add resource", { primary: true, context: "class" })}</div>${resourceCards(classResources)}`;
       } else if (selected) {
         const incomplete = classTasks.filter(item => !item.completed).length;
-        content = `<h3 class="library-overview-name">${escapeHtml(selected.name)}</h3><dl class="library-overview">${selected.teacher ? `<div><dt>Teacher</dt><dd>${escapeHtml(selected.teacher)}</dd></div>` : ""}${selected.period ? `<div><dt>Period</dt><dd>${escapeHtml(selected.period)}</dd></div>` : ""}<div><dt>Open assignments</dt><dd>${incomplete}</dd></div><div><dt>Completed assignments</dt><dd>${classTasks.length - incomplete}</dd></div><div><dt>Saved templates</dt><dd>${classTemplates.length}</dd></div><div><dt>Resources</dt><dd>${classResources.length}</dd></div></dl>${selected.archived ? '<p class="library-footnote">This class is archived.</p>' : ""}`;
+        content = `<dl class="library-overview">${selected.teacher ? `<div><dt>Teacher</dt><dd>${escapeHtml(selected.teacher)}</dd></div>` : ""}${selected.period ? `<div><dt>Period</dt><dd>${escapeHtml(selected.period)}</dd></div>` : ""}<div><dt>Open assignments</dt><dd>${incomplete}</dd></div><div><dt>Completed assignments</dt><dd>${classTasks.length - incomplete}</dd></div><div><dt>Saved templates</dt><dd>${classTemplates.length}</dd></div><div><dt>Resources</dt><dd>${classResources.length}</dd></div></dl>${selected.archived ? '<p class="library-footnote">This class is archived.</p>' : ""}`;
       }
-      replace(target, `<section class="library-section" aria-labelledby="library-class-heading"><div class="library-heading"><div><h2 id="library-class-heading">Class library</h2><p>Assignments and useful links, organized by class.</p></div><label class="library-class-picker">Class<select id="library-class-select" data-library-focus="class:select" ${allClasses.length ? "" : "disabled"}>${allClasses.length ? allClasses.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selectedClassId ? "selected" : ""}>${escapeHtml(item.name)}${item.archived ? " (archived)" : ""}</option>`).join("") : '<option>No classes yet</option>'}</select></label></div>${unavailableNotice(selectedTab === "resources")}<div class="library-tabs" role="tablist" aria-label="Class library sections">${["assignments", "resources", "overview"].map(tab => `<button type="button" id="library-tab-${tab}" role="tab" aria-controls="library-class-panel" aria-selected="${selectedTab === tab}" tabindex="${selectedTab === tab ? "0" : "-1"}" data-library-tab="${tab}" data-library-focus="class:tab:${tab}">${tab[0].toUpperCase() + tab.slice(1)}</button>`).join("")}</div><div id="library-class-panel" class="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-${selectedTab}" tabindex="0">${content}</div></section>`);
+      const color = selected && doc.defaultView?.DuckCalendarDatePresentation?.classAccent(selected.name, selected.color);
+      const palette = color ? classPaletteButton(selected, color) : "";
+      const title = selected ? escapeHtml(selected.name) : "OCS Learning resources";
+      replace(target, `<section class="library-section" aria-labelledby="library-class-heading">
+        <div class="class-detail-heading">
+          <button type="button" class="secondary-button class-detail-back" data-close-class-detail data-library-focus="class:back"><span aria-hidden="true">‹</span> All classes</button>
+          <div class="class-detail-title"><h2 id="library-class-heading" tabindex="-1">${title}</h2>${palette}</div>
+        </div>
+        ${unavailableNotice(selectedTab === "resources")}
+        <div class="library-tabs" role="tablist" aria-label="Class library sections">${["assignments", "resources", "overview"].map(tab => `<button type="button" id="library-tab-${tab}" role="tab" aria-controls="library-class-panel" aria-selected="${selectedTab === tab}" tabindex="${selectedTab === tab ? "0" : "-1"}" data-library-tab="${tab}" data-library-focus="class:tab:${tab}">${tab[0].toUpperCase() + tab.slice(1)}</button>`).join("")}</div>
+        <div id="library-class-panel" class="library-tab-panel" role="tabpanel" aria-labelledby="library-tab-${selectedTab}" tabindex="0">${content}</div>
+      </section>`);
     }
 
     function renderTaskResources(classId) {
@@ -363,6 +467,80 @@
       replace(target, items.length ? `<details class="library-task-resources" ${open ? "open" : ""}><summary data-library-focus="task:resources-summary">Resources for ${escapeHtml(className(taskClassId))} <span>${items.length}</span></summary>${resourceCards(items, false)}</details>` : "");
     }
 
+    function studyForTask(task) {
+      if (!task?.scheduledStart || !task.classId || task.classId === "personal") return null;
+      const info = store.classById(task.classId);
+      if (!info?.id) return null;
+      const { course, links } = ocsClassStudy(info.name, resources(info.id));
+      return { className: info.name, links, directHref: course ? links[0].href : links.length ? null : OCS_CATALOG };
+    }
+
+    function closeStudy({ immediate = false, restoreFocus = true } = {}) {
+      const study = studyDialog;
+      if (!study || (study.closing && !immediate)) return;
+      const { element, returnFocus, afterClose, owner } = study;
+      const finish = () => {
+        if (studyDialog !== study) return;
+        studyDialog = null;
+        element.close();
+        element.remove();
+        if (restoreFocus && isCurrentOwner(owner)) {
+          returnFocus?.()?.focus({ preventScroll: true });
+          afterClose?.();
+        }
+      };
+      const motion = doc.defaultView?.DuckPopupMotion;
+      if (immediate || !motion) { motion?.cancel(element); finish(); return; }
+      study.closing = true;
+      element.inert = true;
+      motion.close(element, motion.capture(returnFocus?.(), false), finish);
+    }
+
+    function openStudy(study, { returnFocus, openingAnchor, afterClose } = {}) {
+      if (destroyed || !study) return;
+      const owner = captureOwner();
+      if (!isCurrentOwner(owner)) return;
+      closeStudy({ immediate: true, restoreFocus: false });
+      const element = doc.createElement("dialog");
+      element.className = "library-study-dialog";
+      element.id = "ocs-study-sidebar";
+      element.tabIndex = -1;
+      element.dataset.popupLayout = "surface";
+      element.setAttribute("aria-labelledby", "ocs-study-heading");
+      const links = study.links.length ? study.links : [{ href: OCS_CATALOG, title: "Browse all OCS courses" }];
+      element.innerHTML = `<section class="library-study-surface" data-popup-surface>
+        <header class="library-study-header"><h2 id="ocs-study-heading" data-popup-heading>OCS study resources</h2>
+          <button class="close-button" type="button" aria-label="Close OCS study resources">×</button></header>
+        <h3>${escapeHtml(study.className)}</h3>
+        ${study.links.length ? "" : '<p class="library-ocs-note">No OCS course is linked to this class.</p>'}
+        <p class="library-ocs-note" id="ocs-study-navigation">Links open in a new tab.</p>
+        <ul class="library-resource-list">${links.map(({ href, title }) => `<li>${ocsLink(href, title, 'aria-describedby="ocs-study-navigation"', href === study.directHref)}</li>`).join("")}</ul>
+      </section>`;
+      const dismiss = element.querySelector(".close-button");
+      dismiss.addEventListener("click", () => closeStudy());
+      element.addEventListener("cancel", event => { event.preventDefault(); closeStudy(); });
+      element.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeStudy();
+      });
+      element.addEventListener("click", event => {
+        if (event.target !== element) return;
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) closeStudy();
+      });
+      doc.body.append(element);
+      studyDialog = { element, returnFocus, afterClose, owner, closing: false };
+      refreshButtons(element);
+      const motion = doc.defaultView?.DuckPopupMotion;
+      const anchor = openingAnchor || motion?.capture(returnFocus?.(), false);
+      if (doc.defaultView?.matchMedia("(max-width: 700px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)").matches) element.showModal();
+      else element.show();
+      const focus = () => { if (studyDialog?.element === element && !studyDialog.closing) dismiss.focus({ preventScroll: true }); };
+      if (motion) motion.open(element, anchor, focus); else focus();
+    }
+
     function render() {
       syncOwner();
       renderTemplates();
@@ -370,8 +548,9 @@
       renderTaskResources(taskClassId);
     }
 
-    function selectClass(id) {
+    function selectClass(id, tab = "assignments") {
       selectedClassId = id;
+      selectedTab = tab;
       renderClassLibrary();
     }
 
@@ -418,7 +597,7 @@
         current.remove();
         if (dialog || !isCurrentOwner(owner) || doc.querySelector("dialog[open]")) return;
         const replacement = sourceKey && [...doc.querySelectorAll("[data-library-focus]")].find(item => item.dataset.libraryFocus === sourceKey);
-        const fallback = sourceKey.startsWith("calendar") ? find('#calendar-assignment-templates [data-library-action="new-template"]') || find("#calendar-templates-tab") : /^(class|resources):/.test(sourceKey) ? find("#library-class-select") : find('#assignment-templates [data-library-action="new-template"]');
+        const fallback = sourceKey.startsWith("calendar") ? find('#calendar-assignment-templates [data-library-action="new-template"]') || find("#calendar-templates-tab") : /^(class|resources):/.test(sourceKey) ? find("#library-class-heading") : find('#assignment-templates [data-library-action="new-template"]');
         (sourceElement?.isConnected ? sourceElement : replacement || fallback)?.focus({ preventScroll: true });
       };
       if (doc.defaultView?.DuckPopupMotion) doc.defaultView.DuckPopupMotion.close(current, anchor, finish);
@@ -535,17 +714,22 @@
       pending.set(id, operationOwner);
       render();
       let addedTask;
+      let savedSuccessfully = false;
       try {
         const task = schedule ? instantiateScheduledTemplate(item, schedule) : instantiateTemplate(item);
         const saved = await (host.saveTask ? host.saveTask(task) : store.upsertItem(task));
         addedTask = saved || task;
-        if (isCurrentOwner(operationOwner)) host.showToast?.(schedule ? "Task scheduled. The template is ready to use again." : "Added a new task. The template is ready to use again.");
+        savedSuccessfully = true;
+        if (!schedule && isCurrentOwner(operationOwner)) host.showToast?.("Added a new task. The template is ready to use again.");
       } catch (error) { if (error.savedTask) addedTask = error.savedTask; if (isCurrentOwner(operationOwner)) fail(error); }
       finally {
         if (pending.get(id) === operationOwner) pending.delete(id);
         if (isCurrentOwner(operationOwner)) render();
       }
       if (addedTask && !schedule && isCurrentOwner(operationOwner)) host.onTaskAdded?.(addedTask);
+      if (schedule && savedSuccessfully && isCurrentOwner(operationOwner)) {
+        host.showToast?.("Task scheduled. The template is ready to use again.");
+      }
       return addedTask;
     }
 
@@ -574,10 +758,6 @@
       }
     }
 
-    function onChange(event) {
-      if (event.target.id === "library-class-select") selectClass(event.target.value);
-    }
-
     function onKeyDown(event) {
       const tab = event.target.closest("[data-library-tab]");
       if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -604,13 +784,12 @@
     doc.addEventListener("scroll", onMenuViewportChange, true);
     doc.defaultView?.addEventListener("resize", onMenuViewportChange);
     doc.addEventListener("click", onClick);
-    doc.addEventListener("change", onChange);
     doc.addEventListener("keydown", onKeyDown);
     doc.addEventListener("dragstart", onDragStart);
     doc.addEventListener("dragend", onDragEnd);
     render();
     return {
-      render, renderTaskResources, selectClass, scheduleTemplate, handleTemplateDrop, readTemplateDrop, closeTemplateMenu,
+      render, renderTaskResources, selectClass, scheduleTemplate, handleTemplateDrop, readTemplateDrop, closeTemplateMenu, studyForTask, openStudy, closeStudy,
       openNewTemplate({ source = null } = {}) {
         if (!available() || destroyed) return false;
         openDialog({ kind: "template", source });
@@ -623,18 +802,18 @@
         ownerGeneration += 1;
         pending.clear();
         closeTemplateMenu({ immediate: true });
+        closeStudy({ immediate: true, restoreFocus: false });
         detachDialog();
         doc.removeEventListener("pointerdown", onOutsideMenuPointer, true);
         doc.removeEventListener("scroll", onMenuViewportChange, true);
         doc.defaultView?.removeEventListener("resize", onMenuViewportChange);
         doc.removeEventListener("click", onClick);
-        doc.removeEventListener("change", onChange);
-        doc.removeEventListener("keydown", onKeyDown);
+          doc.removeEventListener("keydown", onKeyDown);
         doc.removeEventListener("dragstart", onDragStart);
         doc.removeEventListener("dragend", onDragEnd);
       },
     };
   }
 
-  return { create, TEMPLATE_MIME, normalizeTemplate, normalizeResource, safeResourceUrl, templateDraft, templateDetails, instantiateTemplate, instantiateScheduledTemplate, escapeHtml };
+  return { create, classPaletteButton, TEMPLATE_MIME, normalizeTemplate, normalizeResource, safeResourceUrl, templateDraft, templateDetails, instantiateTemplate, instantiateScheduledTemplate, escapeHtml };
 });

@@ -1,8 +1,9 @@
 (function taskMatrixFactory(root, factory) {
-  const api = factory();
+  const model = typeof module === "object" && module.exports ? require("./planner-model.js") : root?.DuckPlannerModel;
+  const api = factory(model);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DuckTaskMatrix = api;
-})(typeof window !== "undefined" ? window : globalThis, function buildTaskMatrix() {
+})(typeof window !== "undefined" ? window : globalThis, function buildTaskMatrix(model) {
   "use strict";
 
   const DAY_MS = 86400000;
@@ -10,8 +11,8 @@
   const DRAG_TYPE = "application/x-duckplan-matrix-task";
   const QUADRANTS = Object.freeze([
     Object.freeze({ id: "do_first", title: "Do first", description: "Urgent and important", importance: "important", urgency: "urgent" }),
-    Object.freeze({ id: "schedule", title: "Schedule", description: "Important, not urgent", importance: "important", urgency: "not_urgent" }),
-    Object.freeze({ id: "delegate", title: "Consider delegating", description: "Urgent, less important", importance: "not_important", urgency: "urgent" }),
+    Object.freeze({ id: "schedule", title: "Schedule", description: "Important and not urgent", importance: "important", urgency: "not_urgent" }),
+    Object.freeze({ id: "delegate", title: "Delegate if possible", description: "Urgent and less important", importance: "not_important", urgency: "urgent" }),
     Object.freeze({ id: "reconsider", title: "Reconsider", description: "Neither urgent nor important", importance: "not_important", urgency: "not_urgent" }),
   ]);
 
@@ -39,7 +40,7 @@
     if (task?.urgency === "urgent" || task?.urgency === "not_urgent") {
       return { value: task.urgency, source: "manual" };
     }
-    const due = dateOrdinal(task?.dueDate);
+    const due = dateOrdinal(model.activeDeadlineDate(task));
     const reference = dateOrdinal(today);
     if (due === null || reference === null) return { value: null, source: "unknown" };
     return { value: due <= reference + normalizeUrgencyDays(urgencyDays) ? "urgent" : "not_urgent", source: "due_date" };
@@ -106,26 +107,26 @@
       const importanceLabel = importance === "important" ? "Important" : importance === "not_important" ? "Less important" : "Importance needed";
       const urgencyLabel = state.urgency === "urgent" ? "Urgent" : state.urgency === "not_urgent" ? "Not urgent" : "Urgency needed";
       const sourceLabel = state.urgencySource === "due_date" ? "from deadline" : state.urgencySource === "manual" ? "set by you" : "no deadline to use";
-      const overdue = dateOrdinal(task.dueDate) !== null && dateOrdinal(task.dueDate) < dateOrdinal(options.today) && !task.completed;
-      const due = dateOrdinal(task.dueDate) === null ? "No deadline" : `${overdue ? "Overdue" : "Due"} ${formatDate(task.dueDate)}${task.dueTime ? ` · ${escapeText(task.dueTime)}` : ""}`;
-      const suggestion = !importance && ["High", "Low"].includes(task.priority)
-        ? `<p class="matrix-suggestion">Priority: ${escapeText(task.priority)}. <button type="button" class="text-link" data-matrix-action="suggest" data-matrix-value="${task.priority === "High" ? "important" : "not_important"}" data-matrix-field="suggest"${disabled}>${task.priority === "High" ? "Mark important" : "Mark less important"}</button></p>` : "";
+      const dueDate = model.activeDeadlineDate(task), dueDay = dateOrdinal(dueDate);
+      const overdue = dueDay !== null && dueDay < dateOrdinal(options.today) && !task.completed;
+      const due = dueDay === null ? "No deadline" : `${overdue ? "Overdue" : "Due"} ${formatDate(dueDate)}${task.dueTime ? ` · ${escapeText(task.dueTime)}` : ""}`;
       const destinations = QUADRANTS.map((item) => `<option value="${item.id}"${state.quadrant === item.id ? " selected" : ""}>${item.title}</option>`).join("");
+      const optionsOpen = expanded.has(String(task.id)) || state.quadrant === "unclassified";
       return `<li class="matrix-task-card${task.completed ? " is-completed" : ""}" data-matrix-task-id="${id}">
-        <div class="matrix-task-heading"><label class="matrix-complete-target"><input class="task-check" type="checkbox" data-task-id="${id}" data-matrix-field="complete"${task.completed ? " checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label><h4>${title}</h4><button type="button" class="secondary-button matrix-edit" data-matrix-action="edit" data-button-icon="pen" data-button-tone="quiet" data-matrix-field="edit" aria-label="Edit ${title}">Edit</button></div>
+        <div class="matrix-task-heading"><label class="matrix-complete-target"><input class="task-check" type="checkbox" data-task-id="${id}" data-matrix-field="complete"${task.completed ? " checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label><div class="matrix-task-title"><h4>${title}</h4>${host.taskClassMarkup?.(task) || ""}</div><button type="button" class="secondary-button matrix-edit" data-matrix-action="edit" data-button-icon="pen" data-button-tone="quiet" data-matrix-field="edit" aria-label="Edit ${title}">Edit</button></div>
         <div class="matrix-task-meta"><span${overdue ? ' class="matrix-overdue"' : ""}>${due}</span>${canOrganize() ? `<span class="matrix-drag-handle" draggable="true" data-matrix-drag-task="${id}" title="Drag task to a quadrant" aria-hidden="true">⠿</span>` : ""}</div>
         <div class="matrix-axis-labels"><span>${importanceLabel}</span><span>${urgencyLabel} <small>· ${sourceLabel}</small></span></div>
-        ${suggestion}
-        <details class="matrix-task-options"${expanded.has(String(task.id)) || state.quadrant === "unclassified" ? " open" : ""}><summary>Classify or move</summary><div class="matrix-axis-controls">
+        <details class="matrix-task-options" data-expansion-scroll-container="main-content"${optionsOpen ? " open" : ""}><summary aria-expanded="${optionsOpen}">Classify or move</summary><div class="matrix-axis-controls">
           <label>Importance<select data-matrix-field="importance" aria-label="Importance for ${title}"${disabled}><option value=""${!importance ? " selected" : ""}>Not set</option><option value="important"${importance === "important" ? " selected" : ""}>Important</option><option value="not_important"${importance === "not_important" ? " selected" : ""}>Less important</option></select></label>
-          <label>Urgency<select data-matrix-field="urgency" aria-label="Urgency for ${title}"${disabled}><option value="auto"${urgency === "auto" ? " selected" : ""}>Auto · from deadline</option><option value="urgent"${urgency === "urgent" ? " selected" : ""}>Urgent · manual</option><option value="not_urgent"${urgency === "not_urgent" ? " selected" : ""}>Not urgent · manual</option></select></label>
-        </div><div class="matrix-move-controls"><label>Move to<select data-matrix-field="destination" aria-label="Move ${title} to a quadrant"${disabled}>${state.quadrant === "unclassified" ? '<option value="" selected>Choose a quadrant</option>' : ""}${destinations}</select></label><button type="button" class="secondary-button" data-matrix-action="move" data-button-icon="check" data-matrix-field="move" disabled>Move</button></div><p class="matrix-field-help">Moving chooses both axes. Choose Auto urgency to follow the deadline again.</p></details>
+          <label>Urgency<select data-matrix-field="urgency" aria-label="Urgency for ${title}"${disabled}><option value="auto"${urgency === "auto" ? " selected" : ""}>From deadline</option><option value="urgent"${urgency === "urgent" ? " selected" : ""}>Urgent</option><option value="not_urgent"${urgency === "not_urgent" ? " selected" : ""}>Not urgent</option></select></label>
+        </div><div class="matrix-move-controls"><label>Move to<select data-matrix-field="destination" aria-label="Move ${title} to a quadrant"${disabled}>${state.quadrant === "unclassified" ? '<option value="" selected>Choose a quadrant</option>' : ""}${destinations}</select></label><button type="button" class="secondary-button" data-matrix-action="move" data-button-icon="check" data-matrix-field="move" disabled>Move</button></div></details>
       </li>`;
     }
 
     function render(filteredTasks, page) {
       visibleIds = page ? new Set(page.visibleTasks.map(task => String(task.id))) : null;
       if (destroyed) return;
+      window.DuckExpansionMotion?.settleWithin(root);
       lastTasks = Array.isArray(filteredTasks) ? filteredTasks.slice() : [];
       const active = root.contains(document.activeElement) ? document.activeElement : null;
       const focus = active ? { id: active.closest("[data-matrix-task-id]")?.dataset.matrixTaskId, field: active.dataset.matrixField } : null;
@@ -135,13 +136,15 @@
       const options = settings();
       const groups = groupTasks(lastTasks, options);
       const shown = rows => visibleIds ? rows.filter(task => visibleIds.has(String(task.id))) : rows;
-      const count = Object.values(groups).reduce((total, items) => total + items.length, 0);
       const unknown = groups.unclassified;
       const disabled = canOrganize() ? "" : " disabled";
-      const quadrants = QUADRANTS.map((item) => `<section class="matrix-quadrant" data-matrix-quadrant="${item.id}" aria-labelledby="matrix-heading-${item.id}"><header><div><h3 id="matrix-heading-${item.id}">${item.title}</h3><p>${item.description}</p></div><span class="matrix-count">${groups[item.id].length}</span></header><ul class="matrix-task-list">${shown(groups[item.id]).map((task) => taskMarkup(task, options, expanded)).join("")}</ul>${groups[item.id].length ? "" : '<p class="matrix-empty">Move a task here using its controls or drag handle.</p>'}</section>`).join("");
-      root.innerHTML = `<div class="task-matrix">${canOrganize() ? "" : '<p class="matrix-availability" role="status">Matrix classification is not available for this connection yet. You can still edit and complete your tasks.</p>'}<header class="matrix-intro"><div><h3 class="matrix-main-heading" tabindex="-1">Priority matrix</h3><p>Choose importance yourself. Urgency can follow a deadline or your own choice.</p></div><form class="matrix-settings-form"><label>Auto urgency window <span><input type="number" name="urgencyDays" min="0" max="30" step="1" required value="${options.urgencyDays}" data-matrix-field="threshold" aria-label="Days before a deadline becomes urgent"${disabled} /> days</span></label><button type="submit" class="secondary-button" data-matrix-field="threshold-save"${disabled}>Update</button></form></header>
-        <p class="matrix-summary" role="status">${count} task${count === 1 ? "" : "s"}${visibleIds && count > visibleIds.size ? " total" : " shown"} · ${unknown.length} need classification. Auto urgency includes overdue tasks and deadlines within ${options.urgencyDays} day${options.urgencyDays === 1 ? "" : "s"}.</p>
-        <details class="matrix-unclassified"${unknownOpen && unknown.length ? " open" : ""}><summary>Needs classification <span class="matrix-count">${unknown.length}</span></summary><p class="matrix-field-help">${unknown.length ? "Choose any missing axis below. A task without a deadline needs a manual urgency choice; priority never sets importance automatically." : "Every task shown has both axes classified."}</p><ul class="matrix-task-list">${shown(unknown).map((task) => taskMarkup(task, options, expanded)).join("")}</ul></details>
+      const quadrants = QUADRANTS.map((item) => {
+        const tasks = shown(groups[item.id]);
+        return `<section class="matrix-quadrant" data-matrix-quadrant="${item.id}" aria-labelledby="matrix-heading-${item.id}"><header><div><h4 id="matrix-heading-${item.id}">${item.title}</h4><p>${item.description}</p></div><span class="matrix-count">${groups[item.id].length}</span></header><ul class="matrix-task-list">${tasks.map((task) => taskMarkup(task, options, expanded)).join("")}</ul>${tasks.length ? "" : `<p class="matrix-empty">${groups[item.id].length ? "No tasks on this page" : "No tasks"}</p>`}</section>`;
+      }).join("");
+      const unknownTasks = shown(unknown);
+      root.innerHTML = `<div class="task-matrix">${canOrganize() ? "" : '<p class="matrix-availability" role="status">Matrix classification is not available for this connection yet. You can still edit and complete your tasks.</p>'}<header class="matrix-intro"><div><h3 class="matrix-main-heading" tabindex="-1">Eisenhower matrix</h3><p>Set importance by impact. Set urgency by how soon a task needs attention.</p></div><form class="matrix-settings-form"><label>Auto urgency before deadline <span><input type="number" name="urgencyDays" min="0" max="30" step="1" required value="${options.urgencyDays}" data-matrix-field="threshold" aria-label="Days before a deadline becomes urgent"${disabled} /> days</span></label><button type="submit" class="secondary-button" data-matrix-field="threshold-save"${disabled}>Update</button></form></header>
+        ${unknown.length ? `<details class="matrix-unclassified" data-expansion-scroll-container="main-content"${unknownOpen ? " open" : ""}><summary aria-expanded="${unknownOpen}">Needs classification <span class="matrix-count">${unknown.length}</span></summary>${unknownTasks.length ? '<p class="matrix-field-help">Set urgency yourself when there’s no deadline.</p>' : '<p class="matrix-field-help">No tasks to classify on this page.</p>'}<ul class="matrix-task-list">${unknownTasks.map((task) => taskMarkup(task, options, expanded)).join("")}</ul></details>` : ""}
         <div class="matrix-grid">${quadrants}</div>
       </div>`;
       host.setupButtons?.(root);
@@ -190,7 +193,6 @@
       const id = card.dataset.matrixTaskId;
       if (button.dataset.matrixAction === "edit") host.openTask({ id, source: button });
       if (button.dataset.matrixAction === "move") move(id, card.querySelector('[data-matrix-field="destination"]').value);
-      if (button.dataset.matrixAction === "suggest") persistChange(id, { importance: button.dataset.matrixValue }, button.dataset.matrixValue === "important" ? "Marked important." : "Marked less important.");
     }
 
     function change(event) {

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
+const Model = require("../landing/planner-model.js");
 const source = fs.readFileSync("landing/task-editor.js", "utf8");
 function fixture() {
   const events = {}, observers = [], microtasks = [], nodes = new Map();
@@ -11,7 +12,7 @@ function fixture() {
   const form = { elements, addEventListener(name, callback) { events[name] = callback; } }, modal = {};
   const section = () => ({ open: false, addEventListener() {}, querySelector() { return { setAttribute() {} }; } });
   const work = section(), deadline = section();
-  const context = vm.createContext({ Date, window: {},
+  const context = vm.createContext({ Date, window: { DuckPlannerModel: Model },
     Intl: { DateTimeFormat: function(_, options) { return new Intl.DateTimeFormat("en-US", options); } },
     queueMicrotask(callback) { microtasks.push(callback); },
     MutationObserver: class { constructor(callback) { this.callback = callback; } observe(target, options) { observers.push({ target, options, callback: this.callback }); } },
@@ -28,9 +29,9 @@ test("editor summaries are read-only and distinguish unscheduled work and zero l
   assert.equal(f.text("task-deadline-label"), "Add due date");
   assert.equal(f.text("task-detail-summary"), "Calculus · Medium");
   assert.equal(f.text("task-time-summary"), "No time logged");
-  assert.equal(f.text("task-alert-summary"), "Alarm and notification");
+  assert.equal(f.text("task-alert-summary"), "Alarm + notification");
   f.events.input(); assert.equal(JSON.stringify(f.elements), before);
-  f.elements.actualMinutes.value = "0"; f.events.change(); assert.equal(f.text("task-time-summary"), "0 minutes logged");
+  f.elements.actualMinutes.value = "0"; f.events.change(); assert.equal(f.text("task-time-summary"), "0 min logged");
 });
 
 test("work summaries show the start/end range without using the deadline", () => {
@@ -48,7 +49,7 @@ test("work summaries show the start/end range without using the deadline", () =>
 test("late programmatic hydration refreshes alert summaries without changing saved preferences", () => {
   const f = fixture(), listener = f.observers.find(o => o.target === f.node("alarm-link-status"));
   f.elements.notificationEnabled.checked = false; listener.callback(); assert.equal(f.text("task-alert-summary"), "Alarm only");
-  f.elements.alarmEnabled.checked = false; listener.callback(); assert.equal(f.text("task-alert-summary"), "Off");
+  f.elements.alarmEnabled.checked = false; listener.callback(); assert.equal(f.text("task-alert-summary"), "No alerts");
   f.elements.notificationEnabled.checked = true; listener.callback(); assert.equal(f.text("task-alert-summary"), "Notification only");
   assert.equal(f.elements.alarmEnabled.checked, false);
 });
@@ -66,7 +67,7 @@ test("optional timing labels follow each section independently without inventing
   assert.equal(f.text("task-work-label"), "Work time"); assert.equal(f.text("task-deadline-label"), "Add due date");
   assert.equal(f.elements.scheduledDate.value, ""); assert.equal(f.elements.dueDate.value, "");
   f.elements.dueDate.value = "2030-05-02"; f.events.change();
-  assert.equal(f.text("task-deadline-label"), "Due date"); assert.equal(f.text("task-deadline-summary"), "2030-05-02 · End of day");
-  f.elements.dueTime.value = "16:15"; f.events.change(); assert.equal(f.text("task-deadline-summary"), "2030-05-02 · 16:15");
+  assert.equal(f.text("task-deadline-label"), "Due date"); assert.equal(f.text("task-deadline-summary"), "May 2 · 11:59 PM");
+  f.elements.dueTime.value = "16:15"; f.events.change(); assert.equal(f.text("task-deadline-summary"), "May 2 · 4:15 PM");
   f.work.open = false; f.events.input(); assert.equal(f.text("task-work-label"), "Add work time");
 });

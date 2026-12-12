@@ -102,7 +102,7 @@
     document.querySelector(".pond-progress-ring").style.setProperty("--pond-angle", `${summary.percent * 3.6}deg`);
     document.querySelector(".marker-finish").textContent = summary.percent === 100 ? "Made it!" : "A little further";
     const week = Model.datesForView("week", nowKey());
-    const weeklyTasks = tasks.filter((task) => week.includes(task.dueDate) || week.includes(Model.scheduledParts(task)?.date));
+    const weeklyTasks = tasks.filter((task) => week.includes(Model.activeDeadlineDate(task)) || week.includes(Model.scheduledParts(task)?.date));
     const completed = weeklyTasks.filter((task) => task.completed).length;
     document.querySelector("#weekly-completion-copy").textContent = weeklyTasks.length ? `${completed} of ${weeklyTasks.length} tasks completed this week` : "Your week is ready for a fresh start";
   }

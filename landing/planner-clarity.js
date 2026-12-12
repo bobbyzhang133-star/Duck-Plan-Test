@@ -17,7 +17,7 @@
     const items = [];
     for (const task of tasks) {
       const work = Model.workForDate(task, today);
-      if (work || task.dueDate === today) items.push(work || task);
+      if (work || Model.activeDeadlineDate(task) === today) items.push(work || task);
     }
     const unfinished = items.filter((task) => !task.completed);
     const completed = items.length - unfinished.length;
@@ -62,9 +62,12 @@
     focusChoice.value = focusPreference.date === today && pending.some((task) => task.id === focusPreference.id) ? focusPreference.id : "";
     focusChoice.disabled = pending.length === 0;
     const week = Model.datesForView("week", today);
-    const weekTasks = tasks.filter(task => week.includes(task.dueDate) || week.some(date => Model.isWorkScheduledOn(task, date)));
+    const weekTasks = tasks.filter(task => week.includes(Model.activeDeadlineDate(task)) || week.some(date => Model.isWorkScheduledOn(task, date)));
     const done = weekTasks.filter((task) => task.completed).length;
-    const upcoming = tasks.filter((task) => !task.completed && task.dueDate > today && week.includes(task.dueDate)).length;
+    const upcoming = tasks.filter(task => {
+      const dueDate = Model.activeDeadlineDate(task);
+      return !task.completed && dueDate > today && week.includes(dueDate);
+    }).length;
     document.querySelector("#weekly-recap").innerHTML = `<p><strong>${done}</strong><span>of ${weekTasks.length} tasks completed</span></p><p><strong>${upcoming}</strong><span>upcoming deadlines this week</span></p><span class="recap-context">Based on tasks planned this week.</span>`;
   }
   document.addEventListener("planner:dashboard-render", renderPlanningOverview);
@@ -93,7 +96,7 @@
   const error = document.querySelector("#task-form-error");
   function clearErrors() {
     error.hidden = true;
-    for (const field of form.querySelectorAll("input,select,[data-time-field]")) {
+    for (const field of form.querySelectorAll("input,select,textarea,[data-time-field]")) {
       field.setCustomValidity?.(""); field.removeAttribute("aria-invalid");
       if (field.getAttribute("aria-errormessage") === "task-form-error") field.removeAttribute("aria-errormessage");
     }
@@ -104,7 +107,7 @@
     document.querySelector("#task-detail-options").open = Boolean(editingTaskId);
   }).observe(els.modal, { attributes: true, attributeFilter: ["open"] });
   form.addEventListener("input", (event) => {
-    if (event.target.matches("input,select")) {
+    if (event.target.matches("input,select,textarea")) {
       event.target.setCustomValidity(""); event.target.removeAttribute("aria-invalid");
       const timeTrigger = form.querySelector(`[data-time-field="${CSS.escape(event.target.name)}"]`);
       timeTrigger?.removeAttribute("aria-invalid");
@@ -115,9 +118,13 @@
   form.addEventListener("submit", (event) => {
     clearErrors();
     if (!form.elements.title.value.trim()) form.elements.title.setCustomValidity("Enter a task name so you can find it later.");
-    try { workTimeEditor.read(); }
-    catch (rangeError) { form.elements[rangeError.field].setCustomValidity(rangeError.message); }
-    const invalid = [...form.elements].find((field) => field.willValidate && !field.validity.valid);
+    const quick = els.modal.hasAttribute("data-quick-entry");
+    if (!quick) {
+      try { workTimeEditor.read(); }
+      catch (rangeError) { form.elements[rangeError.field].setCustomValidity(rangeError.message); }
+    }
+    const fields = quick ? [form.elements.title, form.elements.quickDescription] : [...form.elements];
+    const invalid = fields.find((field) => field.willValidate && !field.validity.valid);
     if (!invalid) return;
     event.preventDefault(); event.stopImmediatePropagation();
     for (let parent = invalid.parentElement; parent && parent !== form; parent = parent.parentElement) {

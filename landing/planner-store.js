@@ -124,6 +124,11 @@
     date.setUTCHours(0, 0, 0, 0); date.setUTCFullYear(year, month - 1, day);
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   }
+  function hasBeforeWorkAlerts(value) {
+    return value?.alarm?.mode === "before-work" || value?.notification?.mode === "before-work" ||
+      [value?.extras?.alarm, value?.extras?.notification].some(entries => entries?.some(entry => Number.isInteger(entry.minutesBefore)));
+  }
+
   function normalizeWorkAlerts(value) {
     const invalid = () => { throw new Error("Choose valid work alarm and notification settings."); };
     if (value === null) return null;
@@ -131,8 +136,8 @@
       if (value.length > 2048) invalid();
       try { value = JSON.parse(value); } catch { invalid(); }
     }
-    const keys = (item, allowed) => {
-      if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).some(key => !allowed.includes(key)) || allowed.some(key => !Object.hasOwn(item, key))) invalid();
+    const keys = (item, required, optional = []) => {
+      if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).some(key => !required.includes(key) && !optional.includes(key)) || required.some(key => !Object.hasOwn(item, key))) invalid();
     };
     const time = at => {
       if (at === null) return null;
@@ -144,19 +149,16 @@
     keys(primary, ["version", "timeZone", "alarm", "notification"]);
     if (value.version !== 1 || typeof value.timeZone !== "string" || value.timeZone.length > 100) invalid();
     try { new Intl.DateTimeFormat("en", { timeZone: value.timeZone }).format(0); } catch { invalid(); }
-    keys(value.alarm, ["enabled", "mode", "at", "sound", "snoozeMinutes"]);
-    keys(value.notification, ["enabled", "mode", "at"]);
+    keys(value.alarm, ["enabled", "mode", "at", "sound", "snoozeMinutes"], ["minutesBefore"]);
+    keys(value.notification, ["enabled", "mode", "at"], ["minutesBefore"]);
     const { alarm, notification } = value;
-    if (typeof alarm.enabled !== "boolean" || !["work", "manual"].includes(alarm.mode) || !["system", "gentle", "bright"].includes(alarm.sound) || ![0, 5, 10, 15].includes(alarm.snoozeMinutes)) invalid();
-    if (typeof notification.enabled !== "boolean" || !["alarm", "manual"].includes(notification.mode)) invalid();
+    if (typeof alarm.enabled !== "boolean" || !["work", "manual", "before-work"].includes(alarm.mode) || !["system", "gentle", "bright"].includes(alarm.sound) || ![0, 5, 10, 15].includes(alarm.snoozeMinutes)) invalid();
+    if (typeof notification.enabled !== "boolean" || !["alarm", "manual", "before-work"].includes(notification.mode)) invalid();
     const alarmAt = time(alarm.at), notificationAt = time(notification.at);
     if ((alarm.mode === "work" && alarmAt !== null) || (alarm.mode === "manual" && alarm.enabled && alarmAt === null)) invalid();
     if ((notification.mode === "alarm" && notificationAt !== null) || (notification.mode === "manual" && notification.enabled && notificationAt === null)) invalid();
-    const normalizedExtras = extras == null ? null : alerts().normalizeExtras(extras);
-    return { version: 1, timeZone: value.timeZone,
-      alarm: { enabled: alarm.enabled, mode: alarm.mode, at: alarmAt, sound: alarm.sound, snoozeMinutes: alarm.snoozeMinutes },
-      notification: { enabled: notification.enabled, mode: notification.mode, at: notificationAt },
-      ...(normalizedExtras && (normalizedExtras.alarm.length || normalizedExtras.notification.length) ? { extras: normalizedExtras } : {}) };
+    if (extras == null) value = primary;
+    return alerts().normalize(value);
   }
   function normalizeTaskDetails(value) {
     const invalid = () => { throw new Error("Choose valid logged time and deadline reminder settings."); };
@@ -293,9 +295,9 @@
     }
     function load() {
       const storedClasses = read(CLASSES_KEY);
-      const classes = Array.isArray(storedClasses) ? storedClasses : structuredClone(defaultClasses());
       const storedTasks = read(TASKS_KEY);
-      const source = Array.isArray(storedTasks) ? storedTasks : structuredClone(defaultTasks());
+      const classes = Array.isArray(storedClasses) ? storedClasses : structuredClone(defaultClasses(Array.isArray(storedTasks) ? storedTasks : null));
+      const source = Array.isArray(storedTasks) ? storedTasks : structuredClone(defaultTasks(classes));
       const tasks = attachClassIds(model.migrateTasks(source), classes);
       write(CLASSES_KEY, classes); write(TASKS_KEY, tasks);
       const templates = read(TEMPLATES_KEY), resources = read(RESOURCES_KEY), preferences = read(ORGANIZATION_KEY);
@@ -432,17 +434,18 @@
 
   function createCloudBackend({ api, user, liveUrl, WebSocketImpl }) {
     let plannerVersion = null;
-    const allDayAlerts = "all_day_alerts=1";
+    const alertCapabilities = "all_day_alerts=1&before_work_alerts=1";
     return {
       mode: "cloud",
       user,
       async load() {
-        const data = await api("GET", `/planner?${allDayAlerts}${plannerVersion ? `&since=${encodeURIComponent(plannerVersion)}` : ""}`);
+        const data = await api("GET", `/planner?${alertCapabilities}${plannerVersion ? `&since=${encodeURIComponent(plannerVersion)}` : ""}`);
         if (plannerVersion && data.unchanged === true && data.planner_version === plannerVersion) return { unchanged: true };
         const { classes, items, templates, resources, organization, goals, habits, habit_checkins, notes, work_alerts_supported, task_details_supported, settings_adoption_supported, bulk_completion_supported } = data;
         return { classes: classes.map(rowToClass), tasks: items.map(rowToTask), templates: (templates || []).map(rowToTemplate), resources: (resources || []).map(rowToResource), organization: organizationPreferences(organization || {}), organizationAvailable: Array.isArray(templates) && Array.isArray(resources) && Boolean(organization),
           goals: (goals || []).map(rowToGoal), habits: (habits || []).map(rowToHabit), habitCheckins: (habit_checkins || []).map(rowToHabitCheckin), notes: (notes || []).map(rowToNote), personalAvailable: [goals, habits, habit_checkins, notes].every(Array.isArray), workAlertsAvailable: work_alerts_supported === true, additionalWorkAlertsAvailable: data.additional_work_alerts_supported === true, taskDetailsAvailable: task_details_supported === true, settingsAdoptionAvailable: settings_adoption_supported === true, bulkCompletionAvailable: bulk_completion_supported === true, allDayWorkAvailable: data.all_day_work_supported === true,
-          workRepeatAvailable: data.work_repeat_supported === true, plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
+          workRepeatAvailable: data.work_repeat_supported === true, beforeWorkAlertsAvailable: data.before_work_alerts_supported === true,
+          plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
       },
       acceptSnapshot: snapshot => { plannerVersion = snapshot.plannerVersion || null; },
       saveTask: (task, state) => {
@@ -452,10 +455,10 @@
         if (state.taskDetailsAvailable !== true) delete row.task_details;
         if (state.allDayWorkAvailable !== true) delete row.work_all_day;
         if (state.workRepeatAvailable !== true) delete row.work_repeat;
-        return api("PUT", `/items/${encodeURIComponent(task.id)}?${allDayAlerts}`, row);
+        return api("PUT", `/items/${encodeURIComponent(task.id)}?${alertCapabilities}`, row);
       },
-      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings?${allDayAlerts}`, body),
-      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}?${allDayAlerts}`, { completed }),
+      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings?${alertCapabilities}`, body),
+      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}?${alertCapabilities}`, { completed }),
       completeOverdue: (items, before) => api("POST", "/items/complete-overdue", { items, before }),
       // Soft delete on the server, so the deletion reaches every device.
       deleteTask: (id) => api("DELETE", `/items/${encodeURIComponent(id)}`),
@@ -472,24 +475,28 @@
       saveHabitCheckin: (habitId, date, completed) => api("PUT", `/habit-checkins/${encodeURIComponent(habitId)}/${encodeURIComponent(date)}`, { completed }),
       saveNote: (item) => api("PUT", `/notes/${encodeURIComponent(item.id)}`, noteToRow(item)),
       deleteNote: (id) => api("DELETE", `/notes/${encodeURIComponent(id)}`),
-      watch({ onRow, onReload, onCompletions }) {
+      watch({ onRow, onReload, onCompletions, onAccountDeleted }) {
         return openLiveSocket({
           url: liveUrl, WebSocketImpl,
-          onMessage: ({ reload, item_completions, table, row, all_day_work_alerts }) => {
+          onMessage: ({ reload, accountDeleted, item_completions, table, row, all_day_work_alerts, before_work_alerts, before_work_additional_alerts }) => {
+            if (accountDeleted) return onAccountDeleted();
             if (reload) {
               return Array.isArray(item_completions) && onCompletions ? onCompletions(item_completions) : onReload();
             }
             if (table && row) {
-              const currentRow = table === "items" && typeof all_day_work_alerts === "string"
-                ? { ...row, work_alerts: all_day_work_alerts }
-                : row;
+              const currentRow = table === "items" ? {
+                ...row,
+                ...(typeof all_day_work_alerts === "string" ? { work_alerts: all_day_work_alerts } : {}),
+                ...(typeof before_work_alerts === "string" ? { work_alerts: before_work_alerts } : {}),
+                ...(typeof before_work_additional_alerts === "string" ? { additional_work_alerts: before_work_additional_alerts } : {}),
+              } : row;
               return onRow(table, currentRow);
             }
           },
           onReconnect: onReload,
         });
       },
-      importRows: (plan) => api("POST", "/import", plan),
+      importRows: (plan) => api("POST", `/import?${alertCapabilities}`, plan),
     };
   }
 
@@ -518,7 +525,8 @@
     let authError = null;
     let settingsSyncError = null;
     let templateSyncError = null;
-    let providers = { password: true, google: false, github: false };
+    let providers = { password: true, google: false, googleLink: false, github: false };
+    let accountDeletion = false;
     let deviceAlertSequence = 0;
     const deviceAlertCommits = new Map();
     const deviceAlertAttempts = new Map();
@@ -530,6 +538,18 @@
     function rememberImport(userId, value) {
       importedAccounts.add(userId);
       try { storage.setItem(`${IMPORTED_KEY}:${userId}`, value); } catch { /* Server receipt and this session still prevent duplicate imports. */ }
+    }
+
+    async function leaveDeletedAccount(target) {
+      const userId = target.user.id;
+      importedAccounts.delete(userId);
+      const keys = [`${IMPORTED_KEY}:${userId}`, deviceDetailsKey(target), deviceAlertsKey(target)];
+      for (const key of keys) {
+        try { storage.removeItem(key); } catch { /* The server account has already been deleted. */ }
+      }
+      if (backend !== target) return;
+      await activate(local);
+      notify("auth");
     }
 
     function readObject(key) {
@@ -786,7 +806,12 @@
       if (!context.revision && !context.pendingWrites) { replaceState(hydrateDeviceExtras(next)); nextBackend.acceptSnapshot?.(next); }
       unwatch = nextBackend.mode === "local"
         ? nextBackend.watch((value) => { if (generation === backendGeneration) { replaceState(value); notify("remote"); } })
-        : nextBackend.watch({ onRow: (table, row) => { if (generation === backendGeneration) { if (context.bulkCompletion) reloadCloud(); else applyRowChange(table, row); } }, onReload: () => { if (generation === backendGeneration) reloadCloud(); }, onCompletions: rows => { if (generation === backendGeneration) applyCompletionChanges(rows); } });
+        : nextBackend.watch({
+          onRow: (table, row) => { if (generation === backendGeneration) { if (context.bulkCompletion) reloadCloud(); else applyRowChange(table, row); } },
+          onReload: () => { if (generation === backendGeneration) reloadCloud(); },
+          onCompletions: rows => { if (generation === backendGeneration) applyCompletionChanges(rows); },
+          onAccountDeleted: () => { if (generation === backendGeneration) leaveDeletedAccount(nextBackend); },
+        });
       if (nextBackend.mode === "cloud" && (context.revision || context.pendingWrites)) await reloadCloud();
       if (generation !== backendGeneration) return;
       await adoptCachedSettings();
@@ -1012,13 +1037,31 @@
     }
     async function sessionUser(generation = backendGeneration) {
       const session = await api("GET", "/session");
-      if (generation === backendGeneration) providers = { password: true, google: Boolean(session.providers?.google), github: Boolean(session.providers?.github) };
+      if (generation === backendGeneration) providers = {
+        password: true,
+        google: Boolean(session.providers?.google),
+        googleLink: !config.native && Boolean(session.providers?.googleLink),
+        github: Boolean(session.providers?.github),
+      };
+      if (generation === backendGeneration) accountDeletion = session.accountDeletion === true;
       return session.user || null;
     }
 
     async function accountCall(path, body) {
       if (!configured) throw new Error("Cloud sync isn't set up on this site yet.");
       return api("POST", path, body);
+    }
+    async function connectProvider(provider, name, authorization, next) {
+      const generation = backendGeneration, userId = backend.user.id;
+      const result = await accountCall(`/auth/${provider}`, { next });
+      if (generation !== backendGeneration || backend.user?.id !== userId) throw new Error("Your account changed. Please try again.");
+      let destination;
+      try { destination = new URL(result.url); }
+      catch { throw new Error(`${name} sign-in couldn't start. Please try again.`); }
+      if (destination.username || destination.password || destination.origin + destination.pathname !== authorization) {
+        throw new Error(`${name} sign-in couldn't start. Please try again.`);
+      }
+      locationRef.assign(destination.href);
     }
     async function signedIn(user, expectedGeneration) {
       if (expectedGeneration !== backendGeneration) throw new Error("Your account changed. Please try again.");
@@ -1058,6 +1101,7 @@
       get supportsPersonal() { return state.personalAvailable !== false; },
       get supportsWorkAlerts() { return backend.mode === "local" || state.workAlertsAvailable === true; },
       get supportsAdditionalWorkAlerts() { return backend.mode === "local" || state.additionalWorkAlertsAvailable === true; },
+      get supportsBeforeWorkAlerts() { return backend.mode === "local" || state.beforeWorkAlertsAvailable === true; },
       get supportsAllDayWork() { return backend.mode === "local" || state.allDayWorkAvailable === true; },
       get supportsWorkRepeat() { return backend.mode === "local" || state.workRepeatAvailable === true; },
       get supportsTaskDetails() { return backend.mode === "local" || state.taskDetailsAvailable === true; },
@@ -1066,6 +1110,7 @@
       adoptItemSettings,
       // Which sign-in methods the Worker has set up (Google needs its client id and secret).
       get providers() { return providers; },
+      get supportsAccountDeletion() { return !config.native && accountDeletion; },
       // A sign-in problem from the last redirect (a cancelled Google sign-in), shown once.
       takeAuthError() { const message = authError; authError = null; return message; },
 
@@ -1202,6 +1247,7 @@
         }
         if (next.workAlerts !== undefined) next.workAlerts = normalizeWorkAlerts(next.workAlerts);
         if (next.workAlerts?.extras && !this.supportsAdditionalWorkAlerts) throw new Error("This server needs an update before it can save multiple alerts per task.");
+        if (!this.supportsBeforeWorkAlerts && hasBeforeWorkAlerts(next.workAlerts)) throw new Error("This server needs an update before it can save before-work alerts.");
         const details = taskDetailsForTask(next);
         if (details !== undefined) {
           next.taskDetails = details;
@@ -1289,8 +1335,13 @@
         const next = { archived: false, ...item, id: item.id || newId() };
         next.soft = softColor(next.color);
         return mutate((current) => {
-          const exists = current.classes.some((existing) => existing.id === next.id);
-          return { ...current, classes: exists ? current.classes.map((existing) => (existing.id === next.id ? next : existing)) : [...current.classes, next] };
+          const existing = current.classes.find((item) => item.id === next.id);
+          const color = next.color?.toLowerCase();
+          if (existing?.color?.toLowerCase() !== color) {
+            const owner = current.classes.find((item) => item.id !== next.id && item.color?.toLowerCase() === color);
+            if (owner) throw new Error(`That color is already used by ${owner.name}.`);
+          }
+          return { ...current, classes: existing ? current.classes.map((existing) => (existing.id === next.id ? next : existing)) : [...current.classes, next] };
         }, (current, target) => target.saveClass(next, current)).then(() => next);
       },
       async resetLocalDemo() {
@@ -1336,25 +1387,45 @@
         if (!configured) throw new Error("Cloud sync isn't set up on this site yet.");
         locationRef.assign(`${apiUrl}/auth/google?next=${encodeURIComponent(redirectPath)}`);
       },
+      pendingGoogleLink() {
+        if (!configured) throw new Error("Google sign-in is available in the online planner.");
+        return api("GET", "/auth/google/link/pending");
+      },
+      async confirmGoogleLink(password, confirmationId) {
+        const generation = backendGeneration;
+        const { user, next } = await accountCall("/auth/google/link/confirm", { password, confirmationId });
+        await signedIn(user, generation);
+        return next;
+      },
+      cancelGoogleLink(confirmationId) {
+        return accountCall("/auth/google/link/cancel", { confirmationId });
+      },
       async signInWithGitHub() {
         if (!configured || !providers.github) throw new Error("GitHub sign-in isn't connected on this copy of DuckPlan yet.");
         locationRef.assign(`${apiUrl}/auth/github?next=${encodeURIComponent(redirectPath)}`);
       },
+      async connectGoogle() {
+        if (!backend.user) throw new Error("Sign in to DuckPlan before connecting Google.");
+        if (!providers.googleLink) throw new Error("Connecting Google isn't available on this copy of DuckPlan yet.");
+        await connectProvider("google", "Google", "https://accounts.google.com/o/oauth2/v2/auth", `${redirectPath}#settings`);
+      },
       async connectGitHub() {
         if (!configured || !providers.github || !backend.user) throw new Error("Sign in to DuckPlan before connecting GitHub.");
-        const generation = backendGeneration, userId = backend.user.id;
         const current = locationRef?.href ? new URL(locationRef.href) : null;
-        const result = await accountCall("/auth/github", { next: current ? `${current.pathname}${current.search}${current.hash}` : redirectPath });
-        if (generation !== backendGeneration || backend.user?.id !== userId) throw new Error("Your account changed. Please try again.");
-        const destination = new URL(result.url);
-        if (destination.origin !== "https://github.com" || destination.pathname !== "/login/oauth/authorize") throw new Error("GitHub sign-in couldn't start. Please try again.");
-        locationRef.assign(destination.href);
+        await connectProvider("github", "GitHub", "https://github.com/login/oauth/authorize", current ? `${current.pathname}${current.search}${current.hash}` : redirectPath);
       },
       async signOut() {
         if (!configured) return;
-        await api("POST", "/auth/sign-out");
+        const result = await api("POST", "/auth/sign-out");
         await activate(local);
         notify("auth");
+        return result;
+      },
+      async deleteAccount(email, password) {
+        const target = backend;
+        if (!target.user || !this.supportsAccountDeletion) throw new Error("Account deletion is unavailable right now.");
+        await accountCall("/auth/delete-account", { email, password });
+        await leaveDeletedAccount(target);
       },
 
       // First sign-in: offer to copy this browser's local tasks into the account.
@@ -1372,6 +1443,7 @@
         const organizationTasks = localState.tasks.some((task) => task.importance || (task.urgency && task.urgency !== "auto"));
         if (!this.supportsWorkAlerts && localState.tasks.some(task => task.workAlerts != null)) throw new Error("This server can't import your work alarm and notification settings yet. They will stay safely in this browser.");
         if (!this.supportsAdditionalWorkAlerts && localState.tasks.some(task => task.workAlerts?.extras)) throw new Error("This server can't import multiple alerts per task yet. They will stay safely in this browser.");
+        if (!this.supportsBeforeWorkAlerts && localState.tasks.some(task => hasBeforeWorkAlerts(task.workAlerts))) throw new Error("This server can't import before-work alerts yet. They will stay safely in this browser.");
         if (!this.supportsAllDayWork && localState.tasks.some(task => task.workAllDay)) throw new Error("All-day work requires a planner server update before importing.");
         if (!this.supportsWorkRepeat && localState.tasks.some(task => task.workRepeat)) throw new Error("Repeating work requires a planner server update before importing.");
         if (!this.supportsTaskDetails && localState.tasks.some(task => taskDetailsForTask(task) != null)) throw new Error("This server can't import your logged time and deadline reminder settings yet. They will stay safely in this browser.");
@@ -1396,12 +1468,12 @@
         const status = await api("GET", "/axis");
         return { connected: Boolean(status.connected), lastSyncedAt: status.lastSyncedAt || null, lastError: status.lastError || null };
       },
-      async connectAxis(icalUrl) { return this.invokeAxis({ mode: "connect", icalUrl }); },
+      async connectAxis(icalUrl, options = {}) { return this.invokeAxis({ mode: "connect", icalUrl, ...options }, options.feedType === "overall" ? "/axis-calendar" : "/axis"); },
       async syncAxisNow() { return this.invokeAxis({ mode: "sync" }); },
-      async invokeAxis(body) {
+      async invokeAxis(body, path = "/axis") {
         if (backend.mode !== "cloud") throw new Error("Sign in to connect Axis.");
         const activeBackend = backend, generation = backendGeneration, context = synchronization;
-        const result = await persistCloudChange(context, () => api("POST", "/axis", body));
+        const result = await persistCloudChange(context, () => api("POST", path, body));
         if (generation !== backendGeneration || activeBackend !== backend) throw new Error("Your account changed. Please try again.");
         await reloadCloud();
         if (generation !== backendGeneration || activeBackend !== backend) throw new Error("Your account changed. Please try again.");
@@ -1411,6 +1483,26 @@
       async disconnectAxis() {
         if (backend.mode !== "cloud") return;
         await api("DELETE", "/axis");
+      },
+      async previewCalendarLink(body) {
+        if (backend.mode !== "cloud") throw new Error("Sign in to link calendars.");
+        const route = body.feedType === "external" || body.feedType === "breaks" ? "/calendar-subscriptions"
+          : body.feedType === "schedule" ? "/axis-schedule" : body.feedType === "overall" ? "/axis-calendar" : "/axis";
+        return api("POST", route, { ...body, mode: "preview" });
+      },
+      async calendarSubscriptions(method, body) {
+        if (backend.mode !== "cloud") throw new Error("Sign in to link calendars.");
+        const generation = backendGeneration;
+        const feeds = await api(method, "/calendar-subscriptions", body);
+        if (generation !== backendGeneration) throw new Error("Your account changed. Please try again.");
+        return feeds;
+      },
+      async axisSchedule(method = "GET", body) {
+        if (backend.mode !== "cloud") throw new Error("Sign in to connect a class schedule.");
+        const generation = backendGeneration;
+        const status = await api(method, "/axis-schedule", body);
+        if (generation !== backendGeneration) throw new Error("Your account changed. Please try again.");
+        return status;
       },
     };
   }

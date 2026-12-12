@@ -5,6 +5,7 @@
   if (root) root.DuckPlannerModel = api;
 })(typeof window !== "undefined" ? window : globalThis, function buildPlannerModel(repeat) {
   const DAY_MS = 86400000;
+  const DEFAULT_DEADLINE_TIME = "23:59";
 
   function pad(value) { return String(value).padStart(2, "0"); }
   function toDateKey(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
@@ -82,8 +83,16 @@
   }
   function deadlineAt(task = {}) {
     if (!task.dueDate) return null;
-    const value = `${task.dueDate}T${task.dueTime || "23:59"}`;
+    const value = `${task.dueDate}T${task.dueTime || DEFAULT_DEADLINE_TIME}`;
     return calendarTime(value) === null ? null : value;
+  }
+  // Keep the last Axis deadline in the editable record, while only current
+  // source deadlines drive the calendar, due counts and overdue actions.
+  function activeDeadlineDate(task) {
+    return task?.axisMissing || task?.axis_missing ? "" : task?.dueDate || "";
+  }
+  function activeDeadlineAt(task) {
+    return activeDeadlineDate(task) ? deadlineAt(task) : null;
   }
   function scheduledEndAt(task = {}) {
     const start = calendarTime(task.scheduledStart);
@@ -93,6 +102,11 @@
     if (explicit !== null && explicit >= start) return task.scheduledEnd;
     const duration = Number(task.durationMinutes || 45);
     return Number.isInteger(duration) && duration > 0 ? calendarWall(start + duration * 60000) : null;
+  }
+  function workSlotKey(task) {
+    const start = task?.scheduledStart;
+    const end = start && !isAllDayWork(task) && scheduledEndAt(task);
+    return end ? `${start}/${end}` : null;
   }
   function isWorkScheduledOn(task, date) {
     const anchor = task.scheduledStart?.slice(0, 10);
@@ -112,7 +126,7 @@
       scheduledEnd: from !== null && to !== null && end !== null ? calendarWall(to + end - from) : null };
   }
   function taskTiming(task = {}, reference = new Date()) {
-    const due = deadlineAt(task), workStart = calendarTime(task.scheduledStart) === null ? null : task.scheduledStart;
+    const due = activeDeadlineAt(task), workStart = calendarTime(task.scheduledStart) === null ? null : task.scheduledStart;
     const workEnd = scheduledEndAt(task), completed = Boolean(task.completed);
     let now = null;
     if (reference instanceof Date && Number.isFinite(reference.getTime())) {
@@ -151,13 +165,13 @@
   function groupForDate(tasks, selectedDate, referenceDate = todayKey()) {
     const groups = { overdue: [], scheduled: [], unscheduled: [], backlog: [], completed: [] };
     for (const task of tasks) {
-      const work = workForDate(task, selectedDate);
+      const work = workForDate(task, selectedDate), dueDate = activeDeadlineDate(task);
       if (task.completed) {
-        if (task.dueDate === selectedDate || work) groups.completed.push(work || task);
+        if (dueDate === selectedDate || work) groups.completed.push(work || task);
       } else if (work) groups.scheduled.push(work);
-      else if (task.dueDate === selectedDate) groups.unscheduled.push(task);
-      else if (task.dueDate && task.dueDate < referenceDate) groups.overdue.push(task);
-      else if (!task.dueDate && !task.scheduledStart) groups.backlog.push(task);
+      else if (dueDate === selectedDate) groups.unscheduled.push(task);
+      else if (dueDate && dueDate < referenceDate) groups.overdue.push(task);
+      else if (!dueDate && !task.scheduledStart) groups.backlog.push(task);
     }
     groups.scheduled.sort((a, b) => scheduledParts(a).minutes - scheduledParts(b).minutes);
     groups.unscheduled.sort((a, b) => (a.dueTime || "99:99").localeCompare(b.dueTime || "99:99"));
@@ -173,7 +187,7 @@
       if (!task || task.completed || task.deleted || task.deleted_at) continue;
       const identity = task.id ?? task;
       if (isWorkScheduledOn(task, date)) work.add(identity);
-      if (task.dueDate === date) due.add(identity);
+      if (activeDeadlineDate(task) === date) due.add(identity);
     }
     return { workCount: work.size, dueCount: due.size };
   }
@@ -193,6 +207,9 @@
 
   return {
     DAY_MS,
+    DEFAULT_DEADLINE_TIME,
+    activeDeadlineAt,
+    activeDeadlineDate,
     addDays,
     datesForView,
     daySummary,
@@ -208,6 +225,7 @@
     isAllDayWork,
     isWorkScheduledOn,
     workForDate,
+    workSlotKey,
     shiftView,
     startOfWeek,
     timeFromMinutes,

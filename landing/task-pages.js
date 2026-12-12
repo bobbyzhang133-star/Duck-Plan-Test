@@ -7,15 +7,16 @@
   function create({ size = 40 } = {}) {
     if (!Number.isInteger(size) || size < 1) throw new Error("Choose a positive task page size.");
     const positions = new Map();
-    function range(total, key) {
+    function range(total, key, index) {
       const count = Math.max(1, Math.ceil(total / size));
-      const page = Math.max(0, Math.min(positions.get(key)?.page || 0, count - 1));
+      const preferred = index >= 0 ? Math.floor(index / size) : positions.get(key)?.page || 0;
+      const page = Math.max(0, Math.min(preferred, count - 1));
       if (!positions.has(key) && positions.size >= 100) positions.delete(positions.keys().next().value);
       positions.set(key, { page, count });
       return { key, page, count, total, start: page * size, end: Math.min(total, (page + 1) * size) };
     }
-    function slice(rows, key) {
-      const meta = range(rows.length, key);
+    function slice(rows, key, { index } = {}) {
+      const meta = range(rows.length, key, index);
       return { ...meta, items: rows.slice(meta.start, meta.end) };
     }
     function groups(values, key) {

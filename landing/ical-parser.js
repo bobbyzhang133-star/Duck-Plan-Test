@@ -89,13 +89,14 @@
     }
     return events;
   }
-  function parseAxisFeed(text) {
+  function parseAxisFeed(text, readDeadline = property => parseDateValue(property?.value)) {
     const byUid = new Map();
     const classes = new Map();
     for (const event of parseEvents(text)) {
       const uid = event.UID?.value.trim();
-      const start = parseDateValue(event.DTSTART?.value);
-      if (!uid || !start) continue;
+      if (!uid || event.STATUS?.value.trim().toUpperCase() === "CANCELLED") continue;
+      const deadline = readDeadline(event.DUE || event.DTSTART);
+      if (!deadline) continue;
       const parts = splitTitle(event.SUMMARY?.value);
       if (parts.classKey && !classes.has(parts.classKey)) {
         classes.set(parts.classKey, { axisKey: parts.classKey, name: parts.courseName, section: parts.section, code: classCode(parts.courseName) });
@@ -106,8 +107,8 @@
         title: parts.title,
         type: itemTypeForTitle(parts.title),
         notes: event.DESCRIPTION ? toPlainText(event.DESCRIPTION.value) : "",
-        dueDate: start.date,
-        dueTime: start.time,
+        dueDate: deadline.date,
+        dueTime: deadline.time,
       });
     }
     return { classes: [...classes.values()], items: [...byUid.values()] };
@@ -142,15 +143,34 @@
     const itemUpdates = [];
     feed.items.forEach((item) => {
       seen.add(item.axisUid);
+      const sourceDeadline = item.dueTime ? `${item.dueDate}T${item.dueTime}` : item.dueDate;
       const owned = { title: item.title, due_date: item.dueDate, class_id: item.classKey ? classIdByKey.get(item.classKey) : null, notes: item.notes };
+      const source = {
+        axis_source_deadline: sourceDeadline,
+        axis_source_move_key: item.sourceMoveKey ?? null,
+      };
       const existing = existingByUid.get(item.axisUid);
       if (!existing) {
-        itemInserts.push({ id: newId(), ...owned, type: item.type, due_time: item.dueTime, source: "axis", axis_uid: item.axisUid, axis_missing: false });
+        itemInserts.push({ id: newId(), ...owned, ...source, type: item.type, due_time: item.dueTime, source: "axis", axis_uid: item.axisUid, axis_missing: false });
         return;
       }
       if (existing.deleted_at || existing.completed) return;
-      const changed = Object.keys(owned).some((key) => (existing[key] ?? null) !== (owned[key] ?? null)) || existing.axis_missing;
-      if (changed) itemUpdates.push({ id: existing.id, ...owned, axis_missing: false });
+      // Legacy rows adopt source tracking during a real update. An unchanged
+      // feed does not rewrite every item just to initialize the new columns.
+      const legacyDeadline = existing.axis_source_deadline == null ? item.previousSourceDeadline ?? null : null;
+      const previousDeadline = existing.axis_source_deadline ?? legacyDeadline;
+      const changedSource = (previousDeadline != null && previousDeadline !== sourceDeadline)
+        || (existing.axis_source_deadline != null && (existing.axis_source_move_key ?? null) !== source.axis_source_move_key);
+      const changedItem = existing.axis_missing || Object.keys(owned).some(key => (existing[key] ?? null) !== (owned[key] ?? null));
+      if (changedItem || changedSource) itemUpdates.push({
+        id: existing.id,
+        ...owned,
+        ...source,
+        previous_source_deadline: existing.axis_source_deadline ?? null,
+        previous_source_move_key: existing.axis_source_move_key ?? null,
+        legacy_source_deadline: legacyDeadline,
+        axis_missing: false,
+      });
     });
     const itemsMissing = existingItems
       .filter((row) => row.axis_uid && !seen.has(row.axis_uid) && !row.completed && !row.deleted_at && !row.axis_missing)
@@ -167,6 +187,7 @@
     normalizeFeedUrl,
     parseAxisFeed,
     parseDateValue,
+    parseProperty,
     pickClassColor,
     planAxisSync,
     splitTitle,

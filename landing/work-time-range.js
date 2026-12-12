@@ -45,7 +45,7 @@
     const end = stamp(values.scheduledEndDate, values.scheduledEndTime);
     if (end === null) throw invalid("scheduledEndTime", "Choose a valid end time for your work.");
     const minutes = (end - start) / 60000;
-    if (minutes <= 0) throw invalid("scheduledEndTime", "End time must be after start time. For overnight work, choose the next end date.");
+    if (minutes <= 0) throw invalid("scheduledEndTime", "End date and time must be after the start.");
     if (minutes < 5) throw invalid("scheduledEndTime", "Work time must be at least 5 minutes.");
     if (minutes > 1440) throw invalid("scheduledEndDate", "Work time can be up to 24 hours. Choose an earlier end date or time.");
     return { scheduledStart: `${values.scheduledDate}T${values.scheduledTime}`, durationMinutes: minutes, ...timed };

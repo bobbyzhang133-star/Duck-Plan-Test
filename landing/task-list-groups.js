@@ -1,8 +1,9 @@
 (function taskListGroupsFactory(root, factory) {
-  const api = factory();
+  const model = typeof module === "object" && module.exports ? require("./planner-model.js") : root?.DuckPlannerModel;
+  const api = factory(model);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DuckTaskListGroups = api;
-})(typeof window !== "undefined" ? window : globalThis, function buildTaskListGroups() {
+})(typeof window !== "undefined" ? window : globalThis, function buildTaskListGroups(model) {
   "use strict";
   const planGroups = [
     ["overdue", "Overdue", "overdue"], ["scheduled", "Scheduled", "scheduled"],
@@ -22,7 +23,8 @@
         order = ["High", "Medium", "Low", "None"].indexOf(priority);
         tone = { High: "overdue", Medium: "priority", Low: "completed", None: "neutral" }[priority];
       } else {
-        const category = task.completed ? "completed" : isOverdue(task) ? "overdue" : task.scheduledStart ? "scheduled" : task.dueDate === today ? "due" : task.dueDate > today ? "upcoming" : "unscheduled";
+        const dueDate = model.activeDeadlineDate(task);
+        const category = task.completed ? "completed" : isOverdue(task) ? "overdue" : task.scheduledStart ? "scheduled" : dueDate === today ? "due" : dueDate > today ? "upcoming" : "unscheduled";
         order = planGroups.findIndex(group => group[0] === category);
         [key, label, tone] = planGroups[order];
       }

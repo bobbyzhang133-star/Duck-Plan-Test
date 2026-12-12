@@ -95,7 +95,7 @@
     const finish = () => {
       if (phase !== "opening") return;
       phase = "open";
-      focusAccount();
+      if (document.activeElement === dialog || !dialog.contains(document.activeElement)) focusAccount();
     };
     if (window.DuckPopupMotion) window.DuckPopupMotion.open(dialog, anchor, finish);
     else finish();

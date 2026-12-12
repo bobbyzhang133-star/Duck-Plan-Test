@@ -2,13 +2,15 @@
   'use strict';
   const running = new Map();
   const ease = window.DuckMotion?.easing || 'cubic-bezier(.22,.8,.24,1)';
-  function capture(source) {
+  function capture(source, includeVisual = true) {
     const element = source instanceof Element ? source : null;
     const capturedAt=window.location?.search.includes('motionAudit=1')?performance.now():null;
     const rect = element?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return null;
     const style=getComputedStyle(element);
-    return {element,capturedAt,visual:sourceVisual(element),label:element.textContent?.trim().replace(/\s+/g,' ')||'',rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},material:{
+    const keepSize = element.matches('.tutorial-target');
+    const copyVisual = includeVisual && !keepSize;
+    return {element,capturedAt,keepSize,visual:copyVisual?sourceVisual(element):null,label:copyVisual?element.textContent?.trim().replace(/\s+/g,' ')||'':'',rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},material:{
       tint:(!style.backgroundColor || style.backgroundColor==='transparent' || style.backgroundColor==='rgba(0, 0, 0, 0)') ? 'rgba(255,255,255,.7)' : style.backgroundColor,sheen:style.backgroundImage || 'none',
       radius:Math.max(0,Math.min(rect.height/2,parseFloat(style.borderTopLeftRadius||style.borderRadius)||0)),
       border:style.border || '1px solid rgba(255,255,255,.9)',shadow:style.boxShadow || 'none',
@@ -178,9 +180,10 @@
     delete element.dataset.popupStage;delete element.dataset.popupStaged;delete element.dataset.popupPrepared;
     element.removeAttribute('aria-busy');schedulePrepare(element);
   }
-  function morph(element, anchor, opening, done) {
+  function morph(element, anchor, opening, done, prepareContent) {
     removeJob(element);
     const editor=element.matches('.task-modal'),custom=element.dataset?.popupLayout==='surface',flexible=element.dataset?.popupFlexible==='true';
+    const lockContent = !opening || element.dataset?.popupInteractiveOpening !== 'true';
     if(editor)known.add(element);
     const audit=auditMotion(opening,anchor),form=element.querySelector(editor?'form':custom?'[data-popup-surface]':'.calendar-preview-card'),heading=element.querySelector(editor?'#modal-title':custom?'[data-popup-heading]':'#calendar-preview-title');
     const previous=running.get(element),oldLayers=previous?.layers;
@@ -209,14 +212,15 @@
     const destinationStyle=getComputedStyle(editor||custom?form:element);
     const destinationPaint=previous?.paint||{tint:destinationStyle.backgroundColor||'#fffdf7',sheen:destinationStyle.backgroundImage||'none',border:destinationStyle.border||'0'};
     reserve(element,box);
-    const sourceBox=previous?.sourceBox||anchorRect(anchor)||{left:box.left+box.width/2-24,top:box.top+box.height/2-20,width:48,height:40};
+    const sourceBox=(!previous?.handoff&&previous?.sourceBox)||anchorRect(anchor)||{left:box.left+box.width/2-24,top:box.top+box.height/2-20,width:48,height:40};
     const material=anchor?.material||{tint:'rgba(255,255,255,.7)',sheen:'none',border:'1px solid rgba(255,255,255,.9)',shadow:'none',color:'#2b210d',radius:20,fontSize:'14px',fontWeight:'700'};
     const chrome=layers(element),{surface,source,label,tiles}=chrome;
     const slices=sliceGeometry(box,sourceBox,material.radius);
     const oldVisibility=anchor?.element?.style.visibility,oldOpacity=form.style.opacity;
     const oldHidden=form.getAttribute('aria-hidden'),oldInert=form.inert;
     element.dataset.popupMotion=opening?'opening':'closing';element.dataset.popupStage=opening?'morph':'content';
-    if(opening){form.inert=true;form.setAttribute('aria-hidden','true');element.setAttribute('aria-busy','true');}
+    if(anchor?.handoffType)element.dataset.popupHandoff=anchor.handoffType;
+    if(opening&&lockContent){form.inert=true;form.setAttribute('aria-hidden','true');element.setAttribute('aria-busy','true');}
     Object.assign(surface.style,{zIndex:'0',left:`${box.left}px`,top:`${box.top}px`,width:`${box.width}px`,height:`${box.height}px`,background:'none',border:'0',boxShadow:'none',willChange:'opacity'});
     tiles.forEach(({tile,paint},index)=>{
       const {base,radius}=slices[index];
@@ -227,26 +231,34 @@
     });
     Object.assign(source.style,{zIndex:'1',left:`${sourceBox.left}px`,top:`${sourceBox.top}px`,width:`${sourceBox.width}px`,height:`${sourceBox.height}px`,borderRadius:`${material.radius}px`,backgroundColor:material.tint,backgroundImage:material.sheen,border:material.border,boxShadow:material.shadow,willChange:'transform, opacity'});
     label.textContent='';
-    if(anchor?.visual)label.append(anchor.visual.cloneNode(true));else label.textContent=anchor?.label||heading.textContent;
+    if(anchor?.visual)label.append(anchor.handoff?anchor.visual:anchor.visual.cloneNode(true));else label.textContent=anchor?.label||heading.textContent;
     Object.assign(label.style,{zIndex:'2',left:'0px',top:'0px',width:`${sourceBox.width}px`,height:`${sourceBox.height}px`,overflow:'hidden',borderRadius:`${material.radius}px`,whiteSpace:'normal',fontWeight:material.fontWeight,fontSize:material.fontSize,lineHeight:box.titleLineHeight||'normal',fontFamily:box.titleFamily||'inherit',letterSpacing:box.titleSpacing||'normal',color:material.color,willChange:'transform, opacity'});
     element.append(surface,source,label);
+    if(anchor?.handoff)anchor.visual.scrollTop=anchor.scrollTop;
     if(anchor?.element?.isConnected)anchor.element.style.visibility='hidden';
     if(opening&&!element.open)element.showModal();
     if(opening)element.focus({preventScroll:true});
+    if(opening)prepareContent?.();
     const full={transform:'translate(0px, 0px) scale(1, 1)'};
     const sourceFull={transform:`translate(${box.left-sourceBox.left}px, ${box.top-sourceBox.top}px) scale(${box.width/sourceBox.width}, ${box.height/sourceBox.height})`};
     const labelSmall={transform:`translate(${sourceBox.left}px, ${sourceBox.top}px) scale(1)`};
     const labelFull={transform:`translate(${box.left+box.titleX}px, ${box.top+box.titleY}px) scale(1)`};
-    const openTime=window.DuckMotion?.duration.popupOpen||240,closeTime=window.DuckMotion?.duration.popupClose||300;
+    const handoffClip=anchor?.handoff?`inset(${sourceBox.top-box.top}px ${box.left+box.width-sourceBox.left-sourceBox.width}px ${box.top+box.height-sourceBox.top-sourceBox.height}px ${sourceBox.left-box.left}px round ${material.radius}px)`:null;
+    const timingHandoff = opening && prepareContent && handoffClip;
+    const sameFrameHandoff = timingHandoff
+      && ['left', 'top', 'width', 'height'].every(edge => Math.abs(sourceBox[edge] - box[edge]) < 1);
+    const openTime=(anchor?.handoffType==='preview'?window.DuckMotion?.duration.control:window.DuckMotion?.duration.popupOpen)||240;
+    const closeTime=window.DuckMotion?.duration.popupClose||300;
     const outTime=window.DuckMotion?.duration.popupContentOut||60;
     const active=[];
     const play=(target,frames,duration,easing=ease)=>{const animation=target.animate(frames,{duration,easing,fill:'both'});animation.finished.catch(()=>{});active.push(animation);return animation;};
-    const entry={animation:null,layers:chrome,box,sourceBox,paint:destinationPaint,stage:'morph',cleanup:null,finish:null};
+    const entry={animation:null,layers:chrome,box,sourceBox,paint:destinationPaint,handoff:anchor?.handoff,stage:'morph',cleanup:null,finish:null};
     entry.cleanup=()=>{
       audit.finish('cancelled');active.forEach(a=>a.cancel());[surface,source,label].forEach(layer=>layer.remove());
       form.style.opacity=oldOpacity;form.inert=oldInert;
       if(oldHidden==null)form.removeAttribute('aria-hidden');else form.setAttribute('aria-hidden',oldHidden);
       if(anchor?.element?.isConnected)anchor.element.style.visibility=oldVisibility||'';
+      if(anchor?.handoff){label.textContent='';delete element.dataset.popupHandoff;}
       delete element.dataset.popupStage;element.removeAttribute('aria-busy');
       // Dynamic previews return to native responsive sizing as soon as motion
       // ends (or reverses). Flexible task editors release the frame too.
@@ -263,7 +275,7 @@
     const follow=(animation,next)=>{entry.animation=animation;animation.finished.then(()=>{if(running.get(element)===entry)next();},()=>{});};
     const move=duration=>{
       entry.stage='morph';element.dataset.popupStage='morph';
-      form.inert=true;form.setAttribute('aria-hidden','true');
+      if(lockContent){form.inert=true;form.setAttribute('aria-hidden','true');}
       const main=play(surface,[{transform:'none'},{transform:'none'}],duration);
       // One endpoint pair per layer, traversed in the opposite direction on close.
       // A separate center/size curve can make the top edge dip then rise.
@@ -276,15 +288,32 @@
       // All live geometry still uses transforms, without per-frame layout/radius changes.
       play(surface,opening?[{opacity:interrupted?.surfaceOpacity??0},{opacity:1,offset:.3},{opacity:1}]:[{opacity:interrupted?.surfaceOpacity??1},{opacity:1,offset:.7},{opacity:0}],duration,'linear');
       play(source,opening?[{opacity:interrupted?.sourceOpacity??1},{opacity:0,offset:.3},{opacity:0}]:[{opacity:interrupted?.sourceOpacity??0},{opacity:0,offset:.7},{opacity:1}],duration,'linear');
-      travel(label,labelSmall,labelFull,interrupted?.label);
       // Keep the source design at takeoff, then crossfade the two identities while
       // the shell is still growing. Native fields stay at their final, crisp size.
-      play(label,opening?[
-        {opacity:interrupted?.labelOpacity??1},{opacity:interrupted?.labelOpacity??1,offset:.2},{opacity:0,offset:.68},{opacity:0}
-      ]:[{opacity:interrupted?.labelOpacity??0},{opacity:0,offset:.48},{opacity:1}],duration,'linear');
-      play(form,opening?[
-        {opacity:interrupted?.content??0},{opacity:interrupted?.content??0,offset:.52},{opacity:1,offset:.96},{opacity:1}
-      ]:[{opacity:interrupted?.content??0},{opacity:0,offset:.2},{opacity:0}],duration,'linear');
+      if (sameFrameHandoff) {
+        // A phone can give both windows identical bounds. Reveal the editor in
+        // that frame and retire the outgoing content at the same moving edge.
+        play(label,[{...labelSmall,opacity:1,clipPath:'inset(0 0 0 0)'},{...labelSmall,opacity:1,clipPath:'inset(100% 0 0 0)'}],duration);
+        play(form,[{opacity:1,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],duration);
+      } else if (timingHandoff) {
+        travel(label,labelSmall,{transform:`translate(${box.left}px, ${box.top}px) scale(${box.width/sourceBox.width}, ${box.height/sourceBox.height})`},interrupted?.label);
+        const sourceTop = sourceBox.top - box.top;
+        const revealStart = `inset(${sourceTop}px ${box.left+box.width-sourceBox.left-sourceBox.width}px ${box.height-sourceTop}px ${sourceBox.left-box.left}px round ${box.radius}px)`;
+        play(label,[{opacity:1},{opacity:1,offset:.55},{opacity:0}],duration,'linear');
+        play(form,[
+          {opacity:1,backgroundColor:destinationPaint.tint,clipPath:revealStart},
+          {opacity:1,backgroundColor:destinationPaint.tint,clipPath:`inset(0px round ${box.radius}px)`}
+        ],duration);
+      } else {
+        travel(label,labelSmall,labelFull,interrupted?.label);
+        play(label,anchor?.handoff?[{opacity:1},{opacity:1,offset:.18},{opacity:0,offset:.52},{opacity:0}]:opening?[
+          {opacity:interrupted?.labelOpacity??1},{opacity:interrupted?.labelOpacity??1,offset:.2},{opacity:0,offset:.68},{opacity:0}
+        ]:[{opacity:interrupted?.labelOpacity??0},{opacity:0,offset:.48},{opacity:1}],duration,'linear');
+        if(handoffClip)play(form,[{clipPath:handoffClip},{clipPath:`inset(0px round ${box.radius}px)`}],duration);
+        play(form,anchor?.handoff?[{opacity:0},{opacity:0,offset:.35},{opacity:1,offset:.82},{opacity:1}]:opening?[
+          {opacity:interrupted?.content??0},{opacity:interrupted?.content??0,offset:.52},{opacity:1,offset:.96},{opacity:1}
+        ]:[{opacity:interrupted?.content??0},{opacity:0,offset:.2},{opacity:0}],duration,'linear');
+      }
       follow(main,entry.finish);
     };
     if(opening)move(openTime);
@@ -299,21 +328,66 @@
     }
     audit.ready();
   }
-  function animate(element, anchor, opening, done=()=>{}) {
-    if ((element.matches?.('.task-modal') && element.querySelector('form')) || (element.matches?.('.calendar-task-preview') && element.querySelector('.calendar-preview-card')) || (element.dataset?.popupLayout==='surface' && element.querySelector('[data-popup-surface]') && element.querySelector('[data-popup-heading]'))) return morph(element,anchor,opening,done);
+  function capturePreviewHandoff(element, outgoing = element.querySelector('.calendar-preview-card')) {
+    cancel(element);
+    const anchor=outgoing&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&element.animate
+      ? capture(element,false)
+      : null;
+    if(!anchor)return null;
+    if (element.hasAttribute('data-tutorial-practice-preview')) return anchor;
+
+    // Keep the existing list as inert paint for the morph. No cloned list,
+    // second dialog, or reusable IDs remain in the outgoing surface.
+    const visual=document.createElement('div');
+    visual.className=element.className;
+    if(element.dataset.dayListKind)visual.dataset.dayListKind=element.dataset.dayListKind;
+    if(element.dataset.assignmentKind)visual.dataset.assignmentKind=element.dataset.assignmentKind;
+    visual.setAttribute('aria-hidden','true');
+    visual.inert=true;
+    Object.assign(visual.style,{width:'100%',height:'100%',maxWidth:'none',maxHeight:'none',margin:'0',borderColor:'transparent',
+      background:'none',boxShadow:'none',boxSizing:'border-box',overflow:'hidden'});
+    Object.assign(anchor,{element:null,visual,handoff:true,scrollTop:element.scrollTop,handoffType:'preview'});
+    outgoing.removeAttribute('id');
+    for(const identified of outgoing.querySelectorAll('[id]'))identified.removeAttribute('id');
+    visual.append(outgoing);
+    return anchor;
+  }
+  function replacePreview(element, replace, done) {
+    const anchor=capturePreviewHandoff(element);
+    if(!anchor){replace();done();return;}
+    anchor.handoffType=element.dataset.dayListKind?'inline':'modal';
+    replace();
+    morph(element,anchor,true,done);
+  }
+  function animate(element, anchor, opening, done=()=>{}, prepareContent) {
+    const keepSize = Boolean(anchor?.keepSize || element.closest?.('[data-tutorial-editor], [data-tutorial-practice-preview]'));
+    if (!keepSize && ((element.matches?.('.task-modal') && element.querySelector('form')) || (element.matches?.('.calendar-task-preview') && element.querySelector('.calendar-preview-card')) || (element.dataset?.popupLayout==='surface' && element.querySelector('[data-popup-surface]') && element.querySelector('[data-popup-heading]')))) return morph(element,anchor,opening,done,prepareContent);
     // Sample an interrupted transform before cancelling, so reversing doesn't jump.
     const previous=running.has(element) ? {transform:getComputedStyle(element).transform,opacity:getComputedStyle(element).opacity} : null;
     cancel(element);
+    if (keepSize && opening && element.matches('dialog:not([open])')) element.showModal();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !element.animate) { done(); return; }
-    const end=transform(element.getBoundingClientRect(),anchorRect(anchor));
-    const full={transform:'translate(0px, 0px) scale(1, 1)',opacity:1};
+    const anchored=element.dataset?.popupLayout==='anchored';
+    const box = element.getBoundingClientRect(), source = anchorRect(anchor);
+    let end = anchored ? 'scale(.985, .96)' : transform(box, source);
+    if (keepSize) {
+      // Preserve the live launcher and the destination's native dimensions.
+      // The short translation follows the line between them without scaling.
+      const x = source ? source.left + source.width / 2 - box.left - box.width / 2 : 0;
+      const y = source ? source.top + source.height / 2 - box.top - box.height / 2 : 8;
+      const fraction = Math.min(1, 10 / (Math.hypot(x, y) || 1));
+      end = `translate(${x * fraction}px, ${y * fraction}px)`;
+      element.setAttribute('data-popup-fixed-size', '');
+    }
+    const full={transform:keepSize?'translate(0px, 0px)':'translate(0px, 0px) scale(1, 1)',opacity:1};
     const small={transform:end,opacity:0};
     if(element.dataset)element.dataset.popupMotion=opening?'opening':'closing';
     const animation=element.animate([previous || (opening?small:full),opening?full:small],{
-      duration:opening?(window.DuckMotion?.duration.popupOpen || 240):(window.DuckMotion?.duration.popupClose || 220),easing:ease,fill:'both',composite:'replace'
+      duration:anchored?(opening?180:150):opening?(window.DuckMotion?.duration.popupOpen || 240):(window.DuckMotion?.duration.popupClose || 220),easing:ease,fill:'both',composite:'replace'
     });
-    const entry={animation,finish:null};
-    entry.finish=()=>{if(running.get(element)!==entry)return;running.delete(element);try{done();}finally{animation.cancel();delete element.dataset?.popupMotion;}};
+    const cleanup = () => { if (keepSize) element.removeAttribute('data-popup-fixed-size'); };
+    const entry={animation,cleanup,finish:null};
+    entry.finish=()=>{if(running.get(element)!==entry)return;running.delete(element);try{done();}finally{animation.cancel();cleanup();delete element.dataset?.popupMotion;}};
     running.set(element,entry);
     animation.finished.then(entry.finish,()=>{});
   }
@@ -339,5 +413,5 @@
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',finishAll);
     document.addEventListener('visibilitychange',()=>{if(document.hidden){finishAll();for(const element of jobs.keys())removeJob(element);}else for(const element of known)if(!element.open)schedulePrepare(element);});
   }
-  window.DuckPopupMotion={capture,mark,prepare,schedulePrepare,reset,open:(el,anchor,done)=>animate(el,anchor,true,done),close:(el,anchor,done)=>animate(el,anchor,false,done),cancel,__testing:{transform,sliceGeometry}};
+  window.DuckPopupMotion={capture,capturePreviewHandoff,mark,prepare,schedulePrepare,reset,open:(el,anchor,done,prepareContent)=>animate(el,anchor,true,done,prepareContent),close:(el,anchor,done)=>animate(el,anchor,false,done),replacePreview,cancel,__testing:{transform,sliceGeometry}};
 })();

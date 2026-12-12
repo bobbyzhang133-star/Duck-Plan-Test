@@ -1,6 +1,16 @@
 /* Presentation only: icons, theme preference, and responsive navigation. */
 (() => {
   "use strict";
+  const root = document.documentElement;
+  // Browsers match :focus-visible on text fields even when a pointer focuses them.
+  document.addEventListener("pointerdown", () => { root.dataset.pointerTextFocus = ""; }, true);
+  document.addEventListener("keydown", (event) => {
+    const editing = event.target instanceof Element && event.target.matches("input,textarea,[contenteditable]");
+    if (event.key === "Tab" || (!editing && (event.key === "Enter" || event.key === " "))) {
+      delete root.dataset.pointerTextFocus;
+    }
+  }, true);
+
   const paths = {
     home: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     tasks: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
@@ -9,15 +19,13 @@
     calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/>',
     goals: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     notes: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    bell: '<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Zm5 3h4"/>'
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
   };
   const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.querySelector(".nav-icon").innerHTML = icon(button.dataset.view);
   });
   document.querySelectorAll("[data-open-navigation]:not(.sidebar-rail-toggle)").forEach((button) => { button.innerHTML = icon("menu"); });
-  document.querySelector("#notification-button").innerHTML = icon("bell");
 
   const themeControl = document.querySelector("#theme-preference");
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -38,9 +46,6 @@
   });
   systemTheme.addEventListener("change", applyTheme);
 
-  const desktop = window.matchMedia("(min-width: 1001px)");
-  desktop.addEventListener("change", () => setSidebar(false));
-  setSidebar(false);
   document.querySelectorAll("button[aria-label], a[aria-label]").forEach((control) => {
     if (!control.title) control.title = control.getAttribute("aria-label");
   });
@@ -97,12 +102,16 @@
     progress.setAttribute("aria-valuenow", String(percent));
     progress.firstElementChild.style.width = `${percent}%`;
     const overdue = groups.overdue.length;
-    const upcoming = tasks.filter((task) => !task.completed && task.dueDate > today).sort((a, b) => `${a.dueDate}${a.dueTime || "99"}`.localeCompare(`${b.dueDate}${b.dueTime || "99"}`)).slice(0, 3);
+    const upcoming = tasks.filter((task) => !task.completed && Model.activeDeadlineDate(task) > today).sort((a, b) => `${a.dueDate}${a.dueTime || "99"}`.localeCompare(`${b.dueDate}${b.dueTime || "99"}`)).slice(0, 3);
     const overdueMarkup = overdue ? `<button type="button" class="overdue-notice" data-go="tasks"><span class="status-dot overdue-dot" aria-hidden="true"></span><strong>${overdue} overdue ${overdue === 1 ? "task" : "tasks"}</strong><span>Review →</span></button>` : "";
-    document.querySelector("#dashboard-upcoming-list").innerHTML = overdueMarkup + (upcoming.length ? upcoming.map((task) => `<button type="button" class="upcoming-item" data-edit-task="${task.id}"><span class="upcoming-date"><strong>${dateObject(task.dueDate).getDate()}</strong><small>${new Intl.DateTimeFormat(undefined, {month:"short"}).format(dateObject(task.dueDate))}</small></span><span class="upcoming-copy"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${formatTime(task.dueTime)}</small></span><span aria-hidden="true">↗</span></button>`).join("") : '<p class="section-helper">No upcoming deadlines. You have room to plan ahead.</p>');
+    document.querySelector("#dashboard-upcoming-list").innerHTML = overdueMarkup + (upcoming.length ? upcoming.map((task) => {
+      const deadline = Model.deadlineAt(task);
+      const time = deadline ? formatTime(deadline.slice(11)) : "Time unavailable";
+      return `<button type="button" class="upcoming-item" data-edit-task="${safeAttribute(task.id)}"><span class="upcoming-date"><strong>${dateObject(task.dueDate).getDate()}</strong><small>${new Intl.DateTimeFormat(undefined, {month:"short"}).format(dateObject(task.dueDate))}</small></span><span class="upcoming-copy"><strong>${safeText(task.title)}</strong><small>${safeText(classInfo(task).name)} · ${safeText(time)}</small></span><span aria-hidden="true">↗</span></button>`;
+    }).join("") : '<p class="section-helper">No upcoming deadlines. You have room to plan ahead.</p>');
     const week = Model.datesForView("week", today);
     document.querySelector("#dashboard-week-strip").innerHTML = week.map((date) => {
-      const dayTasks = tasks.filter(task => task.dueDate === date || Model.isWorkScheduledOn(task, date));
+      const dayTasks = tasks.filter(task => Model.activeDeadlineDate(task) === date || Model.isWorkScheduledOn(task, date));
       const remaining = dayTasks.filter((task) => !task.completed).length;
       const weekday = new Intl.DateTimeFormat(undefined, {weekday:"short"}).format(dateObject(date));
       const weekend = [0, 6].includes(dateObject(date).getDay());

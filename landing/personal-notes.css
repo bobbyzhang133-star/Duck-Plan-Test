@@ -28,3 +28,28 @@
 .personal-note-dialog :is(button,input,textarea,select):focus-visible, .personal-note-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 800px) { .personal-notes-list { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 500px) { .personal-note-card { padding: 20px 16px; }.personal-note-dialog form { padding: 20px 16px; }.personal-note-dialog-heading h2 { font-size: 22px; }.personal-note-footer .secondary-button { min-height: 44px; } }
+
+.class-color-palette { min-width: 0; margin: 0; padding: 0; border: 0; }
+.class-color-palette legend { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.class-color-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(68px,1fr)); gap: 6px; }
+.personal-note-dialog .class-color-swatch {
+  display: grid; justify-items: center; align-content: center; gap: 3px;
+  min-height: 54px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--canvas); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer;
+}
+.class-color-swatch .class-color-dot {
+  display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--swatch);
+}
+.personal-note-dialog .class-color-swatch:not(:disabled):hover { border-color: var(--ink); }
+.personal-note-dialog .class-color-swatch[aria-pressed="true"] { border-color: var(--ink); background: var(--accent-soft); }
+.class-color-swatch[aria-pressed="true"] .class-color-dot::after {
+  content: "✓"; display: grid; place-items: center; width: 15px; height: 15px;
+  border-radius: 50%; background: #fff; color: #24211b; font-weight: 800;
+}
+.personal-note-dialog .class-color-custom { grid-template-columns: 1fr 72px; align-items: center; }
+.personal-note-dialog .class-color-custom input { min-height: 44px; padding: 5px; cursor: pointer; }
+
+.personal-note-dialog .class-color-swatch:disabled { cursor: default; opacity: 1; }
+.class-color-swatch [data-color-owner] { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; line-height: 1.2; }
+#class-color-status { margin: 0; color: var(--ink-deep); font-size: 13px; }
