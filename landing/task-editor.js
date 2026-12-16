@@ -26,11 +26,31 @@
     const deadlineTime = fields.dueTime.value || window.DuckPlannerModel.DEFAULT_DEADLINE_TIME;
     setText("task-deadline-summary", fields.dueDate.value ? `${shortDate.format(new Date(`${fields.dueDate.value}T12:00:00`))} · ${deadlineFormat.format(new Date(`2000-01-01T${deadlineTime}Z`))}` : expanded(deadline) ? "Choose a deadline" : "Optional");
     for (const section of [work, deadline]) section.querySelector("summary").setAttribute("aria-expanded", String(expanded(section)));
-    setText("task-detail-summary", `${fields.classId.selectedOptions[0]?.textContent || "No class"} · ${fields.priority.value}`);
+    const taskClass = fields.classId.selectedOptions[0]?.textContent;
+    setText("task-detail-summary", `${taskClass || "No class"} · ${fields.priority.value}`);
     setText("task-time-summary", fields.actualMinutes.value === "" ? "No time logged" : `${fields.actualMinutes.value} min logged`);
     const alarm = fields.alarmEnabled.checked, notification = fields.notificationEnabled.checked;
-    const additionalAlertSummary = document.getElementById("task-alert-summary")?.dataset?.additionalAlertSummary;
-    setText("task-alert-summary", additionalAlertSummary || (alarm && notification ? "Alarm + notification" : alarm ? "Alarm only" : notification ? "Notification only" : "No alerts"));
+    const alertDetails = document.getElementById("task-alert-summary")?.dataset;
+    const alertSummary = alertDetails?.additionalAlertSummary || (alarm && notification ? "Alarm + notification" : alarm ? "Alarm only" : notification ? "Notification only" : "");
+    setText("task-alert-summary", alertSummary || "No alerts");
+    const repeat = fields.workRepeatPreset?.value ? fields.workRepeatPreset.selectedOptions[0]?.label : "";
+    const repeatSummary = document.getElementById("task-work-repeat-summary");
+    const clearWork = document.querySelector("[data-clear-work-time]");
+    const clearWasFocused = clearWork && document.activeElement === clearWork;
+    if (clearWork) clearWork.hidden = !(date || time || endDate || endTime);
+    if (clearWasFocused && clearWork.hidden) document.querySelector("#task-more-options > summary")?.focus({ preventScroll: true });
+    if (repeatSummary) repeatSummary.hidden = !repeat;
+    setText("task-work-repeat-summary", repeat ? `Repeats · ${repeat}` : "");
+    const more = document.getElementById("task-more-summary");
+    const parts = [fields.workRepeatPreset?.disabled && "Repeat unavailable",
+      fields.classId.value && taskClass, fields.priority.value !== "Medium" && `${fields.priority.value} priority`,
+      fields.actualMinutes.value !== "" && `${fields.actualMinutes.value} min logged`, !date && repeat,
+      fields.notes?.value.trim() && "Notes", fields.reminderChoice?.value !== undefined && fields.reminderChoice.value !== "default" && "Deadline reminder",
+      (fields.importance?.value || (fields.urgency?.value && fields.urgency.value !== "auto")) && "Matrix settings"].filter(Boolean);
+    if (more) {
+      more.hidden = !parts.length;
+      setText("task-more-summary", parts.join(" · "));
+    }
   }
   for (const section of [work, deadline]) section.addEventListener("toggle", refresh);
   form.addEventListener("click", event => {
@@ -55,4 +75,5 @@
     if (node) new MutationObserver(refresh).observe(node, { childList: true, characterData: true, subtree: true });
   }
   refresh();
+  window.DuckTaskEditorSummary = Object.freeze({ refresh });
 })();

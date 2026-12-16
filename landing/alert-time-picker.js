@@ -1,4 +1,4 @@
-/* Bind alert fields to the shared time wheel and an inline calendar. */
+/* Bind alert fields to the timing menu, time wheel, and inline calendar. */
 (() => {
   "use strict";
 
@@ -64,35 +64,214 @@
     return svg;
   }
 
-  function closeLead(restoreFocus = false) {
-    if (!leadPicker) return;
-    const { lead, leadPanel } = leadPicker;
-    leadPicker = null;
-    if (restoreFocus && !lead.disabled) lead.focus({ preventScroll: true });
-    motion.setExpanded(leadPanel, false, { trigger: lead });
+  function bubbleOutline(width, height, side, tailX, tailY, depth) {
+    const start = 10, radius = Math.min(20, width / 2, height / 2);
+    const right = start + width;
+    const bottom = start + height;
+    // Draw clockwise so the tail uses the same curve on every edge.
+    function edge(x, y, dx, dy, length, tip) {
+      const point = (along, out = 0) => `${x + dx * along + dy * out} ${y + dy * along - dx * out}`;
+      const base = Math.min(11, length / 2);
+      if (tip === undefined || base < 3) return `L ${point(length)}`;
+      const center = Math.max(base, Math.min(length - base, tip));
+      return `L ${point(center - base)}
+        C ${point(center - base * .55)} ${point(center - base * .27, depth * .75)} ${point(center - 1, depth)}
+        Q ${point(center, depth * 1.12)} ${point(center + 1, depth)}
+        C ${point(center + base * .27, depth * .75)} ${point(center + base * .55)} ${point(center + base)}
+        L ${point(length)}`;
+    }
+    return `M ${start + radius} ${start}
+      ${edge(start + radius, start, 1, 0, width - 2 * radius, side === "below" ? tailX - radius : undefined)}
+      Q ${right} ${start} ${right} ${start + radius}
+      ${edge(right, start + radius, 0, 1, height - 2 * radius, side === "left" ? tailY - radius : undefined)}
+      Q ${right} ${bottom} ${right - radius} ${bottom}
+      ${edge(right - radius, bottom, -1, 0, width - 2 * radius, side === "above" ? width - radius - tailX : undefined)}
+      Q ${start} ${bottom} ${start} ${bottom - radius}
+      ${edge(start, bottom - radius, 0, -1, height - 2 * radius, side === "right" ? height - radius - tailY : undefined)}
+      Q ${start} ${start} ${start + radius} ${start} Z`.replace(/\s+/g, " ");
   }
 
-  function openLead(input, control) {
+  function paintLead(control) {
+    const { lead, leadPanel } = control;
+    const rect = leadPanel.getBoundingClientRect();
+    const anchor = lead.firstElementChild.getBoundingClientRect();
+    const tailX = anchor.left + anchor.width / 2 - rect.left;
+    const tailY = anchor.top + anchor.height / 2 - rect.top;
+    const side = leadPanel.dataset.side;
+    const outline = bubbleOutline(rect.width, rect.height, side, tailX, tailY, 9);
+    leadPanel.style.setProperty("--alert-bubble-outline", `path("${outline}")`);
+    // Pin the transform to the tip of the same contour the glass and rim use.
+    const x = side === "right" ? -9 : side === "left" ? rect.width + 9
+      : Math.max(31, Math.min(rect.width - 31, tailX));
+    const y = side === "below" ? -9 : side === "above" ? rect.height + 9
+      : Math.max(31, Math.min(rect.height - 31, tailY));
+    leadPanel.style.transformOrigin = `${x}px ${y}px`;
+  }
+
+  const leadOvershoot = 44;
+  const collapsedLead = "scale(.06)";
+
+  function leadSpring(panel, from) {
+    const viewport = window.visualViewport;
+    const left = (viewport?.offsetLeft ?? 0) + 8;
+    const top = (viewport?.offsetTop ?? 0) + 8;
+    const right = left + (viewport?.width ?? innerWidth) - 16;
+    const bottom = top + (viewport?.height ?? innerHeight) - 16;
+    const rect = panel.getBoundingClientRect();
+    const side = panel.dataset.side;
+    const horizontal = side === "right" || side === "left";
+    const room = side === "right" ? right - rect.right : side === "left" ? rect.left - left
+      : side === "below" ? bottom - rect.bottom : rect.top - top;
+    const length = (horizontal ? rect.width : rect.height) + 9;
+    const extent = distance => {
+      const scale = 1 + (distance > 0 ? Math.max(0, Math.min(distance, room)) : distance) / length;
+      return horizontal ? `scale(${scale}, 1)` : `scale(1, ${scale})`;
+    };
+    return [
+      { transform: from, easing: "cubic-bezier(.25,.1,.45,1)" },
+      { transform: extent(leadOvershoot), offset: .59, easing: "cubic-bezier(.45,0,.55,1)" },
+      { transform: extent(-26), offset: .82, easing: "cubic-bezier(.37,0,.64,1)" },
+      { transform: extent(5), offset: .94, easing: "ease-out" },
+      { transform: "scale(1)" },
+    ];
+  }
+
+  function closeLead(restoreFocus = false) {
+    if (!leadPicker) return;
+    const control = leadPicker;
+    const { lead, leadPanel } = control;
+    leadPicker = null;
+    if (restoreFocus && !lead.disabled) lead.focus({ preventScroll: true });
+    if (typeof leadPanel.hidePopover !== "function" || !leadPanel.matches(":popover-open")) {
+      motion.setExpanded(leadPanel, false, { trigger: lead });
+      return;
+    }
+    lead.setAttribute("aria-expanded", "false");
+    leadPanel.inert = true;
+    const conceal = () => {
+      leadSize.unobserve(leadPanel);
+      leadPanel.hidePopover();
+      leadPanel.hidden = true;
+    };
+    const anchor = lead.firstElementChild;
+    if (!anchor.getClientRects().length) {
+      motion.settleWithin(leadPanel);
+      conceal();
+      return;
+    }
+    motion.overlay(leadPanel, false, conceal, {
+      keyframes: [{ transform: getComputedStyle(leadPanel).transform }, { transform: collapsedLead }],
+      duration: 220,
+    });
+  }
+
+  function placeLead(control) {
+    const { lead, leadPanel } = control;
+    const viewport = window.visualViewport;
+    const gutter = 8;
+    const left = (viewport?.offsetLeft ?? 0) + gutter;
+    const top = (viewport?.offsetTop ?? 0) + gutter;
+    const right = left + (viewport?.width ?? innerWidth) - gutter * 2;
+    const bottom = top + (viewport?.height ?? innerHeight) - gutter * 2;
+    const anchor = lead.firstElementChild.getBoundingClientRect();
+    const gap = 10;
+    const width = Math.min(244, right - left);
+    const anchorY = anchor.top + anchor.height / 2;
+    const roomAbove = anchor.top - gap - top;
+    const roomBelow = bottom - anchor.bottom - gap;
+    leadPanel.style.inlineSize = `${width}px`;
+    const side = anchor.right + gap + width <= right ? "right"
+      : anchor.left - gap - width >= left ? "left"
+      : roomBelow >= roomAbove ? "below" : "above";
+    const horizontal = side === "right" || side === "left";
+    // Reserve room for the overshoot even when the portrait menu has to scroll.
+    const availableHeight = horizontal ? bottom - top : Math.max(roomAbove, roomBelow) - leadOvershoot;
+    leadPanel.style.setProperty("--alert-menu-max-body", `${Math.max(0, Math.min(availableHeight, 420) - 2)}px`);
+    const height = leadPanel.offsetHeight;
+    const x = side === "right" ? anchor.right + gap : side === "left" ? anchor.left - gap - width : anchor.left;
+    const y = horizontal ? anchorY - height / 2 : side === "below" ? anchor.bottom + gap : anchor.top - gap - height;
+    const panelLeft = Math.max(left, Math.min(x, right - width));
+    const panelTop = Math.max(top, Math.min(y, bottom - height));
+    leadPanel.style.left = `${panelLeft}px`;
+    leadPanel.style.top = `${panelTop}px`;
+    leadPanel.dataset.side = side;
+    paintLead(control);
+  }
+
+  function openLead(control, options) {
     if (leadPicker === control) { closeLead(true); return; }
     if (control.lead.disabled) return;
     closeLead();
-    input.form.dispatchEvent(new CustomEvent("duck-wheel-open", { detail: control.lead }));
+    control.lead.form.dispatchEvent(new CustomEvent("duck-wheel-open", { detail: control.lead }));
     const picker = window.DuckAlertOffsetPicker.create({
-      value: control.minutesBefore,
-      onApply(minutes) {
-        closeLead(true);
-        input.dispatchEvent(new CustomEvent("duck-alert-offset-change", { bubbles: true, detail: minutes }));
-      },
-      onExact() {
-        closeLead();
-        control.trigger.click();
-      },
+      ...options,
       onClose() { closeLead(true); },
     });
-    control.leadPanel.replaceChildren(picker.element);
+    const { lead, leadPanel } = control;
+    const supportsPopover = typeof leadPanel.showPopover === "function";
+    const start = supportsPopover && leadPanel.matches(":popover-open")
+      ? getComputedStyle(leadPanel).transform : collapsedLead;
+    motion.settleWithin(leadPanel);
+    leadPanel.replaceChildren(picker.element);
     leadPicker = control;
-    motion.setExpanded(control.leadPanel, true, { trigger: control.lead, reveal: picker.revealTarget });
+    if (supportsPopover) {
+      const outline = icon("");
+      outline.setAttribute("class", "alert-lead-bubble-rim");
+      outline.removeAttribute("viewBox");
+      leadPanel.append(outline);
+      leadPanel.setAttribute("popover", "manual");
+      leadPanel.hidden = leadPanel.inert = false;
+      leadPanel.showPopover();
+      lead.setAttribute("aria-expanded", "true");
+      placeLead(control);
+      motion.overlay(leadPanel, true, () => {
+        if (leadPicker === control) placeLead(control);
+      }, { keyframes: leadSpring(leadPanel, start), duration: 860, easing: "linear", padDroppedFrames: true });
+      leadSize.observe(leadPanel);
+    } else {
+      motion.setExpanded(leadPanel, true, { trigger: lead, reveal: picker.revealTarget });
+    }
     picker.focus();
+  }
+
+  function createLeadControl(lead, id, labelId) {
+    const leadPanel = node("div", "alert-lead-panel");
+    leadPanel.hidden = true;
+    leadPanel.id = `alert-lead-panel-${id}`;
+    leadPanel.setAttribute("role", "dialog");
+    leadPanel.setAttribute("aria-labelledby", labelId);
+    lead.setAttribute("aria-controls", leadPanel.id);
+    lead.setAttribute("aria-haspopup", "dialog");
+    lead.setAttribute("aria-expanded", "false");
+    const control = { lead, leadPanel };
+    return control;
+  }
+
+  const addControls = new WeakMap();
+  function chooseNotification(lead, { available, relative, exactError, onChoose }) {
+    let control = addControls.get(lead);
+    if (!control) {
+      control = createLeadControl(lead, lead.id, lead.firstElementChild.id);
+      lead.after(control.leadPanel);
+      addControls.set(lead, control);
+    }
+    const draft = { form: lead.form, value: "" };
+    const suggestedTime = `${draftDate(draft)}T${timeValue(draft)}`;
+    function choose(entry) {
+      closeLead(true);
+      onChoose(entry);
+    }
+    openLead(control, {
+      relative, available,
+      onApply: minutesBefore => {
+        if (available(minutesBefore)) choose({ at: null, minutesBefore });
+      },
+      exactChoice: {
+        value: exactError(suggestedTime) ? "" : suggestedTime,
+        error: exactError,
+        apply: at => choose({ at }),
+      },
+    });
   }
 
   function sync(input, label, timing) {
@@ -148,27 +327,31 @@
     const lead = node("button", "alert-lead-trigger");
     lead.type = "button";
     lead.hidden = true;
-    lead.dataset.buttonIcon = input.closest("[data-alert-channel]")?.dataset.alertChannel === "notification" ? "mail" : "bell";
+    if (!input.closest(".work-alert-main")) {
+      lead.dataset.buttonIcon = input.closest("[data-alert-channel]")?.dataset.alertChannel === "notification" ? "mail" : "bell";
+    }
     const leadValue = node("span", "alert-lead-value");
     leadValue.id = `alert-lead-value-${input.id}`;
-    const caret = icon("m6 9 6 6 6-6");
-    caret.classList.add("alert-lead-caret");
-    lead.append(leadValue, caret);
-    const leadPanel = node("div", "alert-lead-panel");
-    leadPanel.hidden = true;
-    leadPanel.id = `alert-lead-panel-${input.id}`;
-    leadPanel.setAttribute("role", "group");
-    leadPanel.setAttribute("aria-labelledby", leadValue.id);
-    lead.setAttribute("aria-controls", leadPanel.id);
-    lead.setAttribute("aria-expanded", "false");
+    lead.append(leadValue);
+    const control = createLeadControl(lead, input.id, leadValue.id);
     // Keep the native field in its original form/label while placing the
     // buttons outside labels, which avoids conflicting label activation.
     const source = input.closest("label") || input;
-    source.after(lead, leadPanel, trigger, panel);
+    source.after(lead, control.leadPanel, trigger, panel);
     input.hidden = true;
-    const control = { source, trigger, value, lead, leadValue, leadPanel };
+    Object.assign(control, { source, trigger, value, leadValue });
     controls.set(input, control);
-    lead.addEventListener("click", () => openLead(input, control));
+    lead.addEventListener("click", () => openLead(control, {
+      value: control.minutesBefore,
+      onApply(minutes) {
+        input.dispatchEvent(new CustomEvent("duck-alert-offset-change", { bubbles: true, detail: minutes }));
+        closeLead(true);
+      },
+      onExact() {
+        closeLead();
+        trigger.click();
+      },
+    }));
     sync(input, label);
     return trigger;
   }
@@ -231,6 +414,21 @@
   const form = document.getElementById("task-form");
   const section = document.getElementById("task-alarm-options");
   const modal = form.closest("dialog");
+  const reposition = () => {
+    const panel = leadPicker?.leadPanel;
+    if (typeof panel?.hidePopover === "function" && panel.matches(":popover-open") && !panel.dataset.uiExpansion) placeLead(leadPicker);
+  };
+  const leadSize = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (target === leadPicker?.leadPanel && !target.dataset.uiExpansion) placeLead(leadPicker);
+    }
+  });
+  window.addEventListener("resize", reposition);
+  window.visualViewport?.addEventListener("resize", reposition);
+  form.addEventListener("scroll", reposition);
+  document.addEventListener("pointerdown", event => {
+    if (leadPicker && !leadPicker.lead.contains(event.target) && !leadPicker.leadPanel.contains(event.target)) closeLead();
+  });
   function closeWithin(root) { if (leadPicker && root.contains(leadPicker.lead)) closeLead(); }
   form.addEventListener("duck-wheel-open", event => { if (leadPicker?.lead !== event.detail) closeLead(); });
   form.addEventListener("keydown", event => {
@@ -246,7 +444,7 @@
   for (const event of ["reset", "submit"]) form.addEventListener(event, () => closeLead(), true);
   section.addEventListener("toggle", () => { if (!section.open) closeLead(); });
   modal.addEventListener("close", () => closeLead());
-  window.DuckAlertTimePicker = Object.freeze({ attach, sync, triggerFor, timeValue, draftDate, renderDate, closeWithin });
+  window.DuckAlertTimePicker = Object.freeze({ attach, sync, triggerFor, timeValue, draftDate, renderDate, closeWithin, chooseNotification });
   attach(form?.elements.alarmAt, "Alarm");
   attach(form?.elements.notificationAt, "Notification");
 })();

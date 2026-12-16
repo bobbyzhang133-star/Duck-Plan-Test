@@ -16,16 +16,16 @@
     <link rel="stylesheet" href="./personal-notes.css?v=318" />
     <link rel="stylesheet" href="./personal-goals.css?v=237" />
     <link rel="stylesheet" href="./planner-clarity.css" />
-    <link rel="stylesheet" href="./planner-motion.css?v=316" />
+    <link rel="stylesheet" href="./planner-motion.css?v=321" />
     <link rel="stylesheet" href="./phone-navigation.css?v=phone-navigation-20261112" />
     <link rel="stylesheet" href="./calendar-library-tabs.css?v=template-library-20261113" />
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
-    <link rel="stylesheet" href="./calendar-date-clarity.css?v=317" />
+    <link rel="stylesheet" href="./calendar-date-clarity.css?v=335" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=ocs-work-study" />
     <link rel="stylesheet" href="./calendar-relationships.css?v=228" />
-    <link rel="stylesheet" href="./task-editor.css?v=320" />
-    <link rel="stylesheet" href="./alert-offset-picker.css?v=254" />
-    <link rel="stylesheet" href="./task-list-categories.css?v=294" />
+    <link rel="stylesheet" href="./task-editor.css?v=333" />
+    <link rel="stylesheet" href="./alert-offset-picker.css?v=345" />
+    <link rel="stylesheet" href="./task-list-categories.css?v=346" />
     <link rel="stylesheet" href="./planner-actions.css?v=notification-mail-20261202" />
     <meta name="application-name" content="DuckPlan" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -110,6 +110,7 @@
               <div class="calendar-task-content" id="calendar-tasks-panel" role="tabpanel" aria-labelledby="calendar-tasks-tab" tabindex="0">
               <div class="panel-heading"><div class="task-sidebar-heading"><div><p class="section-kicker">Tasks</p><h2 id="daily-plan-heading">Today</h2><p class="panel-date" id="daily-panel-date"></p><p class="panel-progress" id="daily-panel-progress"></p></div></div><button type="button" class="secondary-button compact-button" id="plan-selected-date" data-button-icon="plus">Add task</button></div>
               <div class="task-category-progress" id="task-category-progress" role="progressbar" aria-label="Selected day's task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+              <div class="task-row-commands" role="group" aria-label="Task details" hidden><button type="button" class="secondary-button" data-task-rows="expand" aria-controls="calendar-tasks-panel">Expand all</button><button type="button" class="secondary-button" data-task-rows="collapse" aria-controls="calendar-tasks-panel">Collapse all</button></div>
               <div id="calendar-tutorial-practice-task" hidden></div>
               <div class="task-section overdue-section" id="overdue-section" data-category-tone="overdue"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="overdue-task-list" data-collapse="overdue"><span><span class="status-dot overdue-dot"></span>Overdue</span><strong id="overdue-count">0</strong></button><button class="secondary-button overdue-complete-button" type="button" data-button-icon="check-all" data-complete-overdue hidden>Complete all overdue</button><div class="daily-task-list" id="overdue-task-list"></div></div>
               <div class="task-section" data-category-tone="scheduled"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="scheduled-task-list" data-collapse="scheduled"><span><span class="status-dot scheduled-dot"></span>Scheduled</span><strong id="scheduled-count">0</strong></button><div class="daily-task-list" id="scheduled-task-list"></div></div>
@@ -134,7 +135,7 @@
                 </div>
               </div>
               <div class="phone-week-strip" id="phone-week-strip" role="group" aria-label="Choose a day" hidden></div>
-              <p class="sr-only" id="calendar-status" role="status" aria-live="polite"></p><p class="sr-only" id="calendar-drag-instructions">Drag scheduled work to another day or time. Keyboard users can hold Alt and use the arrow keys to reschedule in 15-minute steps.</p>
+              <p class="sr-only" id="calendar-status" role="status" aria-live="polite"></p><p class="sr-only" id="calendar-drag-instructions">On touch screens, press and hold a work block, then drag it to reschedule. With a mouse, drag the block directly. With a keyboard, hold Alt and use the arrow keys.</p>
               <div id="planner-calendar" class="planner-calendar" tabindex="0" role="region" aria-label="Calendar schedule"></div>
               <template id="calendar-deadline-disclosure-template">
                 <section class="calendar-deadline-disclosure" id="calendar-deadline-disclosure" aria-labelledby="calendar-deadline-disclosure-title" hidden>
@@ -158,6 +159,7 @@
           <div class="panel-heading task-heading"><div><p class="section-kicker">Everything in one place</p><h2>Tasks</h2><p class="task-category-summary" id="task-category-summary" aria-live="polite"></p></div></div>
           <div class="task-category-toolbar"><div class="filter-row" role="group" aria-label="Filter tasks"><button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">Active <span data-task-filter-count="all">0</span></button><button class="filter-chip" type="button" data-filter="today" aria-pressed="false">Today <span data-task-filter-count="today">0</span></button><button class="filter-chip" type="button" data-filter="upcoming" aria-pressed="false">Upcoming <span data-task-filter-count="upcoming">0</span></button><button class="filter-chip" type="button" data-filter="done" aria-pressed="false">Done <span data-task-filter-count="done">0</span></button></div><label class="task-group-control" id="task-group-control"><span>Group by</span><select id="task-grouping" aria-label="Group tasks by"><option value="plan">Plan</option><option value="class">Class</option><option value="priority">Priority</option></select></label></div>
           <button class="secondary-button overdue-complete-button" type="button" data-button-icon="check-all" data-complete-overdue hidden>Complete all overdue</button>
+          <div class="task-row-commands" role="group" aria-label="Task details" hidden><button type="button" class="secondary-button" data-task-rows="expand" aria-controls="all-task-list">Expand all</button><button type="button" class="secondary-button" data-task-rows="collapse" aria-controls="all-task-list">Collapse all</button></div>
           <div id="task-pages-top"></div><div class="task-list expanded" id="all-task-list"></div><div class="empty-state" id="task-empty" hidden><span class="empty-duck" data-duck-state="encouraging" aria-hidden="true"></span><h3>A little room to plan.</h3><p>Try another filter or add a new task.</p></div>
           <div id="task-matrix-root" hidden></div>
           <div id="task-pages-bottom"></div>
@@ -268,9 +270,10 @@
       <div class="task-editor-content">
       <label class="task-editor-title"><span class="sr-only">Task name (required)</span><input name="title" required maxlength="80" placeholder="Add title" /></label>
       <label class="task-quick-description">Description<textarea name="quickDescription" rows="2" maxlength="20000"></textarea></label>
+      <button type="button" class="text-link task-quick-full" id="task-quick-full" hidden>More options</button>
       <div class="task-editor-timing">
       <button type="button" class="task-add-timing" data-add-task-timing="work" aria-controls="task-work-fields" aria-expanded="false"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg><span>Add work time</span></button>
-      <details class="schedule-disclosure editor-work" id="task-schedule-options"><summary role="button" aria-controls="task-work-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="editor-summary-label"><span class="sr-only" id="task-work-label">Add work time</span><span class="editor-summary-copy" id="task-work-summary">Optional</span></span></summary>
+      <details class="schedule-disclosure editor-work" id="task-schedule-options" data-inline-editor-section><summary role="button" aria-controls="task-work-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="editor-summary-label"><span class="sr-only" id="task-work-label">Add work time</span><span class="editor-summary-copy" id="task-work-summary">Optional</span><span class="editor-summary-copy" id="task-work-repeat-summary" hidden></span></span></summary>
         <fieldset class="form-section" id="task-work-fields"><legend class="sr-only">Scheduled work</legend>
           <div class="work-date-time timing-date-time">
             <label class="work-all-day"><span>All day</span><input name="workAllDay" type="checkbox" role="switch" /></label>
@@ -300,7 +303,7 @@
             </div>
           </div>
           <input name="durationMinutes" type="hidden" value="60" />
-          <div class="work-repeat">
+          <div id="task-repeat-inline"><div class="work-repeat">
             <div class="work-repeat-choice">
               <span id="work-repeat-label">Repeat</span>
               <div class="work-repeat-select">
@@ -320,12 +323,11 @@
               </div>
             </div>
             <p id="work-repeat-help" class="field-help" hidden></p>
-          </div>
-          <button type="button" class="text-link work-clear-button" data-clear-work-time>Clear work time</button>
+          </div></div>
         </fieldset>
       </details>
       <button type="button" class="task-add-timing" data-add-task-timing="due" aria-controls="task-deadline-fields" aria-expanded="false"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg><span>Add due date</span></button>
-      <details class="task-editor-deadline" id="task-deadline-options">
+      <details class="task-editor-deadline" id="task-deadline-options" data-inline-editor-section>
         <summary role="button" aria-controls="task-deadline-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg><span class="editor-summary-label"><span class="sr-only" id="task-deadline-label">Add due date</span><span class="editor-summary-copy" id="task-deadline-summary">Optional</span></span></summary>
         <fieldset class="form-section" id="task-deadline-fields">
           <legend class="sr-only">Deadline</legend>
@@ -344,38 +346,61 @@
           <button type="button" class="text-link work-clear-button" data-clear-due-date>Remove due date</button>
         </fieldset>
       </details>
-      <details class="editor-alerts" id="task-alarm-options"><summary role="button"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8Zm4 11h4"/></svg><span class="editor-summary-label"><span class="sr-only">Alerts</span><span class="editor-summary-copy" id="task-alert-summary"></span></span></summary>
-        <fieldset class="form-section" data-alert-channel="alarm"><legend class="sr-only" id="task-alarm-legend">Ringing alarm</legend><label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" checked /><span aria-hidden="true" data-button-icon="bell"></span><span>Ringing alarm</span></label><p id="task-alarm-help">Rings in the iPhone app only.</p><label><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label><div class="work-alert-link"><small id="alarm-link-status">At work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet" hidden>Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
-          <div class="work-extra-alerts" data-extra-alerts="alarm"></div>
-          <button type="button" class="text-link add-work-alert" data-add-alert="alarm">Add another alarm</button>
+      <details class="editor-alerts" id="task-alarm-options" data-inline-editor-section><summary role="button"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8Zm4 11h4"/></svg><span class="editor-summary-label"><span class="sr-only">Alerts</span><span class="editor-summary-copy" id="task-alert-summary"></span></span></summary>
+        <fieldset class="form-section" data-alert-channel="notification"><legend class="sr-only">Normal notification</legend>
+          <div class="work-alert-main">
+            <svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <label class="sr-only"><span>Notification date and time</span><input name="notificationAt" type="datetime-local" aria-describedby="notification-link-status" /></label>
+            <label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" role="switch" checked /><span class="sr-only">Normal notification</span></label>
+          </div>
+          <div class="work-alert-link"><small id="notification-link-status">At alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="mail" data-button-tone="quiet" hidden>Use alarm time</button></div>
+          <div class="work-extra-alerts" data-extra-alerts="notification"></div>
+          <button type="button" class="text-link add-work-alert" id="add-notification" data-add-alert="notification"><span id="add-notification-label">Add notification</span></button>
         </fieldset>
         <hr class="work-alert-divider" aria-hidden="true" />
-        <fieldset class="form-section" data-alert-channel="notification"><legend class="sr-only">Normal notification</legend><label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" checked /><span aria-hidden="true" data-button-icon="mail"></span><span>Normal notification</span></label><p id="task-notification-help">While DuckPlan is open.</p><label>Notification date and time<input name="notificationAt" type="datetime-local" aria-describedby="task-notification-help notification-link-status" /></label><div class="work-alert-link"><small id="notification-link-status">At alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="mail" data-button-tone="quiet" hidden>Use alarm time</button></div>
-          <div class="work-extra-alerts" data-extra-alerts="notification"></div>
-          <button type="button" class="text-link add-work-alert" data-add-alert="notification">Add another notification</button>
+        <fieldset class="form-section" data-alert-channel="alarm"><legend class="sr-only" id="task-alarm-legend">Ringing alarm</legend>
+          <div id="task-primary-alarm"><div class="work-alert-main">
+            <svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 1M4 5l3-2m10 0 3 2M7 19l-2 2m12-2 2 2"/></svg>
+            <label class="sr-only"><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label>
+            <small id="task-alarm-help">iPhone app only</small>
+            <label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" role="switch" /><span class="sr-only">Ringing alarm</span></label>
+          </div>
+          <div class="work-alert-link"><small id="alarm-link-status">At work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet" hidden>Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
+          </div>
+          <div class="work-extra-alerts" data-extra-alerts="alarm"></div>
+          <button type="button" class="text-link add-work-alert" data-add-alert="alarm">Add alarm</button>
         </fieldset>
         <p id="task-alert-offset-help" class="work-alert-note" hidden>Before-work alerts need a server update.</p>
         <p id="task-extra-alert-help" class="work-alert-note" role="status" hidden></p>
-        <p id="task-alert-time-help" class="work-alert-note"></p><p id="task-alert-storage-help" class="work-alert-note" hidden>Alert settings save on this device only.</p>
+        <p id="task-alert-storage-help" class="work-alert-note" hidden>Alert settings save on this device only.</p>
       </details>
-      <details class="plain-disclosure task-extra-options" id="task-detail-options"><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="editor-summary-label"><span class="sr-only">Class &amp; priority</span><span class="editor-summary-copy" id="task-detail-summary"></span></span></summary><div class="form-grid"><label>Class<select name="classId"></select></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Deadline reminder<select name="reminderChoice">
+      <details id="task-more-options" data-inline-editor-section>
+        <summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span class="editor-summary-label"><span>More options</span><span class="editor-summary-copy" id="task-more-summary" hidden></span></span></summary>
+        <div id="task-more-fields">
+      <div id="task-repeat-optional"></div>
+      <button type="button" class="text-link work-clear-button" data-clear-work-time hidden>Clear work time</button>
+      <details class="plain-disclosure task-extra-options" id="task-detail-options" data-inline-editor-section><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="editor-summary-label"><span class="sr-only">Class &amp; priority</span><span class="editor-summary-copy" id="task-detail-summary"></span></span></summary><div class="form-grid"><label>Class<select name="classId"></select></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Deadline reminder<select name="reminderChoice">
             <option value="default">Default</option>
             <option value="off">No reminder</option>
             <option value="15">15 minutes before</option>
             <option value="60">1 hour before</option>
             <option value="1440">1 day before</option>
           </select></label><label>Importance<select name="importance"><option value="">Not classified</option><option value="important">Important</option><option value="not_important">Less important</option></select></label><label>Urgency<select name="urgency"><option value="auto">From deadline</option><option value="urgent">Urgent</option><option value="not_urgent">Not urgent</option></select></label></div><label>Notes<textarea name="notes" rows="3" maxlength="20000"></textarea></label><div id="task-class-resources"></div></details>
-      <details class="plain-disclosure" id="actual-time-options"><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M9 3h6m-3 0v3m5 1 2-2"/><circle cx="12" cy="14" r="7"/><path d="M12 10v4l2 1"/></svg><span class="editor-summary-label"><span class="sr-only">Log time spent</span><span class="editor-summary-copy" id="task-time-summary">No time logged</span></span></summary><fieldset class="form-section">
+      <details class="plain-disclosure" id="actual-time-options" data-inline-editor-section><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M9 3h6m-3 0v3m5 1 2-2"/><circle cx="12" cy="14" r="7"/><path d="M12 10v4l2 1"/></svg><span class="editor-summary-label"><span class="sr-only">Log time spent</span><span class="editor-summary-copy" id="task-time-summary">No time logged</span></span></summary><fieldset class="form-section">
         <legend class="sr-only">Log time spent</legend>
         <label>Minutes spent<input name="actualMinutes" type="number" min="0" max="10080" step="1" inputmode="numeric" aria-describedby="task-actual-time-help" /></label>
         <p id="task-actual-time-help" hidden></p>
       </fieldset></details>
+        </div>
+      </details>
       </div>
       </div>
       <template id="work-extra-alert-template">
         <div class="work-extra-alert" hidden>
-          <div class="work-extra-alert-heading"><label></label><button type="button" class="secondary-button">Remove</button></div>
-          <input type="datetime-local" />
+          <div class="work-alert-main">
+            <label class="sr-only"><span></span><input type="datetime-local" /></label>
+            <button type="button" class="work-extra-alert-remove" data-remove-alert>×</button>
+          </div>
         </div>
       </template>
       <div class="task-editor-error-stack"><p id="task-form-error" class="form-error" role="alert" hidden></p><p id="task-alarm-save-error" class="form-error" role="alert"></p></div>
@@ -456,7 +481,7 @@
     <script src="./ical-parser.js?v=317"></script>
     <script src="./cloud-config.js"></script>
     <script src="./planner-store.js?v=318"></script>
-    <script src="./ui-expansion-motion.js?v=226"></script>
+    <script src="./ui-expansion-motion.js?v=346"></script>
     <script src="./planner-library.js?v=315"></script>
     <script src="./calendar-library-tabs.js?v=expand-close-final-20261123"></script>
     <script src="./task-matrix.js?v=233"></script>
@@ -487,19 +512,19 @@
     <script src="./scroll-wheel.js?v=1"></script>
     <script src="./task-timing-panel.js?v=297"></script>
     <script src="./work-time-wheel.js?v=252"></script>
-    <script src="./work-repeat-editor.js?v=297"></script>
+    <script src="./work-repeat-editor.js?v=324"></script>
     <script src="./task-date-calendar.js?v=1"></script>
     <script src="./task-date-picker.js?v=combined-deadline-timing-20261130"></script>
-    <script src="./alert-offset-picker.js?v=252"></script>
-    <script src="./alert-time-picker.js?v=252"></script>
+    <script src="./alert-offset-picker.js?v=341"></script>
+    <script src="./alert-time-picker.js?v=345"></script>
     <script src="./account-ocs-link.js?v=1"></script>
-    <script src="./app.js?v=320"></script>
+    <script src="./app.js?v=346"></script>
     <script src="./account-entry.js?v=interactive-account-opening"></script>
-    <script src="./task-editor.js?v=320"></script>
+    <script src="./task-editor.js?v=324"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
     <script src="./planner-presentation.js?v=316"></script>
     <script src="./duck-interactions.js?v=233"></script>
-    <script src="./planner-clarity.js?v=233"></script>
+    <script src="./planner-clarity.js?v=324"></script>
     <script src="./calendar-tutorial.js?v=317"></script>
   </body>
 </html>

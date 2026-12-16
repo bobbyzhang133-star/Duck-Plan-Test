@@ -104,7 +104,6 @@
   new MutationObserver(() => {
     if (!els.modal.open) return;
     clearErrors();
-    document.querySelector("#task-detail-options").open = Boolean(editingTaskId);
   }).observe(els.modal, { attributes: true, attributeFilter: ["open"] });
   form.addEventListener("input", (event) => {
     if (event.target.matches("input,select,textarea")) {

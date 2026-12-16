@@ -1,25 +1,41 @@
 .motion-preview .task-modal .alert-offset-picker {
   --alert-offset-line: color-mix(in srgb,var(--ink-deep) 8%,transparent);
   --alert-offset-error: var(--danger,#a43b29);
-  border-radius: 10px;
-  background: color-mix(in srgb,var(--task-editor-field) 55%,var(--accent-soft));
+  position: relative;
+  border-radius: inherit;
+  background: var(--card);
 }
 :root[data-theme="dark"] .motion-preview .task-modal .alert-offset-picker {
   --alert-offset-error: #ffd0c6;
 }
-.motion-preview .task-modal :is(.alert-offset-presets,.alert-offset-custom) { padding: 4px; }
+.motion-preview .task-modal .alert-offset-presets { padding: 6px; }
+.motion-preview .task-modal .alert-offset-custom { padding-block: 6px; }
 .motion-preview .task-modal .alert-offset-option {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 6px;
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 12px;
   background: transparent; color: var(--ink-deep); text-align: start; font-size: 14px; line-height: 20px;
   transform: none; filter: none; box-shadow: none;
 }
 .motion-preview .task-modal .alert-offset-option[aria-pressed="true"] {
-  background: var(--task-editor-field); font-weight: 600;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ink-deep) 9%, transparent);
 }
-.motion-preview .task-modal .alert-offset-option[aria-pressed="true"]::after {
-  content: ""; flex: 0 0 6px; height: 10px; margin-inline-end: 3px;
-  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(42deg);
+.motion-preview .task-modal .alert-offset-option::before {
+  content: "";
+  flex: 0 0 14px;
+  block-size: 14px;
+  background: currentColor;
+  clip-path: polygon(5% 50%, 17% 38%, 39% 60%, 82% 16%, 94% 28%, 39% 85%);
+  visibility: hidden;
+}
+.motion-preview .task-modal .alert-offset-option[aria-pressed="true"]::before {
+  visibility: visible;
+}
+.motion-preview .task-modal .alert-offset-more {
+  margin-block-start: 4px;
+  border-block-start: 1px solid var(--alert-offset-line);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 .motion-preview .task-modal .alert-offset-option:is(:hover,.interaction-released) {
   background: color-mix(in srgb,var(--task-editor-field) 93%,var(--ink-deep));
@@ -44,6 +60,15 @@
 }
 .motion-preview .task-modal .alert-offset-amount input {
   min-height: 44px; font-variant-numeric: tabular-nums;
+}
+.motion-preview .task-modal .alert-offset-exact-field {
+  display: grid;
+  gap: 4px;
+}
+.motion-preview .task-modal .alert-offset-exact-field input {
+  min-height: 44px;
+  min-inline-size: 0;
+  width: 100%;
 }
 .motion-preview .task-modal .alert-offset-units {
   margin: 10px 0 0; padding: 4px 0 0; border: 0; border-top: 1px solid var(--alert-offset-line);
@@ -72,3 +97,118 @@
 .motion-preview .task-modal #task-form .alert-offset-amount input[aria-invalid="true"] {
   border-color: var(--alert-offset-error);
 }
+@property --alert-lead-blur {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 9px;
+}
+@property --alert-lead-saturation {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1.4;
+}
+
+.motion-preview .task-modal .alert-lead-panel[popover] {
+  --alert-glass-fill: var(--card);
+  --alert-glass-rim: var(--task-timing-divider);
+  --alert-glass-blur: none;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--alert-glass-rim);
+  border-radius: 20px;
+  background: var(--alert-glass-fill);
+  -webkit-backdrop-filter: var(--alert-glass-blur);
+  backdrop-filter: var(--alert-glass-blur);
+  color: var(--ink-deep);
+  box-shadow: 0 8px 24px color-mix(in srgb,var(--ink-deep) 22%,transparent);
+  overflow: visible;
+}
+.motion-preview .task-modal .alert-lead-panel[popover] .alert-offset-picker {
+  max-block-size: var(--alert-menu-max-body);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The glass and its rim share one contour, including the curved tail. */
+.motion-preview .task-modal .alert-lead-panel[popover][data-side] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: 0 8px 24px var(--alert-glass-shade,color-mix(in srgb,var(--ink-deep) 22%,transparent));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.motion-preview .task-modal .alert-lead-panel[popover]::before,
+.motion-preview .task-modal .alert-lead-bubble-rim {
+  position: absolute;
+  inset: -11px;
+  z-index: -1;
+  pointer-events: none;
+  visibility: hidden;
+}
+.motion-preview .task-modal .alert-lead-panel[popover]::before {
+  content: "";
+  background: var(--alert-glass-fill);
+  -webkit-backdrop-filter: var(--alert-glass-blur);
+  backdrop-filter: var(--alert-glass-blur);
+  clip-path: var(--alert-bubble-outline);
+}
+.motion-preview .task-modal .alert-lead-bubble-rim {
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--alert-glass-rim) 62%, var(--ink-deep));
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+}
+.motion-preview .task-modal .alert-lead-bubble-rim path {
+  d: var(--alert-bubble-outline);
+}
+.motion-preview .task-modal .alert-lead-panel[popover][data-side]::before,
+.motion-preview .task-modal .alert-lead-panel[data-side] .alert-lead-bubble-rim {
+  visibility: visible;
+}
+.motion-preview .task-modal .alert-lead-panel[popover][data-ui-expansion="opening"] .alert-offset-picker {
+  animation: alert-menu-options-in 260ms 100ms ease-out both;
+}
+.motion-preview .task-modal .alert-lead-panel[popover][data-ui-expansion="closing"] .alert-offset-picker {
+  animation: alert-menu-options-out 90ms both;
+}
+@keyframes alert-menu-options-in {
+  from { opacity: 0; }
+}
+@keyframes alert-menu-options-out {
+  to { opacity: 0; }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not all and (prefers-reduced-transparency: reduce) {
+    @media (forced-colors: none) {
+      .motion-preview .task-modal .alert-lead-panel[popover] {
+        --alert-glass-color: color-mix(in srgb, var(--task-editor-field,var(--card)) 38%, var(--card));
+        --alert-glass-tint: color-mix(in srgb, var(--alert-glass-color) 52%, transparent);
+        --alert-glass-rim: rgb(255 255 255 / 82%);
+        --alert-glass-shade: rgb(0 0 0 / 22%);
+        --alert-glass-fill: linear-gradient(145deg, rgb(255 255 255 / 22%), transparent 55%), var(--alert-glass-tint);
+        --alert-glass-blur: blur(var(--alert-lead-blur,9px)) saturate(var(--alert-lead-saturation,1.4));
+        box-shadow: inset 0 0 0 1px var(--alert-glass-rim), 0 0 0 1px rgb(0 0 0 / 12%), 0 8px 24px var(--alert-glass-shade);
+      }
+
+      :root[data-theme="dark"] .motion-preview .task-modal .alert-lead-panel[popover] {
+        --alert-glass-color: color-mix(in srgb, var(--task-editor-field,var(--card)) 30%, var(--card));
+        --alert-glass-tint: color-mix(in srgb, var(--alert-glass-color) 72%, transparent);
+        --alert-glass-rim: rgb(255 255 255 / 20%);
+        --alert-glass-shade: rgb(0 0 0 / 42%);
+        --alert-glass-fill: var(--alert-glass-tint);
+      }
+
+      .motion-preview .task-modal .alert-lead-panel[popover] .alert-offset-picker {
+        background: transparent;
+      }
+    }
+  }
+}
+

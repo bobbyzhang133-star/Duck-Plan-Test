@@ -733,6 +733,13 @@
   .motion-preview #view-calendar .calendar-timeline-scroller { overscroll-behavior: none; }
 }
 
+@media (any-pointer: coarse) {
+  .motion-preview #view-calendar .calendar-event-block[data-calendar-drag-task] {
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+  }
+}
+
 /* Separate phone date navigation from its Work/Due actions; never nest buttons. */
 @media (max-width: 700px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
   .motion-preview #view-calendar :is(.planner-calendar,#phone-week-strip,.calendar-event-block) { touch-action: pan-y pinch-zoom; }

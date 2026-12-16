@@ -94,6 +94,7 @@ let selectedTaskId = null;
 let relationshipOverview = null;
 let relationshipNavigation = 0;
 let calendarZoom = null;
+let calendarPeriodTarget = null;
 let editingTaskId = null;
 let pendingTaskDraft = null;
 let taskLayout = "list";
@@ -107,6 +108,10 @@ let accountStateVersion = 0;
 let collapsed = { overdue: false, scheduled: false, backlog: false, unscheduled: false, completed: true };
 let taskGrouping = "plan";
 const collapsedTaskGroups = new Set();
+const taskRowViews = {
+  calendar: { root: document.querySelector("#calendar-tasks-panel"), exceptions: new Set() },
+  tasks: { root: document.querySelector("#view-tasks"), exceptions: new Set() }
+};
 let foldCompletedAfterFinish = false;
 let toastTimer;
 let notificationConstructorFailed = false;
@@ -638,14 +643,14 @@ function taskDateIcon(kind) {
   return `<svg class="task-date-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
 }
 
-function taskDateMarkup(task, { showDue = true } = {}) {
+function taskDateMarkup(task, { showDue = true, showUnscheduled = false } = {}) {
   const timing = Model.taskTiming(task);
   const scheduled = Model.scheduledParts(task);
   const dueDate = Model.activeDeadlineDate(task);
   const dueTime = timing.deadlineAt ? formatTime(timing.deadlineAt.slice(11)) : "Time unavailable";
   const due = dueDate ? `${taskCardDateText(dueDate)} · ${dueTime}` : "No deadline";
   const work = scheduled ? `${taskCardDateText(scheduled.date, { relative: true })} · ${taskScheduleText(task)}${task.workRepeat ? " · Repeats" : ""}` : "Not scheduled";
-  const showWork = Boolean(scheduled || !showDue || !dueDate);
+  const showWork = Boolean(scheduled || showUnscheduled || !showDue || !dueDate);
   const warningIcon = '<svg class="task-status-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 14 13H2L8 2Z"/><path d="M8 6v3M8 11h.01"/></svg>';
   return `<span class="task-date-stack">${showDue ? `<span class="task-date-line task-date-due"${dueDate ? " data-has-deadline" : ""}>${taskDateIcon("due")}<span class="task-date-label">Due</span><span class="task-date-value">${safeText(due)}</span></span>` : ""}${showWork ? `<span class="task-date-line task-date-work">${taskDateIcon("work")}<span class="task-date-label">Work</span><span class="task-date-value">${safeText(work)}</span></span>` : ""}</span>${timing.overdue || timing.plannedAfterDeadline ? `<span class="task-timing-badges">${timing.overdue ? `<span class="task-overdue-label">${warningIcon}Past deadline</span>` : ""}${timing.plannedAfterDeadline ? `<span class="task-plan-warning">${warningIcon}Work after deadline</span>` : ""}</span>` : ""}`;
 }
@@ -667,7 +672,66 @@ function taskStatusTone(task, timing = Model.taskTiming(task)) {
   return Model.activeDeadlineDate(task) === nowKey() ? "due" : "neutral";
 }
 
-function taskCardMarkup(task, mode = "daily", { practice = false } = {}) {
+function taskRowView(name, scope, hasTasks) {
+  const view = taskRowViews[name];
+  const key = `${plannerOwnerVersion}:${scope}`;
+  if (view.scope !== key) {
+    view.scope = key;
+    view.expanded = false;
+    view.exceptions.clear();
+  }
+  view.root.querySelector(".task-row-commands").hidden = !hasTasks;
+}
+
+function taskRowIsOpen(view, id) {
+  return view.expanded !== view.exceptions.has(id);
+}
+
+function setTaskRowOpen(button, open, { reveal = false } = {}) {
+  if (button.getAttribute("aria-expanded") === String(open)) return;
+  const details = document.getElementById(button.getAttribute("aria-controls"));
+  const calendarPanel = button.closest("#daily-task-panel");
+  const scrollContainer = calendarPanel || button.closest(".unified-workspace");
+  const scrollInsetTop = reveal && calendarPanel ? calendarPanel.querySelector(".calendar-library-toolbar").offsetHeight : 0;
+  window.DuckExpansionMotion.setExpanded(details, open, { trigger: button, reveal, scrollContainer, scrollInsetTop });
+}
+
+function taskRowCue(task, timing) {
+  const dueDate = Model.activeDeadlineDate(task);
+  const work = Model.scheduledParts(task);
+  if (timing.overdue) return { tone: "due", text: "Overdue" };
+  if (timing.plannedAfterDeadline) return { tone: "due", text: "Work after due" };
+  if (dueDate) return { tone: "due", text: `Due ${dueDate === nowKey() ? "today" : formatShortDate(dueDate)}` };
+  if (work) return { tone: "work", text: `Work ${work.date === nowKey() ? "today" : formatShortDate(work.date)}` };
+  return null;
+}
+
+function compactTaskMarkup(task, list) {
+  const calendar = list === "calendar";
+  const info = classInfo(task);
+  const courseColor = info.id ? window.DuckCalendarDatePresentation.classAccent(info.name, info.color) : "#d2a31f";
+  const courseSoft = /^#[\da-f]{6}$/i.test(info.soft) ? info.soft : "#fff3bf";
+  const timing = Model.taskTiming(task);
+  const tone = taskStatusTone(task, timing);
+  const occurrence = task.workRepeat && Model.scheduledParts(task)?.date;
+  const taskId = safeAttribute(task.id);
+  const title = safeAttribute(task.title);
+  const open = taskRowIsOpen(taskRowViews[list], task.id);
+  const detailsId = `${list}-task-details-${encodeURIComponent(task.id)}`;
+  const cue = taskRowCue(task, timing);
+  return `<article class="${calendar ? "daily-task-card" : "all-task-row"} compact-task-row${task.completed ? " completed" : ""}${calendar && task.id === selectedTaskId ? " selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}"${calendar ? ` data-task-card="${taskId}"` : ""} data-task-tone="${tone}"${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
+    <label class="task-row-check-target"><input class="task-check" type="checkbox" data-task-id="${taskId}" ${task.completed ? "checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label>
+    <button class="task-select" type="button" data-edit-task="${taskId}" title="${title}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span>${cue ? `<span class="task-row-cue" data-cue-tone="${cue.tone}">${safeText(cue.text)}</span>` : ""}</button>
+    <button class="task-row-toggle" type="button" data-task-row-toggle="${taskId}" aria-label="Details for ${title}" aria-expanded="${open}" aria-controls="${detailsId}"><span aria-hidden="true"></span></button>
+    <div class="task-row-details" id="${detailsId}" ${open ? "" : "hidden"}><div class="task-row-detail-content">
+      <div class="task-meta">${taskClassMarkup(task, info)}${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</div>
+      <button class="task-edit" type="button" data-edit-task="${taskId}" aria-label="View details for ${title}">•••</button>
+      <div class="task-row-timing">${taskDateMarkup(task, { showUnscheduled: true })}${taskRescheduleMarkup(task)}</div>
+    </div></div>
+  </article>`;
+}
+
+function taskCardMarkup(task, { practice = false } = {}) {
   const info = classInfo(task);
   const courseColor = info.id ? window.DuckCalendarDatePresentation.classAccent(info.name, info.color) : "#d2a31f";
   const courseSoft = /^#[\da-f]{6}$/i.test(info.soft) ? info.soft : "#fff3bf";
@@ -740,7 +804,7 @@ function renderDailyPlan() {
   const practiceRow = document.querySelector("#calendar-tutorial-practice-task");
   const practiceVisible = tutorialPracticeTasks.filter(task => !task.dueDate || task.dueDate === selectedDate || Model.isWorkScheduledOn(task, selectedDate));
   practiceRow.hidden = !practiceVisible.length;
-  const practiceMarkup = practiceVisible.map(task => taskCardMarkup(task, "daily", { practice: true })).join("");
+  const practiceMarkup = practiceVisible.map(task => taskCardMarkup(task, { practice: true })).join("");
   if (practiceRow.innerHTML !== practiceMarkup) practiceRow.innerHTML = practiceMarkup;
   const completed = todayItems.filter((task) => task.completed).length;
   const percent = todayItems.length ? Math.round((completed / todayItems.length) * 100) : 0;
@@ -761,10 +825,11 @@ function renderDailyPlan() {
   els.taskPanelToggle.textContent = phonePlannerQuery.matches ? `Tasks (${remaining})` : "Tasks";
   els.completionPercent.textContent = `${percent}%`;
   els.completionRing.style.setProperty("--completion", `${percent * 3.6}deg`);
+  taskRowView("calendar", selectedDate, Object.values(groups).some(group => group.length));
   for (const name of Object.keys(els.lists)) {
     els.counts[name].textContent = groups[name].length;
     if (groups[name].length || !window.DuckTaskCompletion?.preserveBulkList(els.lists[name])) {
-      els.lists[name].innerHTML = pagedTaskMarkup(groups[name], `calendar:${selectedDate}:${name}`, task => taskCardMarkup(task, ["scheduled", "backlog"].includes(name) ? name : "daily"), "Tasks");
+      els.lists[name].innerHTML = pagedTaskMarkup(groups[name], `calendar:${selectedDate}:${name}`, task => compactTaskMarkup(task, "calendar"), "Tasks");
     }
     els.lists[name].hidden = collapsed[name] || groups[name].length === 0;
     els.lists[name].closest(".task-section").classList.toggle("is-empty", groups[name].length === 0);
@@ -827,6 +892,7 @@ function renderAllTasks() {
     element.textContent = searched.filter(task => matches(task, element.dataset.taskFilterCount)).length;
   });
   const listView = taskLayout === "list";
+  taskRowView("tasks", JSON.stringify([currentFilter, searchTerm]), listView && filtered.length > 0);
   const pageKey = `tasks:${currentFilter}:${listView ? taskGrouping : "matrix"}:${searchTerm}`;
   const page = listView
     ? taskPages.groups(window.DuckTaskListGroups.groupTasks(filtered, {
@@ -837,7 +903,7 @@ function renderAllTasks() {
   document.querySelector("#task-pages-bottom").innerHTML = taskPageMarkup(page, "Tasks", "bottom");
   els.allList.innerHTML = listView ? page.groups.map((group, index) => {
     const key = `${taskGrouping}:${group.key}`, open = !collapsedTaskGroups.has(key), id = `task-browser-group-${index}`;
-    return `<section class="task-section task-browser-group" data-category-tone="${group.tone}"><button class="task-section-heading" type="button" data-task-group-toggle="${safeAttribute(key)}" aria-expanded="${open}" aria-controls="${id}"><span><span class="status-dot"></span>${safeText(group.label)}</span><strong>${group.totalCount}</strong></button><div class="daily-task-list" id="${id}" ${open ? "" : "hidden"}>${group.tasks.map(task => allTaskMarkup(task)).join("")}</div></section>`;
+    return `<section class="task-section task-browser-group" data-category-tone="${group.tone}"><button class="task-section-heading" type="button" data-task-group-toggle="${safeAttribute(key)}" aria-expanded="${open}" aria-controls="${id}"><span><span class="status-dot"></span>${safeText(group.label)}</span><strong>${group.totalCount}</strong></button><div class="daily-task-list" id="${id}" ${open ? "" : "hidden"}>${group.tasks.map(task => compactTaskMarkup(task, "tasks")).join("")}</div></section>`;
   }).join("") : "";
   const groupingLabels = { plan: "plan", class: "class", priority: "priority" };
   document.querySelector("#task-category-summary").textContent = `${filtered.length} ${currentFilter === "done" ? "completed" : "active"} ${filtered.length === 1 ? "task" : "tasks"}${listView ? ` · Grouped by ${groupingLabels[taskGrouping]}` : ""}`;
@@ -1745,46 +1811,58 @@ function renderRelationshipOverview() {
   const due = Model.deadlineAt(task);
   return `<section class="calendar-relationship-overview"><h3>${safeText(task.title)}</h3><p>Work → Due · ${safeText(formatShortDate(context.workDate))} – ${safeText(formatShortDate(task.dueDate))}</p><div class="relationship-endpoints">${endpoint("work", context.workDate, Model.isAllDayWork(work) ? "All day" : formatTime(start.time))}${endpoint("deadline", task.dueDate, due ? formatTime(due.slice(11)) : "Time unavailable")}</div><div class="relationship-months">${mini}</div></section>`;
 }
-function animateCalendarZoom(update, direction = "out") {
+function animateCalendarZoom(update, direction = "out", { period = false } = {}) {
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   calendarZoom?.cancel();
+  if (!period) calendarPeriodTarget = null;
   if (motion.matches || document.hidden) { update(); return; }
 
   const animateLive = () => {
     if (!update() || !els.calendar.animate) return;
     const scale = direction === "in" ? .975 : 1.025;
-    const animation = els.calendar.animate([{ opacity: .78, transform: `scale(${scale})` }, { opacity: 1, transform: "scale(1)" }], {
-      duration: window.DuckMotion.duration.popupOpen,
-      easing: window.DuckMotion.easing,
-    });
-    const active = { cancel: () => { animation.cancel(); cleanup(); } };
+    const from = period
+      ? { opacity: .65, transform: `translateX(${direction === "next" ? 24 : -24}px)` }
+      : { opacity: .78, transform: `scale(${scale})` };
+    const tasksPanel = document.querySelector("#calendar-tasks-panel:not([hidden])");
+    const targets = period
+      ? [els.calendar, els.calendarRange, els.phoneWeekStrip, phonePlannerQuery.matches ? els.phoneTaskSummaryCopy : tasksPanel]
+      : [els.calendar];
+    const animations = targets.filter(node => node?.animate && node.getClientRects().length)
+      .map(node => node.animate([from, { opacity: 1, transform: "none" }], {
+        duration: window.DuckMotion.duration.popupOpen,
+        easing: window.DuckMotion.easing,
+      }));
+    const active = { cancel: () => { animations.forEach(animation => animation.cancel()); cleanup(); } };
     const cleanup = () => {
       motion.removeEventListener("change", active.cancel);
       if (calendarZoom === active) calendarZoom = null;
     };
     calendarZoom = active;
     motion.addEventListener("change", active.cancel, { once: true });
-    animation.finished.then(cleanup, cleanup);
+    Promise.allSettled(animations.map(animation => animation.finished)).then(cleanup);
   };
   if (!document.startViewTransition || root.dataset.pageTransition) { animateLive(); return; }
 
-  root.dataset.calendarZoom = direction;
+  const effect = period ? "calendarSlide" : "calendarZoom";
+  root.dataset[effect] = direction;
   let transition;
   try { transition = document.startViewTransition(() => { update(); }); }
-  catch { delete root.dataset.calendarZoom; animateLive(); return; }
+  catch { delete root.dataset[effect]; animateLive(); return; }
   const controller = new AbortController();
   const active = { cancel: () => { transition.skipTransition(); cleanup(); } };
   const cleanup = () => {
     controller.abort();
     if (calendarZoom !== active) return;
     calendarZoom = null;
-    delete root.dataset.calendarZoom;
+    delete root.dataset[effect];
   };
   calendarZoom = active;
   const options = { once: true, capture: true, signal: controller.signal };
-  document.addEventListener("pointerdown", active.cancel, options);
-  document.addEventListener("keydown", active.cancel, options);
+  if (!period) {
+    document.addEventListener("pointerdown", active.cancel, options);
+    document.addEventListener("keydown", active.cancel, options);
+  }
   window.addEventListener("resize", active.cancel, options);
   motion.addEventListener("change", active.cancel, options);
   transition.ready.catch(() => {});
@@ -2006,7 +2084,7 @@ function renderCalendar({ autoScroll = false, immediateScroll = false } = {}) {
 
 // Native labels remain sharp; lightweight CSS glass replaces live fur canvases.
 function setupButtonMaterial(root = document) {
-  const contentControls = ".class-color-swatch,.sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.calendar-deadline-disclosure button,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.week-date-button,.task-select,.task-section-heading";
+  const contentControls = ".class-color-swatch,.sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.calendar-deadline-disclosure button,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.week-date-button,.task-select,.task-section-heading,.task-row-toggle";
   root.querySelectorAll("button, a.secondary-button, a.nav-open-button").forEach(button => {
     button.classList.toggle("glass-button", !button.matches(contentControls));
   });
@@ -2213,6 +2291,7 @@ function applyView(name, preserveDrawer = false) {
   if (document.body.dataset.view !== normalized) taskLibrary?.closeStudy({ immediate: true, restoreFocus: false });
   if (document.body.dataset.view === "link-google" && normalized !== "link-google") clearGoogleLink();
   if (normalized !== "calendar") {
+    calendarPeriodTarget = null;
     calendarZoom?.cancel();
     calendarTaskPreview.close({ immediate: true, restoreFocus: false });
     deadlineDisclosure.close({ immediate: true, restoreFocus: false });
@@ -2339,7 +2418,9 @@ function showToast(message, { actionLabel = "", onAction = null, duration = 2600
   els.toast.classList.add("show");
   toastTimer = setTimeout(hideToast, duration);
 }
-function selectDate(date, { autoScroll = true } = {}) {
+function selectDate(date, { autoScroll = true, period = false } = {}) {
+  calendarPeriodTarget = null;
+  if (!period && document.documentElement.dataset.calendarSlide) calendarZoom?.cancel();
   relationshipNavigation += 1;
   relationshipOverview = null;
   if (date !== selectedDate) expandedWorkStack = "";
@@ -2350,8 +2431,22 @@ function selectDate(date, { autoScroll = true } = {}) {
   selectedTaskId = null;
   calendarFocusSlot = { date, time: calendarFocusSlot.time };
   renderDailyPlan();
-  renderCalendar({ autoScroll });
+  renderCalendar({ autoScroll, immediateScroll: period });
   requestAnimationFrame(() => setupButtonMaterial());
+}
+
+function navigateCalendarPeriod(direction) {
+  const from = calendarPeriodTarget?.date ?? selectedDate;
+  const target = { date: Model.shiftView(calendarView, from, direction) };
+  const owner = plannerOwnerVersion;
+  calendarPeriodTarget = target;
+  animateCalendarZoom(() => {
+    if (calendarPeriodTarget !== target) return false;
+    calendarPeriodTarget = null;
+    if (document.body.dataset.view !== "calendar" || owner !== plannerOwnerVersion) return false;
+    selectDate(target.date, { period: true });
+    return true;
+  }, direction > 0 ? "next" : "previous", { period: true });
 }
 
 function selectCalendarTab(control) {
@@ -2487,12 +2582,16 @@ function calendarColumnAt(clientX) {
 function updateCalendarDragPosition(clientX, clientY) {
   if (!calendarDrag?.started) return;
   calendarDrag.lastPointer = { x: clientX, y: clientY };
-  const column = calendarColumnAt(clientX);
+  const viewport = calendarScrollElement().getBoundingClientRect();
+  const outsideTouchGrid = calendarDrag.touchId !== undefined &&
+    (clientY < viewport.top || clientY >= viewport.bottom || clientX < viewport.left || clientX >= viewport.right);
+  const column = outsideTouchGrid ? null : calendarColumnAt(clientX);
   calendarDrag.targetColumn?.classList.remove("calendar-drop-target");
   calendarDrag.targetColumn = column;
   if (!column) {
     calendarDrag.drop = null;
     calendarDrag.ghost.hidden = true;
+    calendarDrag.scrollVelocity = 0;
     return;
   }
   const rect = column.getBoundingClientRect();
@@ -2516,7 +2615,6 @@ function updateCalendarDragPosition(clientX, clientY) {
   calendarDrag.ghost.style.top = `${top - (layerRect?.top || 0)}px`;
   calendarDrag.ghost.style.width = `${layerRect?.width || Math.max(32, rect.width - 6)}px`;
   calendarDrag.ghost.querySelector("small").textContent = formatTime(drop.time);
-  const viewport = calendarScrollElement().getBoundingClientRect();
   const edge = 52;
   calendarDrag.scrollVelocity = clientY < viewport.top + edge ? -12 : clientY > viewport.bottom - edge ? 12 : 0;
 }
@@ -2555,6 +2653,7 @@ function startCalendarDragPreview() {
 
 function clearCalendarDrag() {
   if (!calendarDrag) return;
+  clearTimeout(calendarDrag.holdTimer);
   cancelAnimationFrame(calendarDrag.raf);
   calendarDrag.targetColumn?.classList.remove("calendar-drop-target");
   calendarDrag.source?.classList.remove("is-drag-source");
@@ -2565,7 +2664,11 @@ function clearCalendarDrag() {
 }
 
 function cancelCalendarDrag({ announce = false } = {}) {
-  if (!calendarDrag?.started) { calendarDrag = null; return; }
+  if (!calendarDrag?.started) {
+    clearTimeout(calendarDrag?.holdTimer);
+    calendarDrag = null;
+    return;
+  }
   suppressCalendarEventClickUntil = performance.now() + 650;
   clearCalendarDrag();
   if (announce) showToast("Calendar move cancelled.");
@@ -2630,6 +2733,13 @@ function openTaskEditorWithFocus(focusField, editorVersion, ownerVersion, workDa
   // represent a user's chosen control and must survive the animation finishing.
   armed = true;
 }
+const DEFAULT_ALERT_LEAD = 30;
+function newTaskWorkAlerts() {
+  const domain = window.DuckWorkAlerts;
+  const prefs = domain.setEnabled(workAlerts.preferences({}), "alarm", false);
+  return store.supportsBeforeWorkAlerts ? domain.setBeforeWork(prefs, "notification", DEFAULT_ALERT_LEAD) : prefs;
+}
+
 function taskAlertDraft() {
   const form = els.form.elements;
   return { ...(tasks.find(task => task.id === editingTaskId) || pendingTaskDraft || {}),
@@ -2646,9 +2756,10 @@ function updateAdditionalAlertControls() {
     const list = document.querySelector(`[data-extra-alerts="${channel}"]`);
     entries.forEach((entry, index) => {
       const row = list.querySelector(`[data-alert-id="${CSS.escape(entry.id)}"]`);
-      const label = `${channel === "alarm" ? "Alarm" : "Notification"} ${index + 2}`;
-      row.querySelector("label").textContent = label;
-      row.querySelector("button").setAttribute("aria-label", `Remove ${label.toLowerCase()}`);
+      const number = index + 1 + Number(taskAlertPreferences[channel].enabled || channel === "notification");
+      const label = `${channel === "alarm" ? "Alarm" : "Notification"} ${number}`;
+      row.querySelector("label > span").textContent = label;
+      row.querySelector("[data-remove-alert]").setAttribute("aria-label", `Remove ${label.toLowerCase()}`);
       const input = row.querySelector("input");
       if (Number.isInteger(entry.minutesBefore)) {
         input.value = window.DuckWorkAlerts.beforeWorkAt(taskAlertDraft(), entry.minutesBefore, taskAlertPreferences.timeZone) || "";
@@ -2657,7 +2768,8 @@ function updateAdditionalAlertControls() {
         minutesBefore: entry.minutesBefore, available: store.supportsBeforeWorkAlerts && supported,
       });
     });
-    document.querySelector(`[data-add-alert="${channel}"]`).disabled = !supported || entries.length >= limit;
+    const firstAlarm = channel === "alarm" && !taskAlertPreferences.alarm.enabled;
+    document.querySelector(`[data-add-alert="${channel}"]`).disabled = !firstAlarm && (!supported || entries.length >= limit);
     const count = entries.length + Number(taskAlertPreferences[channel].enabled);
     if (count) counts.push(`${count} ${channel}${count === 1 ? "" : "s"}`);
   }
@@ -2676,14 +2788,17 @@ function updateAdditionalAlertControls() {
   note.textContent = "Extra alerts need a server update.";
   const alarms = window.DuckTaskAlarms;
   const alarmHelp = document.querySelector("#task-alarm-help");
-  alarmHelp.textContent = !alarms.native ? "Rings in the iPhone app only."
+  alarmHelp.textContent = !alarms.native ? "iPhone app only"
     : additionalAlertDraft.alarm.length ? "Extra alarms need an iPhone app update."
       : !alarms.available ? "Enable ringing alarms in Settings." : "";
-  alarmHelp.hidden = !alarmHelp.textContent || !(taskAlertPreferences.alarm.enabled || additionalAlertDraft.alarm.length);
+  alarmHelp.hidden = !alarmHelp.textContent;
 }
 function appendAdditionalAlert(channel, entry) {
   const row = document.querySelector("#work-extra-alert-template").content.firstElementChild.cloneNode(true);
   row.dataset.alertId = entry.id;
+  const main = row.querySelector(".work-alert-main");
+  const icon = document.querySelector(`[data-alert-channel="${channel}"] .editor-row-icon`);
+  main.prepend(icon.cloneNode(true));
   const input = row.querySelector("input");
   input.id = `${channel}At:${entry.id}`;
   input.value = entry.at;
@@ -2706,7 +2821,7 @@ function appendAdditionalAlert(channel, entry) {
     clearError();
     updateAdditionalAlertControls();
   });
-  row.querySelector("button").addEventListener("click", () => {
+  row.querySelector("[data-remove-alert]").addEventListener("click", () => {
     clearError();
     window.DuckTimeWheel?.closeWithin(row);
     window.DuckAlertTimePicker?.closeWithin(row);
@@ -2748,11 +2863,23 @@ function renderWorkTimingMode(animate = false) {
 document.querySelector("#task-schedule-options").addEventListener("toggle", event => {
   if (!event.target.open) renderWorkTimingMode();
 });
-els.form.addEventListener("click", event => {
-  const button = event.target.closest("[data-add-alert]");
-  if (!button || button.disabled || !taskAlertPreferences) return;
-  const channel = button.dataset.addAlert;
-  const entry = { id: crypto.randomUUID(), at: "" };
+
+function notificationTimeUsed({ at, minutesBefore }) {
+  const domain = window.DuckWorkAlerts;
+  const draft = taskAlertDraft(), prefs = taskAlertPreferences;
+  const primary = prefs.notification.mode === "alarm" ? prefs.alarm : prefs.notification;
+  const primaryLead = primary.mode === "before-work" ? primary.minutesBefore : primary.mode === "work" ? 0 : undefined;
+  const timeOf = entry => Number.isInteger(entry.minutesBefore)
+    ? domain.beforeWorkAt(draft, entry.minutesBefore, prefs.timeZone) : entry.at;
+  const time = timeOf({ at, minutesBefore });
+  if (Number.isInteger(minutesBefore) && primaryLead === minutesBefore) return true;
+  if (time && domain.resolve(draft, prefs).notificationAt === time) return true;
+  return additionalAlertDraft.notification.some(entry =>
+    (Number.isInteger(minutesBefore) && entry.minutesBefore === minutesBefore) || (time && timeOf(entry) === time));
+}
+
+function addAdditionalAlert(channel, timing) {
+  const entry = { id: crypto.randomUUID(), ...timing };
   additionalAlertDraft[channel].push(entry);
   additionalAlertsEdited = true;
   const row = appendAdditionalAlert(channel, entry);
@@ -2761,11 +2888,57 @@ els.form.addEventListener("click", event => {
   const target = window.DuckAlertTimePicker?.triggerFor(input) || input;
   window.DuckExpansionMotion.setExpanded(row, true, { reveal: target });
   target.focus({ preventScroll: true });
+}
+
+els.form.addEventListener("click", event => {
+  const button = event.target.closest("[data-add-alert]");
+  if (!button || button.disabled || !taskAlertPreferences) return;
+  const channel = button.dataset.addAlert;
+  if (channel === "notification") {
+    window.DuckAlertTimePicker.chooseNotification(button, {
+      relative: store.supportsBeforeWorkAlerts,
+      available: minutesBefore => !notificationTimeUsed({ minutesBefore }),
+      exactError: at => !window.DuckWorkAlerts.validWallTime(at) ? "Choose a date and time."
+        : notificationTimeUsed({ at }) ? "A notification is already set for that time." : "",
+      onChoose: timing => {
+        if (!button.disabled && !notificationTimeUsed(timing)) addAdditionalAlert(channel, timing);
+      },
+    });
+    return;
+  }
+  if (channel === "alarm" && !taskAlertPreferences.alarm.enabled) {
+    const domain = window.DuckWorkAlerts;
+    taskAlertPreferences = domain.setEnabled(taskAlertPreferences, "alarm", true);
+    if (store.supportsBeforeWorkAlerts && taskAlertPreferences.alarm.mode === "work") {
+      taskAlertPreferences = domain.setBeforeWork(taskAlertPreferences, "alarm", DEFAULT_ALERT_LEAD);
+    }
+    taskAlertTimeChanges.add("alarm");
+    for (const key of ["enabled", "mode", "at", "minutesBefore"]) taskAlertTouchedFields.add(`alarm.${key}`);
+    renderTaskAlertFields();
+    window.DuckAlertTimePicker?.triggerFor(els.form.elements.alarmAt)?.focus({ preventScroll: true });
+    return;
+  }
+  addAdditionalAlert(channel, store.supportsBeforeWorkAlerts
+    ? { at: null, minutesBefore: DEFAULT_ALERT_LEAD } : { at: "" });
 });
 function renderTaskAlertFields() {
   if (!taskAlertPreferences) return;
   const domain = window.DuckWorkAlerts, draft = taskAlertDraft(), times = domain.resolve(draft, taskAlertPreferences);
   const canOffset = store.supportsBeforeWorkAlerts;
+  const alarmRow = document.getElementById("task-primary-alarm");
+  const alarmEnabled = taskAlertPreferences.alarm.enabled;
+  const expansion = window.DuckExpansionMotion;
+  const alarmActive = alarmRow.contains(document.activeElement);
+  if (!alarmEnabled && alarmActive) {
+    const addAlarm = document.querySelector('[data-add-alert="alarm"]');
+    addAlarm.disabled = false;
+    addAlarm.focus({ preventScroll: true });
+  }
+  if (els.modal.open && document.getElementById("task-alarm-options").open) {
+    expansion.setExpanded(alarmRow, alarmEnabled, { reveal: true });
+  } else {
+    alarmRow.hidden = !alarmEnabled;
+  }
   for (const channel of ["alarm", "notification"]) {
     const pref = taskAlertPreferences[channel], field = els.form.elements[`${channel}At`];
     els.form.elements[`${channel}Enabled`].checked = pref.enabled;
@@ -2780,23 +2953,11 @@ function renderTaskAlertFields() {
     status.textContent = !canOffset && pref.enabled && field.value ? linkedLabel : "";
     status.hidden = !status.textContent;
     const follow = document.querySelector(`[data-follow-alert="${channel}"]`);
-    follow.hidden = !pref.enabled || (!beforeWork && pref.mode !== "manual");
+    follow.hidden = !pref.enabled || (canOffset ? pref.mode !== "manual" : !beforeWork && pref.mode !== "manual");
     follow.parentElement.hidden = status.hidden && follow.hidden;
   }
   els.form.elements.alarmSound.value = taskAlertPreferences.alarm.sound;
   els.form.elements.alarmSnooze.value = String(taskAlertPreferences.alarm.snoozeMinutes);
-  const notifications = window.DuckTaskNotifications;
-  const notificationHelp = document.querySelector("#task-notification-help");
-  notificationHelp.textContent = notifications.available ? ""
-    : notifications.foregroundEnabled === false ? "Paused on this device."
-      : notifications.native ? "Enable notifications in Settings." : "While DuckPlan is open.";
-  notificationHelp.hidden = !notificationHelp.textContent || !(taskAlertPreferences.notification.enabled || additionalAlertDraft.notification.length);
-  const deliveries = domain.deliveries(draft), pending = Object.values(deliveries).filter(item => !["disabled", "unconfigured"].includes(item.status));
-  document.querySelector("#task-alert-time-help").textContent = pending.some(item => ["past", "too-soon"].includes(item.status))
-    ? "Too late to schedule one or more alerts."
-    : pending.some(item => item.status === "too-far") ? "Device alerts need a time within one year."
-      : (taskAlertPreferences.alarm.enabled || taskAlertPreferences.notification.enabled) && !times.alarmAt && !times.notificationAt
-        ? "Set a work start time to schedule these alerts." : "";
   const current = tasks.find(task => task.id === editingTaskId);
   document.querySelector("#task-alert-storage-help").hidden = !(store.mode === "cloud" && (store.supportsWorkAlerts === false || current?.workAlertsDeviceOnly));
   document.querySelector("#task-alert-offset-help").hidden = store.supportsBeforeWorkAlerts !== false;
@@ -2804,6 +2965,7 @@ function renderTaskAlertFields() {
   timeHelp.hidden = store.mode === "cloud" && store.supportsTaskDetails && !current?.taskDetailsDeviceOnly;
   timeHelp.textContent = timeHelp.hidden ? "" : "Saved on this device.";
   updateAdditionalAlertControls();
+  window.DuckTaskEditorSummary?.refresh();
 }
 function validateEditedTaskAlerts(task) {
   const prefs = window.DuckWorkAlerts.normalize(task.workAlerts);
@@ -2900,12 +3062,17 @@ els.form.addEventListener("click", event => {
   renderTaskAlertFields();
 });
 function openModal(prefill = {}) {
+  const expandQuick = prefill.expandQuick === true;
+  const previousForm = expandQuick ? els.form.getBoundingClientRect() : null;
+  const previousFill = expandQuick ? getComputedStyle(els.form).backgroundColor : null;
   cancelModalFocus();
-  calendarTaskPreview.close({ immediate: true, restoreFocus: false });
-  viewTransitions.settle();
-  const source = prefill.source || (document.activeElement?.matches("button,[role='button'],a")
-    ? document.activeElement : document.querySelector("#open-task-modal"));
-  modalAnchor = DuckPopupMotion.capture(source);
+  if (!expandQuick) {
+    calendarTaskPreview.close({ immediate: true, restoreFocus: false });
+    viewTransitions.settle();
+    const source = prefill.source || (document.activeElement?.matches("button,[role='button'],a")
+      ? document.activeElement : document.querySelector("#open-task-modal"));
+    modalAnchor = DuckPopupMotion.capture(source);
+  }
   modalClosing = false;
   tutorialTaskEditor = prefill.tutorial ?? null;
   els.modal.toggleAttribute("data-tutorial-editor", Boolean(tutorialTaskEditor));
@@ -2913,8 +3080,10 @@ function openModal(prefill = {}) {
   editingTaskId = prefill.id || null;
   const { id: ignoredDraftId, ...draft } = prefill.draft || {};
   pendingTaskDraft = editingTaskId ? null : draft;
+  if (expandQuick && !tutorialTaskEditor) pendingTaskDraft.id = ignoredDraftId;
   els.form.reset();
   els.modal.toggleAttribute("data-quick-entry", prefill.quick === true);
+  document.querySelector("#task-quick-full").hidden = !prefill.quick || Boolean(tutorialTaskEditor);
   document.querySelector("#task-form-error").hidden = true;
   document.querySelector("#task-alarm-save-error").textContent = "";
   const editorVersion = ++taskAlertEditorVersion;
@@ -2963,24 +3132,37 @@ function openModal(prefill = {}) {
   taskAlertTimeChanges.clear();
   taskAlertTouchedFields.clear();
   additionalAlertsEdited = false;
-  taskAlertPreferences = workAlerts.preferences({ ...values, scheduledStart: els.form.elements.scheduledDate.value && els.form.elements.scheduledTime.value ? `${els.form.elements.scheduledDate.value}T${els.form.elements.scheduledTime.value}` : null });
+  const alertValues = !editingTaskId && !values.workAlerts ? { ...values, workAlerts: newTaskWorkAlerts() } : values;
+  taskAlertPreferences = workAlerts.preferences({ ...alertValues, scheduledStart: els.form.elements.scheduledDate.value && els.form.elements.scheduledTime.value ? `${els.form.elements.scheduledDate.value}T${els.form.elements.scheduledTime.value}` : null });
   resetAdditionalAlertDraft();
   renderTaskAlertFields();
-  taskAlertHydration = !tutorialTaskEditor && workAlertContextReady ? hydrateTaskAlertEditor(values, editorVersion, ownerVersion).catch(error => {
+  taskAlertHydration = !tutorialTaskEditor && workAlertContextReady ? hydrateTaskAlertEditor(alertValues, editorVersion, ownerVersion).catch(error => {
     if (editorVersion !== taskAlertEditorVersion || ownerVersion !== plannerOwnerVersion || !els.modal.open || modalClosing) return;
     taskAlertHydrationError = error;
     reportError(error);
   }) : Promise.resolve();
-  document.querySelector("#task-alarm-options").open = false;
-  // Set this before synchronous reduced-motion focus measures the form; the
-  // clarity observer applies the same state after the dialog opens.
   window.DuckExpansionMotion?.settleWithin(els.modal);
-  document.querySelector("#task-detail-options").open = Boolean(editingTaskId);
-  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value);
-  document.querySelector("#task-deadline-options").open = Boolean(els.form.elements.dueDate.value);
+  for (const id of ["task-more-options", "task-alarm-options", "task-detail-options", "actual-time-options"]) {
+    const section = document.getElementById(id);
+    section.open = false;
+    section.querySelector("summary").setAttribute("aria-expanded", "false");
+  }
+  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value) && (Boolean(prefill.reschedule) || !editingTaskId);
+  document.querySelector("#task-deadline-options").open = Boolean(prefill.addDueDate && els.form.elements.dueDate.value);
   window.DuckTaskTimingPanel?.sync();
-  document.querySelector("#actual-time-options").open = Boolean(task && Number.isInteger(task.actualMinutes));
+  window.DuckTaskEditorSummary?.refresh();
   taskLibrary?.renderTaskResources(els.form.elements.classId.value);
+  if (expandQuick) {
+    const nextHeight = els.form.getBoundingClientRect().height;
+    els.form.elements.title.focus({ preventScroll: true });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.form.animate([
+        { height: `${previousForm.height}px`, backgroundColor: previousFill },
+        { height: `${nextHeight}px`, backgroundColor: getComputedStyle(els.form).backgroundColor },
+      ], { duration: window.DuckMotion.duration.control, easing: window.DuckMotion.easing });
+    }
+    return;
+  }
   DuckPopupMotion.mark(modalAnchor, "fields");
   const occurrence = (task || practiceEdit) && prefill.addDueDate && prefill.workDate ? Model.workForDate(values, prefill.workDate) : null;
   const workDate = occurrence && prefill.workDate;
@@ -3022,6 +3204,21 @@ els.modal.addEventListener("close", () => {
 DuckPopupMotion.schedulePrepare(els.modal);
 
 document.addEventListener("click", (event) => {
+  const rowControl = event.target.closest("[data-task-row-toggle], [data-task-rows]");
+  if (rowControl) {
+    const view = rowControl.closest("#calendar-tasks-panel") ? taskRowViews.calendar : taskRowViews.tasks;
+    if (rowControl.hasAttribute("data-task-rows")) {
+      view.expanded = rowControl.dataset.taskRows === "expand";
+      view.exceptions.clear();
+      view.root.querySelectorAll("[data-task-row-toggle]").forEach(button => setTaskRowOpen(button, view.expanded));
+    } else {
+      const id = rowControl.dataset.taskRowToggle;
+      if (!view.exceptions.delete(id)) view.exceptions.add(id);
+      const open = taskRowIsOpen(view, id);
+      setTaskRowOpen(rowControl, open, { reveal: open });
+    }
+    return;
+  }
   const taskPage = event.target.closest("[data-task-page]");
   if (taskPage) {
     window.DuckTaskCompletion?.cancel();
@@ -3471,40 +3668,38 @@ window.addEventListener("hashchange", () => {
     setView(route);
   } else if (route === "planner-sidebar" && document.body.dataset.view !== "link-google") setSidebar(true);
 });
-document.querySelector("#calendar-previous").addEventListener("click", () => selectDate(Model.shiftView(calendarView, selectedDate, -1)));
-document.querySelector("#calendar-next").addEventListener("click", () => selectDate(Model.shiftView(calendarView, selectedDate, 1)));
+document.querySelector("#calendar-previous").addEventListener("click", () => navigateCalendarPeriod(-1));
+document.querySelector("#calendar-next").addEventListener("click", () => navigateCalendarPeriod(1));
 document.querySelector("#calendar-today").addEventListener("click", () => selectDate(nowKey()));
 const calendarSwipe = window.DuckCalendarSwipe?.create({
   roots: [els.calendar, els.phoneWeekStrip], getScroller: calendarScrollElement,
   enabled: () => window.matchMedia("(any-pointer: coarse)").matches && document.body.dataset.view === "calendar"
-    && !document.querySelector("dialog[open]") && !document.body.classList.contains("task-panel-open") && !calendarDrag && !templateDrag,
+    && !document.querySelector("dialog[open]") && !document.body.classList.contains("task-panel-open") && !calendarDrag?.started && !templateDrag,
   getContext: () => `${store.mode}:${store.user?.id || "local"}:${calendarView}:${selectedDate}:${phonePlannerQuery.matches}`,
   ignoreTarget: target => Boolean(target.closest("input,select,textarea,a,[contenteditable],.calendar-deadline-disclosure,[data-due-pointer-drag]")
     || (!phonePlannerQuery.matches && target.closest("[data-calendar-drag-task]"))),
-  navigate: direction => selectDate(Model.shiftView(calendarView, selectedDate, direction)),
+  navigate: navigateCalendarPeriod,
 });
 window.addEventListener("blur", () => calendarSwipe?.cancel());
 window.addEventListener("pagehide", () => calendarSwipe?.cancel());
 els.calendar.addEventListener("scroll", event => {
   if (event.target === calendarScrollElement() && !calendarProgrammaticScroll) calendarUserScrolled = true;
 }, { passive: true, capture: true });
-els.calendar.addEventListener("pointerdown", (event) => {
-  const source = event.target.closest("[data-calendar-drag-task]");
-  if (!source || event.button !== 0 || event.isPrimary === false || calendarView === "month") return;
-  if (phonePlannerQuery.matches && event.pointerType === "touch") return;
+function prepareCalendarDrag(source, { clientX, clientY }, input) {
+  if (!source || calendarDrag || templateDrag || calendarView === "month") return null;
   const task = tasks.find((item) => item.id === source.dataset.calendarDragTask);
-  if (!task) return;
+  if (!task) return null;
   const sourceRect = source.getBoundingClientRect();
   calendarDrag = {
     owner: `${store.mode}:${store.user?.id || "local"}`,
-    pointerId: event.pointerId,
+    ...input,
     source,
     sourceRect,
     task,
-    startX: event.clientX,
-    startY: event.clientY,
-    offsetY: event.clientY - sourceRect.top,
-    lastPointer: { x: event.clientX, y: event.clientY },
+    startX: clientX,
+    startY: clientY,
+    offsetY: clientY - sourceRect.top,
+    lastPointer: { x: clientX, y: clientY },
     scrollVelocity: 0,
     started: false,
     drop: null,
@@ -3512,7 +3707,78 @@ els.calendar.addEventListener("pointerdown", (event) => {
     targetColumn: null,
     raf: 0,
   };
-  source.setPointerCapture?.(event.pointerId);
+  return calendarDrag;
+}
+
+function finishCalendarDrag() {
+  const { drop, task: dragged } = calendarDrag;
+  const task = store.listItems().find(item => item.id === dragged.id && !item.completed);
+  suppressCalendarEventClickUntil = performance.now() + 650;
+  clearCalendarDrag();
+  if (drop && task) moveCalendarTask(task, drop);
+}
+
+els.calendar.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) {
+    if (calendarDrag?.touchId !== undefined) cancelCalendarDrag();
+    return;
+  }
+  const finger = event.touches[0];
+  const source = event.target.closest("[data-calendar-drag-task]");
+  const drag = prepareCalendarDrag(source, finger, { touchId: finger.identifier });
+  if (!drag) return;
+  drag.holdTimer = setTimeout(() => {
+    if (calendarDrag !== drag || !currentCalendarDrag()) return;
+    calendarSwipe?.cancel();
+    startCalendarDragPreview();
+    updateCalendarDragPosition(drag.startX, drag.startY);
+    drag.drop = null;
+    drag.scrollVelocity = 0;
+    calendarRelationships.refresh();
+  }, 320);
+}, { passive: true });
+
+els.calendar.addEventListener("touchmove", (event) => {
+  if (calendarDrag?.touchId === undefined || !currentCalendarDrag()) return;
+  const finger = event.touches[0];
+  if (event.touches.length !== 1 || finger.identifier !== calendarDrag.touchId || !event.cancelable) {
+    cancelCalendarDrag();
+    return;
+  }
+  if (!calendarDrag.started) {
+    if (Math.hypot(finger.clientX - calendarDrag.startX, finger.clientY - calendarDrag.startY) >= 8) cancelCalendarDrag();
+    return;
+  }
+  event.preventDefault();
+  updateCalendarDragPosition(finger.clientX, finger.clientY);
+}, { passive: false, capture: true });
+
+els.calendar.addEventListener("touchend", (event) => {
+  const drag = calendarDrag;
+  if (drag?.touchId === undefined || !currentCalendarDrag()) return;
+  const finger = [...event.changedTouches].find(touch => touch.identifier === drag.touchId);
+  if (!finger) return;
+  if (!drag.started) { cancelCalendarDrag(); return; }
+  if (event.cancelable) event.preventDefault();
+  if (finger.clientX !== drag.lastPointer.x || finger.clientY !== drag.lastPointer.y) {
+    updateCalendarDragPosition(finger.clientX, finger.clientY);
+  }
+  finishCalendarDrag();
+}, { passive: false });
+
+els.calendar.addEventListener("touchcancel", () => {
+  if (calendarDrag?.touchId !== undefined) cancelCalendarDrag();
+});
+els.calendar.addEventListener("contextmenu", (event) => {
+  if (calendarDrag?.touchId !== undefined) event.preventDefault();
+});
+window.addEventListener("blur", () => cancelCalendarDrag());
+window.addEventListener("pagehide", () => cancelCalendarDrag());
+
+els.calendar.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || event.isPrimary === false || event.pointerType === "touch") return;
+  const source = event.target.closest("[data-calendar-drag-task]");
+  if (prepareCalendarDrag(source, event, { pointerId: event.pointerId })) source.setPointerCapture?.(event.pointerId);
 });
 els.calendar.addEventListener("pointermove", (event) => {
   if (!calendarDrag || event.pointerId !== calendarDrag.pointerId) return;
@@ -3528,11 +3794,7 @@ els.calendar.addEventListener("pointerup", (event) => {
   if (!currentCalendarDrag()) return;
   if (!calendarDrag.started) { calendarDrag = null; return; }
   event.preventDefault();
-  const { drop } = calendarDrag;
-  const task = store.listItems().find(item => item.id === calendarDrag.task.id && !item.completed);
-  suppressCalendarEventClickUntil = performance.now() + 650;
-  clearCalendarDrag();
-  if (drop && task) moveCalendarTask(task, drop);
+  finishCalendarDrag();
 });
 els.calendar.addEventListener("pointercancel", (event) => {
   if (calendarDrag && event.pointerId === calendarDrag.pointerId) cancelCalendarDrag();
@@ -3571,6 +3833,11 @@ els.calendar.addEventListener("keydown", (event) => {
   target.scrollIntoView({ block: "nearest", inline: "nearest" });
 });
 document.querySelector("#plan-selected-date").addEventListener("click", event => openModal({ source: event.currentTarget, quick: true }));
+document.querySelector("#task-quick-full").addEventListener("click", () => {
+  if (!els.modal.hasAttribute("data-quick-entry") || modalClosing || els.saveTask.disabled) return;
+  const { title, quickDescription } = els.form.elements;
+  openModal({ expandQuick: true, draft: { id: pendingTaskDraft.id, title: title.value, notes: quickDescription.value, classId: null } });
+});
 document.querySelector("#phone-add-task")?.addEventListener("click", event => openModal({ source: event.currentTarget }));
 document.querySelector("#open-task-modal").addEventListener("click", event => openPrimaryAction(event.currentTarget));
 document.querySelector("#close-task-modal").addEventListener("click", closeModal);
@@ -3595,7 +3862,7 @@ els.form.addEventListener("submit", async (event) => {
     try {
       await store.upsertItem({ id: pendingTaskDraft.id, title: els.form.elements.title.value.trim(),
         notes: els.form.elements.quickDescription.value, classId: null, priority: "Medium",
-        dueDate: "", dueTime: "", scheduledStart: null, durationMinutes: 60 });
+        dueDate: "", dueTime: "", scheduledStart: null, durationMinutes: 60, workAlerts: newTaskWorkAlerts() });
       if (!currentHydration()) return;
       closeModal();
       showToast("Task added.");
@@ -3625,7 +3892,9 @@ els.form.addEventListener("submit", async (event) => {
     if (store.supportsWorkRepeat !== false) workRange.workRepeat = repeat;
   }
   catch (error) {
-    window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
+    if (error.control?.name !== "scheduledDate" || !window.DuckTaskTimingPanel?.openForMissingField("scheduledDate")) {
+      window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
+    }
     if (workRepeatEditor.revealError?.(error)) return;
     const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     const target = window.DuckTaskDatePicker?.triggerFor(error.control?.name || error.field) || error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]

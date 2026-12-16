@@ -18,14 +18,20 @@
     // Closing briefly to measure can clamp the scroll position of the task
     // editor before the first animation frame. Its summaries are block rows.
     const box = getComputedStyle(element), row = getComputedStyle(summary);
-    return summary.getBoundingClientRect().height
+    // Inline editor icons occupy a side gutter while open. Measure the
+    // full collapsed row, including any wrapped summary, without closing it.
+    const inline = element.hasAttribute("data-inline-editor-section");
+    if (inline) summary.setAttribute("data-measure-collapsed", "");
+    const height = summary.getBoundingClientRect().height
       + [box.paddingTop, box.paddingBottom, box.borderTopWidth, box.borderBottomWidth,
         row.marginTop, row.marginBottom].reduce((height, value) => height + (parseFloat(value) || 0), 0);
+    if (inline) summary.removeAttribute("data-measure-collapsed");
+    return height;
   }
-  function revealViewport(scroller, scrollContainer) {
+  function revealViewport(scroller, scrollContainer, scrollInsetTop) {
     const bounds = scroller.getBoundingClientRect();
     const clientTop = bounds.top + scroller.clientTop;
-    if (scrollContainer) return { top: clientTop, bottom: clientTop + scroller.clientHeight };
+    if (scrollContainer) return { top: clientTop + scrollInsetTop, bottom: clientTop + scroller.clientHeight };
     const heading = scroller.firstElementChild;
     const actions = scroller.querySelector(":scope > :is(.modal-actions,.task-timing-panel-actions)");
     const errors = scroller === taskForm ? scroller.querySelector(":scope > .task-editor-error-stack") : null;
@@ -42,8 +48,8 @@
     return preceding.filter(([panel]) => !preceding.some(([other]) => other !== panel && other.contains(panel)))
       .reduce((shift, [panel, record]) => shift + record.targetHeight - panel.getBoundingClientRect().height, 0);
   }
-  function revealPosition(scroller, element, target, origin, summaryHeight, height, gap = 0, layoutShift = 0, scrollContainer = null) {
-    const { top, bottom } = revealViewport(scroller, scrollContainer);
+  function revealPosition(scroller, element, target, origin, summaryHeight, height, gap, layoutShift, scrollContainer, scrollInsetTop) {
+    const { top, bottom } = revealViewport(scroller, scrollContainer, scrollInsetTop);
     const start = scroller.scrollTop;
     const available = bottom - top;
     if (available <= 0) return start;
@@ -82,7 +88,7 @@
     frame = requestAnimationFrame(tick);
     return cancel;
   }
-  function setExpanded(element, open, { trigger = null, details = element?.tagName === "DETAILS", reveal = false, revealFrom = null, scrollContainer = null } = {}) {
+  function setExpanded(element, open, { trigger = null, details = element?.tagName === "DETAILS", reveal = false, revealFrom = null, scrollContainer = null, scrollInsetTop = 0 } = {}) {
     if (!element) return;
     const previous = active.get(element), wasOpen = isExpanded(element);
     if (wasOpen === open && !previous) return;
@@ -125,10 +131,10 @@
     const naturalHeight = element.getBoundingClientRect().height;
     const style = getComputedStyle(element), paddingTop = style.paddingTop, paddingBottom = style.paddingBottom;
     const targetHeight = open ? naturalHeight : closedHeight;
-    const revealAt = (height, gap, shift) => revealPosition(scroller, element, reveal, revealFrom, closedHeight, height, gap, shift, scrollContainer);
+    const revealAt = (height, gap = 0, shift = 0) => revealPosition(scroller, element, reveal, revealFrom, closedHeight, height, gap, shift, scrollContainer, scrollInsetTop);
     // Another picker may still occupy space above this one while it closes.
     const layoutShift = scroller && !scrollContainer ? precedingLayoutShift(scroller, revealFrom || element) : 0;
-    const viewport = scroller && revealViewport(scroller, scrollContainer);
+    const viewport = scroller && revealViewport(scroller, scrollContainer, scrollInsetTop);
     const revealScroll = scroller ? revealAt(naturalHeight, 8, layoutShift) : initialScroll;
     // For tall drawers the whole bottom keeps moving after the intended
     // controls are visible. Pacing to that endpoint avoids stopping halfway.
@@ -208,7 +214,9 @@
       };
       scrollFrame = requestAnimationFrame(followScroll);
     }
-    if (details) contents.forEach(child => animations.push(child.animate([{ opacity: previous ? contentOpacities.get(child) : wasOpen ? 1 : 0 }, { opacity: open ? 1 : 0 }], timing)));
+    if (details && !element.hasAttribute("data-inline-editor-section")) {
+      contents.forEach(child => animations.push(child.animate([{ opacity: previous ? contentOpacities.get(child) : wasOpen ? 1 : 0 }, { opacity: open ? 1 : 0 }], timing)));
+    }
     animations.forEach(a => a.finished.catch(() => {}));
     // When revealing content, let the final animation frame deliver the
     // scroll position before unmounting the animation, without a final jump.
@@ -229,21 +237,40 @@
     geometry.finished.then(finish, () => {});
     timer = setTimeout(finish, timing.duration + 150);
   }
-  function overlay(element, open, finish = () => {}) {
+  function overlay(element, open, finish = () => {}, options = {}) {
     const style = getComputedStyle(element), from = { opacity: style.opacity, transform: style.transform };
     active.get(element)?.interrupt();
-    let animation, timer, ended = false;
+    let animation, timer, frame, ended = false;
     const record = {
       open,
-      interrupt() { if (ended) return; ended = true; clearTimeout(timer); animation?.cancel(); active.delete(element); delete element.dataset.uiExpansion; },
+      interrupt() { if (ended) return; ended = true; clearTimeout(timer); cancelAnimationFrame(frame); animation?.cancel(); active.delete(element); delete element.dataset.uiExpansion; },
       finish() { if (ended) return; record.interrupt(); finish(); }
     };
     active.set(element, record);
     if (!allowed(element)) { record.finish(); return; }
     element.dataset.uiExpansion = open ? "opening" : "closing";
-    animation = element.animate(open ? [{ opacity: 0, transform: "translateY(5px) scale(.97)" }, { opacity: 1, transform: "none" }] : [from, { opacity: 0, transform: "translateY(3px) scale(.97)" }], { duration: duration(), easing: easing(), fill: "both" });
+    const frames = options.keyframes || (open
+      ? [{ opacity: 0, transform: "translateY(5px) scale(.97)" }, { opacity: 1, transform: "none" }]
+      : [from, { opacity: 0, transform: "translateY(3px) scale(.97)" }]);
+    const time = options.duration ?? duration();
+    animation = element.animate(frames, { duration: time, easing: options.easing ?? easing(), fill: "both" });
+    if (options.padDroppedFrames) {
+      // A delayed paint should not skip the visible overshoot or recoil.
+      animation.pause();
+      animation.currentTime = 0;
+      let elapsed = 0, previous;
+      function advance(now) {
+        elapsed += Math.min(22, now - (previous ?? now));
+        previous = now;
+        if (elapsed >= time) { record.finish(); return; }
+        animation.currentTime = elapsed;
+        frame = requestAnimationFrame(advance);
+      }
+      frame = requestAnimationFrame(advance);
+      return;
+    }
     animation.finished.then(record.finish, () => {});
-    timer = setTimeout(record.finish, duration() + 150);
+    timer = setTimeout(record.finish, time + 150);
   }
   function swapPanels(from, to, apply) {
     settleWithin(from.parentElement);
@@ -265,13 +292,21 @@
       scrollContainer: scrollContainer ? document.getElementById(scrollContainer) : null });
   }, true);
   reduced.addEventListener("change", () => { if (reduced.matches) settleWithin(); });
-  window.addEventListener("resize", () => settleWithin());
+  let viewportWidth = innerWidth, viewportHeight = innerHeight;
+  window.addEventListener("resize", () => {
+    if (innerWidth === viewportWidth && innerHeight === viewportHeight) return;
+    viewportWidth = innerWidth;
+    viewportHeight = innerHeight;
+    settleWithin();
+  });
   window.addEventListener("pagehide", () => settleWithin());
   document.addEventListener("visibilitychange", () => { if (document.hidden) settleWithin(); });
   taskEditor?.addEventListener("close", () => {
     delete taskEditor.dataset.inlineAnchor;
     taskEditor.style.removeProperty("--task-editor-anchor-top");
   });
-  new MutationObserver(() => settleWithin()).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  new MutationObserver(records => {
+    if (records[0]?.oldValue !== document.body.getAttribute("data-view")) settleWithin();
+  }).observe(document.body, { attributeFilter: ["data-view"], attributeOldValue: true });
   window.DuckExpansionMotion = Object.freeze({ setExpanded, isExpanded, overlay, swapPanels, settleWithin });
 })();
