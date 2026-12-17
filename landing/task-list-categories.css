@@ -131,8 +131,7 @@
   font-size: 12px;
 }
 .motion-preview :is(#daily-task-panel,#view-tasks) .compact-task-row {
-  container: task-row / inline-size;
-  grid-template-columns: 44px minmax(0,1fr) 44px;
+  grid-template-columns: 44px minmax(0,1fr);
   gap: 0 3px;
   min-height: 46px;
   padding: 0 2px;
@@ -166,67 +165,47 @@
   overflow-wrap: anywhere;
   font-size: 14px;
 }
-.task-row-cue {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.task-row-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
   color: var(--muted);
   font-size: 11px;
   font-weight: 650;
 }
-@container task-row (min-width: 330px) {
-  .motion-preview :is(#daily-task-panel,#view-tasks) .compact-task-row > .task-select {
-    grid-template-columns: minmax(0,1fr) auto;
-    align-items: center;
-  }
-  .task-row-cue { grid-column: 2; text-align: end; }
+.task-row-disclosure-label {
+  color: var(--ink);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
 }
+.task-row-cue { overflow-wrap: anywhere; }
 .task-row-cue[data-cue-tone="due"] { color: var(--task-deadline-ink); }
 .is-overdue .task-row-cue { font-weight: 760; }
-.compact-task-row > .task-row-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 8px;
-  color: var(--ink);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color var(--motion-control,240ms) var(--motion-ease,ease), scale var(--motion-control,240ms) var(--motion-ease,ease);
+.motion-preview :is(#daily-task-panel,#view-tasks) .compact-task-row > .task-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
-.compact-task-row .task-row-toggle:hover { background: color-mix(in srgb,var(--accent-soft) 75%,transparent); }
-.compact-task-row .task-row-toggle:is(:active,.interaction-pressed) {
-  scale: .94;
-  background: var(--accent-soft);
-  transition-duration: 75ms;
-}
-.compact-task-row .task-row-toggle > span {
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-  transition: transform var(--motion-control,240ms) var(--motion-ease,ease);
-}
-.compact-task-row .task-row-toggle[aria-expanded="true"] > span { transform: rotate(45deg) translateY(-1px); }
-.compact-task-row .task-row-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .task-row-details { grid-column: 2 / -1; min-width: 0; }
 .task-row-detail-content {
   display: grid;
-  grid-template-columns: minmax(0,1fr) 44px;
+  grid-template-columns: minmax(0,1fr);
   align-items: start;
   gap: 4px;
   padding: 0 5px 9px 2px;
   overflow-wrap: anywhere;
 }
 .motion-preview :is(#daily-task-panel,#view-tasks) .task-row-detail-content .task-meta { align-self: center; margin: 0; }
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-row-detail-content .task-edit {
-  grid-area: auto;
-  width: 44px;
-  height: 44px;
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-row-open {
+  justify-self: start;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 12px;
 }
-.task-row-timing { grid-column: 1 / -1; min-width: 0; }
+.task-row-timing { min-width: 0; }
 .motion-preview :is(#daily-task-panel,#view-tasks) .task-row-timing .task-date-stack { margin-top: 0; }
 .task-row-timing .task-date-value { min-width: 0; }
 .task-row-timing .task-reschedule { min-height: 44px; white-space: normal; }
@@ -237,8 +216,4 @@
   background: inherit;
   content: "";
   pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .compact-task-row .task-row-toggle, .compact-task-row .task-row-toggle > span { transition: none; }
-  .compact-task-row .task-row-toggle:is(:active,.interaction-pressed) { scale: 1; }
 }

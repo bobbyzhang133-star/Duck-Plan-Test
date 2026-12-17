@@ -694,6 +694,7 @@ function setTaskRowOpen(button, open, { reveal = false } = {}) {
   const scrollContainer = calendarPanel || button.closest(".unified-workspace");
   const scrollInsetTop = reveal && calendarPanel ? calendarPanel.querySelector(".calendar-library-toolbar").offsetHeight : 0;
   window.DuckExpansionMotion.setExpanded(details, open, { trigger: button, reveal, scrollContainer, scrollInsetTop });
+  button.querySelector(".task-row-disclosure-label").textContent = open ? "Hide details" : "Details";
 }
 
 function taskRowCue(task, timing) {
@@ -721,12 +722,14 @@ function compactTaskMarkup(task, list) {
   const cue = taskRowCue(task, timing);
   return `<article class="${calendar ? "daily-task-card" : "all-task-row"} compact-task-row${task.completed ? " completed" : ""}${calendar && task.id === selectedTaskId ? " selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}"${calendar ? ` data-task-card="${taskId}"` : ""} data-task-tone="${tone}"${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
     <label class="task-row-check-target"><input class="task-check" type="checkbox" data-task-id="${taskId}" ${task.completed ? "checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label>
-    <button class="task-select" type="button" data-edit-task="${taskId}" title="${title}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span>${cue ? `<span class="task-row-cue" data-cue-tone="${cue.tone}">${safeText(cue.text)}</span>` : ""}</button>
-    <button class="task-row-toggle" type="button" data-task-row-toggle="${taskId}" aria-label="Details for ${title}" aria-expanded="${open}" aria-controls="${detailsId}"><span aria-hidden="true"></span></button>
+    <button class="task-select" type="button" data-task-row-toggle="${taskId}" title="${title}" aria-expanded="${open}" aria-controls="${detailsId}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}>
+      <span class="task-title">${safeText(task.title)}</span>
+      <span class="task-row-summary"><span class="task-row-disclosure-label">${open ? "Hide details" : "Details"}</span>${cue ? `<span class="task-row-cue" data-cue-tone="${cue.tone}">${safeText(cue.text)}</span>` : ""}</span>
+    </button>
     <div class="task-row-details" id="${detailsId}" ${open ? "" : "hidden"}><div class="task-row-detail-content">
       <div class="task-meta">${taskClassMarkup(task, info)}${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</div>
-      <button class="task-edit" type="button" data-edit-task="${taskId}" aria-label="View details for ${title}">•••</button>
       <div class="task-row-timing">${taskDateMarkup(task, { showUnscheduled: true })}${taskRescheduleMarkup(task)}</div>
+      <button class="glass-button task-row-open" type="button" data-edit-task="${taskId}" aria-label="Open task: ${title}">Open task</button>
     </div></div>
   </article>`;
 }
@@ -2084,7 +2087,7 @@ function renderCalendar({ autoScroll = false, immediateScroll = false } = {}) {
 
 // Native labels remain sharp; lightweight CSS glass replaces live fur canvases.
 function setupButtonMaterial(root = document) {
-  const contentControls = ".class-color-swatch,.sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.calendar-deadline-disclosure button,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.week-date-button,.task-select,.task-section-heading,.task-row-toggle";
+  const contentControls = ".class-color-swatch,.sidebar-scrim,.task-panel-scrim,.calendar-slot,[data-day-list],.calendar-event-block,.calendar-work-stack-task,.calendar-all-day-event,.deadline-chip,.deadline-overflow,.deadline-row-toggle,.deadline-day-summary,.timed-deadline-marker,.timed-deadline-group-trigger,.calendar-deadline-disclosure button,.month-day,.month-date-button,.month-entry,.month-overflow,.calendar-agenda-item,.phone-week-date,.week-date-button,.task-select,.task-section-heading";
   root.querySelectorAll("button, a.secondary-button, a.nav-open-button").forEach(button => {
     button.classList.toggle("glass-button", !button.matches(contentControls));
   });
