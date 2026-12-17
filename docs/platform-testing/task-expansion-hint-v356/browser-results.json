@@ -1,0 +1,286 @@
+{
+  "browser": "159.0.8154.107",
+  "account": "signed-out isolated local guest",
+  "fixtureCount": 58,
+  "results": [
+    {
+      "label": "Calendar bulk, closed Completed, later page, date reset and data invariance",
+      "result": "PASS",
+      "actual": {
+        "completedGroupStayedClosed": true,
+        "laterPageFollowedBulk": true,
+        "dateChangesReset": true,
+        "storedTaskJSONIdentical": true
+      }
+    },
+    {
+      "label": "Tasks bulk, closed group, later page, independent grouping and filter/search reset",
+      "result": "PASS",
+      "actual": {
+        "mixedState": true,
+        "closedGroupIndependent": true,
+        "laterPageFollowedBulk": true,
+        "groupingRetainedExpansion": true,
+        "filterAndSearchReset": true,
+        "storedTaskJSONIdentical": true
+      }
+    },
+    {
+      "label": "Individual open, close, reversal, keyboard focus, click target and reduced motion",
+      "result": "PASS",
+      "actual": {
+        "expansion": {
+          "start": {
+            "height": 0,
+            "hidden": false,
+            "scroll": 0
+          },
+          "middle": {
+            "height": 21.625,
+            "hidden": false,
+            "scroll": 0
+          },
+          "final": {
+            "height": 164.359375,
+            "hidden": false,
+            "scroll": 0
+          },
+          "scrollStart": 0,
+          "focus": true
+        },
+        "collapse": {
+          "start": {
+            "height": 164.359375,
+            "hidden": false,
+            "scroll": 0
+          },
+          "middle": {
+            "height": 142.875,
+            "hidden": false,
+            "scroll": 0
+          },
+          "final": {
+            "height": 0,
+            "hidden": true,
+            "scroll": 0
+          },
+          "scrollStart": 0,
+          "focus": true
+        },
+        "rapid": {
+          "state": "true",
+          "hidden": false
+        },
+        "immediate": {
+          "closed": true,
+          "opened": true
+        }
+      }
+    },
+    {
+      "label": "320-portrait Calendar and Tasks rendered input and layouts",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 270,
+          "height": 46,
+          "left": 25,
+          "right": 295,
+          "targets": [
+            44,
+            44
+          ],
+          "disjoint": true,
+          "titlePaddingEnd": "0px"
+        },
+        "fullTitle": true,
+        "touchOpenAndClose": true,
+        "weekSelectors": 7
+      }
+    },
+    {
+      "label": "390-portrait Calendar and Tasks rendered input and layouts",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 340,
+          "height": 46,
+          "left": 25,
+          "right": 365,
+          "targets": [
+            44,
+            44
+          ],
+          "disjoint": true,
+          "titlePaddingEnd": "0px"
+        },
+        "fullTitle": true,
+        "touchOpenAndClose": true,
+        "weekSelectors": 7
+      }
+    },
+    {
+      "label": "844-landscape Calendar and Tasks rendered input and layouts",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 778,
+          "height": 46,
+          "left": 33,
+          "right": 811,
+          "targets": [
+            44,
+            44
+          ],
+          "disjoint": true,
+          "titlePaddingEnd": "0px"
+        },
+        "fullTitle": true,
+        "touchOpenAndClose": true,
+        "weekSelectors": 7
+      }
+    },
+    {
+      "label": "820-tablet Calendar and Tasks rendered input and layouts",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 227,
+          "height": 46,
+          "left": 238,
+          "right": 465,
+          "targets": [
+            44,
+            44
+          ],
+          "disjoint": true,
+          "titlePaddingEnd": "0px"
+        },
+        "fullTitle": true,
+        "touchOpenAndClose": true,
+        "weekSelectors": "tablet columns"
+      }
+    },
+    {
+      "label": "390-dark Calendar and Tasks rendered input and layouts",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 340,
+          "height": 46,
+          "left": 25,
+          "right": 365,
+          "targets": [
+            44,
+            44
+          ],
+          "disjoint": true,
+          "titlePaddingEnd": "0px"
+        },
+        "fullTitle": true,
+        "touchOpenAndClose": true,
+        "weekSelectors": 7
+      }
+    },
+    {
+      "label": "Native mouse task drag, Undo, completion and reload retain task identities",
+      "result": "PASS",
+      "actual": {
+        "scheduledTime": "2026-12-15T10:00",
+        "dragUndo": true,
+        "completionReloadAndReopen": true,
+        "retainedTasks": 58
+      }
+    },
+    {
+      "label": "Phone task title, details and editor validation/save/reload",
+      "result": "PASS",
+      "actual": {
+        "previewEditor": true,
+        "validation": true,
+        "savedTitle": "Draft revised chemistry notes",
+        "unchangedFields": true
+      }
+    },
+    {
+      "label": "Empty guest Calendar and Tasks",
+      "result": "PASS",
+      "actual": "Both empty states visible, bulk controls hidden"
+    },
+    {
+      "label": "First-use double chevron, 1280",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 16,
+          "height": 12,
+          "position": "absolute",
+          "centerError": 0
+        },
+        "touch": false,
+        "persisted": true,
+        "reducedMotion": "static"
+      }
+    },
+    {
+      "label": "First-use double chevron, 320",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 16,
+          "height": 12,
+          "position": "absolute",
+          "centerError": 0
+        },
+        "touch": true,
+        "persisted": true,
+        "reducedMotion": "static"
+      }
+    },
+    {
+      "label": "First-use double chevron, 390",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 16,
+          "height": 12,
+          "position": "absolute",
+          "centerError": 0
+        },
+        "touch": true,
+        "persisted": true,
+        "reducedMotion": "static"
+      }
+    },
+    {
+      "label": "First-use double chevron, 844",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 16,
+          "height": 12,
+          "position": "absolute",
+          "centerError": 0
+        },
+        "touch": true,
+        "persisted": true,
+        "reducedMotion": "static"
+      }
+    },
+    {
+      "label": "First-use double chevron, 820",
+      "result": "PASS",
+      "actual": {
+        "geometry": {
+          "width": 16,
+          "height": 12,
+          "position": "absolute",
+          "centerError": 0
+        },
+        "touch": true,
+        "persisted": true,
+        "reducedMotion": "static"
+      }
+    }
+  ]
+}

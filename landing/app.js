@@ -672,6 +672,71 @@ function taskStatusTone(task, timing = Model.taskTiming(task)) {
   return Model.activeDeadlineDate(task) === nowKey() ? "due" : "neutral";
 }
 
+const completedTaskRowHints = new Set();
+let activeTaskRowHint = null;
+const taskRowHintObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.target === activeTaskRowHint && entry.intersectionRatio < 1)) {
+    delete activeTaskRowHint.dataset.taskRowHintActive;
+    activeTaskRowHint = null;
+  }
+  if (activeTaskRowHint?.isConnected || taskRowHintCompleted()) return;
+  for (const { target, intersectionRatio } of entries) {
+    if (intersectionRatio < 1 || !target.isConnected || target.closest("[hidden], [inert]") || target.parentElement.getAttribute("aria-expanded") === "true" || !taskRowHintFits(target)) continue;
+    activeTaskRowHint = target;
+    target.dataset.taskRowHintActive = "";
+    break;
+  }
+}, { threshold: 1 });
+
+function taskRowHintKey() {
+  return `duckplan-task-row-hint-v1:${store.user?.id || "guest"}`;
+}
+
+function taskRowHintCompleted() {
+  const key = taskRowHintKey();
+  if (completedTaskRowHints.has(key)) return true;
+  try { return localStorage.getItem(key) === "1"; } catch { return false; }
+}
+
+function taskRowHintFits(hint) {
+  const icon = hint.getBoundingClientRect();
+  const range = document.createRange();
+  const overlaps = rect => rect.left < icon.right + 2 && rect.right > icon.left - 2
+    && rect.top < icon.bottom + 5 && rect.bottom > icon.top - 2;
+  return ![...hint.parentElement.querySelectorAll(".task-title, .task-row-cue")].some(label => {
+    range.selectNodeContents(label);
+    return [...range.getClientRects()].some(overlaps);
+  });
+}
+
+function refreshTaskRowHints() {
+  taskRowHintObserver.disconnect();
+  if (activeTaskRowHint?.isConnected) {
+    delete activeTaskRowHint.dataset.taskRowHintActive;
+    activeTaskRowHint = null;
+  }
+  if (!taskRowHintCompleted()) {
+    document.querySelectorAll("[data-task-row-hint]").forEach(hint => taskRowHintObserver.observe(hint));
+  }
+}
+
+function finishTaskRowHint() {
+  if (taskRowHintCompleted()) return;
+  const key = taskRowHintKey();
+  completedTaskRowHints.add(key);
+  try { localStorage.setItem(key, "1"); } catch {}
+  taskRowHintObserver.disconnect();
+  if (activeTaskRowHint) {
+    const hint = activeTaskRowHint;
+    hint.dataset.taskRowHintComplete = "";
+    setTimeout(() => hint.remove(), 160);
+    activeTaskRowHint = null;
+  }
+  document.querySelectorAll("[data-task-row-hint]:not([data-task-row-hint-complete])").forEach(hint => hint.remove());
+}
+
+window.addEventListener("resize", refreshTaskRowHints);
+
 function taskRowView(name, scope, hasTasks) {
   const view = taskRowViews[name];
   const key = `${plannerOwnerVersion}:${scope}`;
@@ -694,7 +759,6 @@ function setTaskRowOpen(button, open, { reveal = false } = {}) {
   const scrollContainer = calendarPanel || button.closest(".unified-workspace");
   const scrollInsetTop = reveal && calendarPanel ? calendarPanel.querySelector(".calendar-library-toolbar").offsetHeight : 0;
   window.DuckExpansionMotion.setExpanded(details, open, { trigger: button, reveal, scrollContainer, scrollInsetTop });
-  button.querySelector(".task-row-disclosure-label").textContent = open ? "Hide details" : "Details";
 }
 
 function taskRowCue(task, timing) {
@@ -720,11 +784,12 @@ function compactTaskMarkup(task, list) {
   const open = taskRowIsOpen(taskRowViews[list], task.id);
   const detailsId = `${list}-task-details-${encodeURIComponent(task.id)}`;
   const cue = taskRowCue(task, timing);
-  return `<article class="${calendar ? "daily-task-card" : "all-task-row"} compact-task-row${task.completed ? " completed" : ""}${calendar && task.id === selectedTaskId ? " selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}"${calendar ? ` data-task-card="${taskId}"` : ""} data-task-tone="${tone}"${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
+  return `<article class="${calendar ? "daily-task-card" : "all-task-row"} compact-task-row${task.completed ? " completed" : ""}${calendar && task.id === selectedTaskId ? " selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}"${calendar ? ` data-task-card="${taskId}"` : ""} data-task-tone="${tone}"${info.id ? " data-task-class" : ""}${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
     <label class="task-row-check-target"><input class="task-check" type="checkbox" data-task-id="${taskId}" ${task.completed ? "checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label>
     <button class="task-select" type="button" data-task-row-toggle="${taskId}" title="${title}" aria-expanded="${open}" aria-controls="${detailsId}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}>
       <span class="task-title">${safeText(task.title)}</span>
-      <span class="task-row-summary"><span class="task-row-disclosure-label">${open ? "Hide details" : "Details"}</span>${cue ? `<span class="task-row-cue" data-cue-tone="${cue.tone}">${safeText(cue.text)}</span>` : ""}</span>
+      ${cue ? `<span class="task-row-cue" data-cue-tone="${cue.tone}">${safeText(cue.text)}</span>` : ""}
+      ${!task.completed && !taskRowHintCompleted() ? '<span class="task-row-hint" data-task-row-hint aria-hidden="true"><svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 2 4 3 4-3M4 6l4 3 4-3"/></svg></span>' : ""}
     </button>
     <div class="task-row-details" id="${detailsId}" ${open ? "" : "hidden"}><div class="task-row-detail-content">
       <div class="task-meta">${taskClassMarkup(task, info)}${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}</div>
@@ -742,7 +807,7 @@ function taskCardMarkup(task, { practice = false } = {}) {
   const tone = taskStatusTone(task, timing);
   const occurrence = task.workRepeat && Model.scheduledParts(task)?.date;
   const taskId = safeAttribute(task.id);
-  return `<article class="daily-task-card ${task.completed ? "completed" : ""} ${task.id === selectedTaskId ? "selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}" data-task-card="${taskId}" data-task-tone="${tone}"${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}${practice ? ' data-tutorial-practice="task"' : ""}>
+  return `<article class="daily-task-card ${task.completed ? "completed" : ""} ${task.id === selectedTaskId ? "selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}" data-task-card="${taskId}" data-task-tone="${tone}"${info.id ? " data-task-class" : ""}${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}${practice ? ' data-tutorial-practice="task"' : ""}>
     ${practice ? "" : `<input class="task-check" type="checkbox" data-task-id="${taskId}" ${task.completed ? "checked" : ""} aria-label="Mark ${safeAttribute(task.title)} complete" />`}
     <button class="task-select" type="button" ${practice ? 'data-tutorial-practice-action="schedule"' : `data-edit-task="${taskId}"`} ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span><span class="task-meta">${taskClassMarkup(task, info)}${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}${practice ? " · Practice assignment" : ""}</span>${taskDateMarkup(task)}</button>
     ${practice ? "" : `<button class="task-edit" type="button" data-edit-task="${taskId}" aria-label="View details for ${safeAttribute(task.title)}">•••</button>${taskRescheduleMarkup(task)}`}
@@ -842,6 +907,7 @@ function renderDailyPlan() {
     button.setAttribute("aria-expanded", String(!collapsed[button.dataset.collapse]));
     button.closest(".task-section").classList.toggle("collapsed", collapsed[button.dataset.collapse]);
   });
+  refreshTaskRowHints();
   document.dispatchEvent(new Event("planner:render"));
 }
 
@@ -852,7 +918,7 @@ function allTaskMarkup(task, { practice = false } = {}) {
   const tone = taskStatusTone(task, timing);
   const dueDate = Model.activeDeadlineDate(task);
   const occurrence = task.workRepeat && Model.scheduledParts(task)?.date;
-  return `<article class="all-task-row ${task.completed ? "completed" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${info.soft}" data-task-tone="${tone}"${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}${practice ? ' data-tutorial-explore-task' : ""}>
+  return `<article class="all-task-row ${task.completed ? "completed" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${info.soft}" data-task-tone="${tone}"${info.id ? " data-task-class" : ""}${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}${practice ? ' data-tutorial-explore-task' : ""}>
     <input class="task-check" type="checkbox" ${practice ? "data-tutorial-explore-check" : `data-task-id="${safeAttribute(task.id)}"`} ${task.completed ? "checked" : ""} aria-label="Mark ${safeAttribute(task.title)} ${practice && task.completed ? "incomplete" : "complete"}" />
     <button class="task-select" type="button" data-edit-task="${safeAttribute(task.id)}" ${practice || task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${safeAttribute(task.id)}" aria-describedby="task-scheduling-instructions"`}><span class="task-title">${safeText(task.title)}</span><span class="task-meta">${taskClassMarkup(task, info)}${task.axisMissing ? " · No longer in Axis" : ""}${priorityBadge(task)}${Number.isInteger(task.actualMinutes) ? ` · ${task.actualMinutes} min spent` : ""}${practice ? " · Practice assignment" : ""}</span>${taskDateMarkup(task, { showDue: false })}</button>
     <span class="task-due"${dueDate ? " data-has-deadline" : ""}><strong>${dueDate ? formatShortDate(dueDate) : "No due date"}</strong><small>${timing.deadlineAt ? formatTime(timing.deadlineAt.slice(11)) : dueDate ? "Time unavailable" : ""}</small></span>
@@ -918,6 +984,7 @@ function renderAllTasks() {
   if (!listView) taskMatrix?.render(filtered, { visibleTasks: page.items });
   document.querySelectorAll("[data-task-layout]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.taskLayout === taskLayout)));
   els.taskCount.textContent = tasks.filter((task) => !task.completed).length;
+  refreshTaskRowHints();
 }
 
 function renderClasses() {
@@ -3214,11 +3281,13 @@ document.addEventListener("click", (event) => {
       view.expanded = rowControl.dataset.taskRows === "expand";
       view.exceptions.clear();
       view.root.querySelectorAll("[data-task-row-toggle]").forEach(button => setTaskRowOpen(button, view.expanded));
+      refreshTaskRowHints();
     } else {
       const id = rowControl.dataset.taskRowToggle;
       if (!view.exceptions.delete(id)) view.exceptions.add(id);
       const open = taskRowIsOpen(view, id);
       setTaskRowOpen(rowControl, open, { reveal: open });
+      if (open) finishTaskRowHint();
     }
     return;
   }
