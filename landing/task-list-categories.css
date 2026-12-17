@@ -106,6 +106,43 @@
   rx: 9px;
 }
 
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group {
+  position: relative;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb,var(--task-status-color) 42%,var(--line));
+  border-radius: 10px;
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-class] {
+  --task-status-color: var(--course-color);
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group:is([data-task-tone="due"],[data-task-tone="overdue"]) {
+  --task-deadline-ink: #985046;
+  border-color: color-mix(in srgb,var(--task-deadline-ink) 82%,var(--card));
+}
+:root[data-theme="dark"] .motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group:is([data-task-tone="due"],[data-task-tone="overdue"]) {
+  --task-deadline-ink: #edac9c;
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-tone="neutral"] {
+  border-color: transparent;
+  --task-status-color: var(--muted);
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-tone="neutral"][data-task-class] {
+  --task-status-color: var(--course-color);
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-tone] {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row:first-of-type { border-radius: 9px 9px 0 0; }
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row:last-of-type { border-radius: 0 0 9px 9px; }
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row + .compact-task-row {
+  border-block-start: 1px solid color-mix(in srgb,var(--task-status-color) 25%,var(--line));
+}
+.task-card-group > .task-unscheduled-outline { z-index: 1; }
+
 .task-row-commands {
   display: flex;
   flex-wrap: wrap;

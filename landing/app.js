@@ -671,17 +671,39 @@ function taskClassAccent(info) {
   return info.id ? window.DuckCalendarDatePresentation.classAccent(info.name, info.color) : "#d2a31f";
 }
 
+function taskListGroup(task) {
+  const info = classInfo(task);
+  const tone = taskListTone(task);
+  const classTint = info.id && (tone === "neutral" || tone === "scheduled");
+  return { tone, accent: classTint ? taskClassAccent(info) : "", key: `${tone}:${classTint ? info.id : ""}` };
+}
+
 function groupTaskColors(tasks) {
   const colors = new Map();
   for (const task of tasks) {
-    const info = classInfo(task);
-    const tone = taskListTone(task);
-    const classTint = info.id && (tone === "neutral" || (tone === "scheduled" && calendarDates.workClassStripe(task, info)));
-    const key = classTint ? taskClassAccent(info).toLowerCase() : tone;
+    const { key } = taskListGroup(task);
     if (!colors.has(key)) colors.set(key, []);
     colors.get(key).push(task);
   }
   return [...colors.values()].flat();
+}
+
+const taskUnscheduledOutline = '<svg class="task-unscheduled-outline" aria-hidden="true" focusable="false"><rect /></svg>';
+
+function compactTaskRowsMarkup(rows, list) {
+  const groups = [];
+  for (const task of rows) {
+    const group = taskListGroup(task);
+    const last = groups.at(-1);
+    if (last?.key === group.key) last.tasks.push(task);
+    else groups.push({ ...group, tasks: [task] });
+  }
+  return groups.map(({ tasks, tone, accent }) => {
+    if (tasks.length === 1) return compactTaskMarkup(tasks[0], list);
+    return `<div class="task-card-group" data-task-tone="${tone}"${accent ? ` data-task-class style="--course-color:${accent}"` : ""}>
+      ${tone === "neutral" ? taskUnscheduledOutline : ""}${tasks.map(task => compactTaskMarkup(task, list, { grouped: true })).join("")}
+    </div>`;
+  }).join("");
 }
 
 const taskOutlineObserver = new ResizeObserver(entries => {
@@ -749,7 +771,7 @@ function taskRowCue(task, timing) {
   return null;
 }
 
-function compactTaskMarkup(task, list) {
+function compactTaskMarkup(task, list, { grouped = false } = {}) {
   const calendar = list === "calendar";
   const info = classInfo(task);
   const courseColor = taskClassAccent(info);
@@ -766,7 +788,7 @@ function compactTaskMarkup(task, list) {
   const detailsId = `${list}-task-details-${encodeURIComponent(task.id)}`;
   const cue = taskRowCue(task, timing);
   return `<article class="${calendar ? "daily-task-card" : "all-task-row"} compact-task-row${task.completed ? " completed" : ""}${calendar && task.id === selectedTaskId ? " selected" : ""}${timing.overdue ? " is-overdue" : ""}${timing.plannedAfterDeadline ? " is-work-after-deadline" : ""}" style="--course-color:${courseColor};--course-soft:${courseSoft}"${calendar ? ` data-task-card="${taskId}"` : ""} data-task-tone="${tone}"${unscheduled ? " data-task-unscheduled" : ""}${deadlineOnly ? " data-task-deadline-only" : ""}${info.id ? " data-task-class" : ""}${tone === "scheduled" && calendarDates.workClassStripe(task, info) ? " data-work-class" : ""}${occurrence ? ` data-work-occurrence-date="${safeAttribute(occurrence)}"` : ""}>
-    ${unscheduled ? '<svg class="task-unscheduled-outline" aria-hidden="true" focusable="false"><rect /></svg>' : ""}
+    ${unscheduled && !grouped ? taskUnscheduledOutline : ""}
     <label class="task-row-check-target"><input class="task-check" type="checkbox" data-task-id="${taskId}" ${task.completed ? "checked" : ""} aria-label="Mark ${title} ${task.completed ? "incomplete" : "complete"}" /></label>
     <button class="task-select" type="button" data-task-row-toggle="${taskId}" title="${title}" aria-expanded="${open}" aria-controls="${detailsId}" ${task.completed || task.workRepeat ? "" : `draggable="true" data-drag-task="${taskId}" aria-describedby="task-scheduling-instructions"`}>
       <span class="task-title">${safeText(task.title)}</span>
@@ -881,7 +903,7 @@ function renderDailyPlan(revealTaskId = null) {
   const rows = groupTaskColors(Object.values(groups).flat());
   const page = taskPages.slice(rows, `calendar:${selectedDate}`, { index: rows.findIndex(task => task.id === revealTaskId) });
   taskRowView("calendar", selectedDate, rows.length > 0);
-  els.calendarTaskList.innerHTML = taskPageMarkup(page, "Tasks") + page.items.map(task => compactTaskMarkup(task, "calendar")).join("") + taskPageMarkup(page, "Tasks", "bottom");
+  els.calendarTaskList.innerHTML = taskPageMarkup(page, "Tasks") + compactTaskRowsMarkup(page.items, "calendar") + taskPageMarkup(page, "Tasks", "bottom");
   els.calendarTaskList.hidden = rows.length === 0;
   refreshTaskOutlines(els.calendarTaskList);
   els.dailyEmpty.hidden = Boolean(practiceVisible.length || rows.length);
@@ -945,7 +967,7 @@ function renderAllTasks() {
   const page = taskPages.slice(rows, pageKey);
   document.querySelector("#task-pages-top").innerHTML = taskPageMarkup(page, "Tasks");
   document.querySelector("#task-pages-bottom").innerHTML = taskPageMarkup(page, "Tasks", "bottom");
-  els.allList.innerHTML = listView ? page.items.map(task => compactTaskMarkup(task, "tasks")).join("") : "";
+  els.allList.innerHTML = listView ? compactTaskRowsMarkup(page.items, "tasks") : "";
   const taskLabel = currentFilter === "done" ? "completed " : currentFilter === "all" && listView ? "" : "active ";
   document.querySelector("#task-category-summary").textContent = `${filtered.length} ${taskLabel}${filtered.length === 1 ? "task" : "tasks"}`;
   els.allList.hidden = !listView;
