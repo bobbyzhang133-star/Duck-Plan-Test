@@ -64,10 +64,9 @@
     return svg;
   }
 
-  function bubbleOutline(width, height, side, tailX, tailY, depth) {
-    const start = 10, radius = Math.min(20, width / 2, height / 2);
-    const right = start + width;
-    const bottom = start + height;
+  function bubbleOutline({ width, height, radius, depth }, side, tailX, tailY, x, y) {
+    const right = x + width;
+    const bottom = y + height;
     // Draw clockwise so the tail uses the same curve on every edge.
     function edge(x, y, dx, dy, length, tip) {
       const point = (along, out = 0) => `${x + dx * along + dy * out} ${y + dy * along - dx * out}`;
@@ -80,60 +79,138 @@
         C ${point(center + base * .27, depth * .75)} ${point(center + base * .55)} ${point(center + base)}
         L ${point(length)}`;
     }
-    return `M ${start + radius} ${start}
-      ${edge(start + radius, start, 1, 0, width - 2 * radius, side === "below" ? tailX - radius : undefined)}
-      Q ${right} ${start} ${right} ${start + radius}
-      ${edge(right, start + radius, 0, 1, height - 2 * radius, side === "left" ? tailY - radius : undefined)}
+    return `M ${x + radius} ${y}
+      ${edge(x + radius, y, 1, 0, width - 2 * radius, side === "below" ? tailX - radius : undefined)}
+      Q ${right} ${y} ${right} ${y + radius}
+      ${edge(right, y + radius, 0, 1, height - 2 * radius, side === "left" ? tailY - radius : undefined)}
       Q ${right} ${bottom} ${right - radius} ${bottom}
       ${edge(right - radius, bottom, -1, 0, width - 2 * radius, side === "above" ? width - radius - tailX : undefined)}
-      Q ${start} ${bottom} ${start} ${bottom - radius}
-      ${edge(start, bottom - radius, 0, -1, height - 2 * radius, side === "right" ? height - radius - tailY : undefined)}
-      Q ${start} ${start} ${start + radius} ${start} Z`.replace(/\s+/g, " ");
+      Q ${x} ${bottom} ${x} ${bottom - radius}
+      ${edge(x, bottom - radius, 0, -1, height - 2 * radius, side === "right" ? height - radius - tailY : undefined)}
+      Q ${x} ${y} ${x + radius} ${y} Z`.replace(/\s+/g, " ");
   }
 
-  function paintLead(control) {
+  const leadGutter = 8;
+  const leadScaleClearance = 8;
+  const leadOpenDuration = 360;
+  const leadCloseDuration = 200;
+  const clampUnit = value => Math.max(0, Math.min(1, value));
+  const mix = (from, to, t) => from + (to - from) * t;
+  const smooth = value => {
+    const t = clampUnit(value);
+    return t * t * (3 - 2 * t);
+  };
+
+  function measureLead(control) {
     const { lead, leadPanel } = control;
     const rect = leadPanel.getBoundingClientRect();
-    const anchor = lead.firstElementChild.getBoundingClientRect();
-    const tailX = anchor.left + anchor.width / 2 - rect.left;
-    const tailY = anchor.top + anchor.height / 2 - rect.top;
+    const value = lead.firstElementChild;
+    const anchor = value.getBoundingClientRect();
+    const style = getComputedStyle(value);
+    const width = leadPanel.clientWidth, height = leadPanel.clientHeight;
+    const anchorX = anchor.left + anchor.width / 2 - rect.left - leadPanel.clientLeft;
+    const anchorY = anchor.top + anchor.height / 2 - rect.top - leadPanel.clientTop;
     const side = leadPanel.dataset.side;
-    const outline = bubbleOutline(rect.width, rect.height, side, tailX, tailY, 9);
-    leadPanel.style.setProperty("--alert-bubble-outline", `path("${outline}")`);
-    // Pin the transform to the tip of the same contour the glass and rim use.
-    const x = side === "right" ? -9 : side === "left" ? rect.width + 9
-      : Math.max(31, Math.min(rect.width - 31, tailX));
-    const y = side === "below" ? -9 : side === "above" ? rect.height + 9
-      : Math.max(31, Math.min(rect.height - 31, tailY));
-    leadPanel.style.transformOrigin = `${x}px ${y}px`;
+    const from = {
+      cx: anchorX, cy: anchorY, width: anchor.width, height: anchor.height,
+      radius: Math.min(parseFloat(style.borderTopLeftRadius) || 0, anchor.width / 2, anchor.height / 2),
+      depth: 0, clarity: 0, material: 0, sourceInk: 1,
+    };
+    const to = {
+      cx: width / 2, cy: height / 2, width, height,
+      radius: Math.min(20, width / 2, height / 2), depth: 9, clarity: 1, material: 1, sourceInk: 0,
+    };
+    const source = leadPanel.querySelector(".alert-lead-source-copy");
+    source.textContent = value.textContent;
+    for (const name of ["font", "line-height", "letter-spacing", "color", "padding", "text-decoration", "text-underline-offset", "overflow-wrap"]) {
+      source.style.setProperty(name, style.getPropertyValue(name));
+    }
+    source.style.inlineSize = `${anchor.width}px`;
+    leadPanel.style.setProperty("--alert-source-fill", style.backgroundColor);
+    // The optical surface must cover both the value's painted rectangle and the expanded shell.
+    const left = Math.min(-22, anchorX - anchor.width / 2 - 1);
+    const top = Math.min(-22, anchorY - anchor.height / 2 - 1);
+    const right = Math.max(width + 22, anchorX + anchor.width / 2 + 1);
+    const bottom = Math.max(height + 22, anchorY + anchor.height / 2 + 1);
+    const viewport = leadViewport(leadGutter);
+    const available = Math.min(
+      (rect.left - viewport.left) * 2 / width, (viewport.right - rect.right) * 2 / width,
+      (rect.top - viewport.top) * 2 / height, (viewport.bottom - rect.bottom) * 2 / height,
+    );
+    control.geometry = { from, to, side, anchorX, anchorY, left, top, rebound: Math.max(0, Math.min(.042, available)) };
+    leadPanel.style.setProperty("--alert-surface-left", `${left}px`);
+    leadPanel.style.setProperty("--alert-surface-top", `${top}px`);
+    leadPanel.style.setProperty("--alert-surface-width", `${right - left}px`);
+    leadPanel.style.setProperty("--alert-surface-height", `${bottom - top}px`);
+    for (const [name, value] of Object.entries(leadPoseStyles(control.geometry, to))) leadPanel.style.setProperty(name, value);
   }
 
-  const leadOvershoot = 44;
-  const collapsedLead = "scale(.06)";
-
-  function leadSpring(panel, from) {
-    const viewport = window.visualViewport;
-    const left = (viewport?.offsetLeft ?? 0) + 8;
-    const top = (viewport?.offsetTop ?? 0) + 8;
-    const right = left + (viewport?.width ?? innerWidth) - 16;
-    const bottom = top + (viewport?.height ?? innerHeight) - 16;
-    const rect = panel.getBoundingClientRect();
-    const side = panel.dataset.side;
-    const horizontal = side === "right" || side === "left";
-    const room = side === "right" ? right - rect.right : side === "left" ? rect.left - left
-      : side === "below" ? bottom - rect.bottom : rect.top - top;
-    const length = (horizontal ? rect.width : rect.height) + 9;
-    const extent = distance => {
-      const scale = 1 + (distance > 0 ? Math.max(0, Math.min(distance, room)) : distance) / length;
-      return horizontal ? `scale(${scale}, 1)` : `scale(1, ${scale})`;
+  function leadPoseStyles(geometry, pose) {
+    const { side, anchorX, anchorY, left, top } = geometry;
+    const x = pose.cx - pose.width / 2, y = pose.cy - pose.height / 2;
+    const outline = (originX, originY) =>
+      `path("${bubbleOutline(pose, side, anchorX - x, anchorY - y, x - originX, y - originY)}")`;
+    return {
+      "--alert-bubble-outline": outline(left, top),
+      "--alert-content-outline": outline(0, 0),
+      "--alert-options-opacity": pose.clarity,
+      "--alert-options-blur": `${5 * (1 - pose.clarity)}px`,
+      "--alert-lead-material": pose.material,
+      "--alert-source-ink": pose.sourceInk,
+      "--alert-source-x": `${pose.cx}px`,
+      "--alert-source-y": `${pose.cy}px`,
     };
-    return [
-      { transform: from, easing: "cubic-bezier(.25,.1,.45,1)" },
-      { transform: extent(leadOvershoot), offset: .59, easing: "cubic-bezier(.45,0,.55,1)" },
-      { transform: extent(-26), offset: .82, easing: "cubic-bezier(.37,0,.64,1)" },
-      { transform: extent(5), offset: .94, easing: "ease-out" },
-      { transform: "scale(1)" },
-    ];
+  }
+
+  function blendLead(from, to, progress) {
+    return Object.fromEntries(Object.keys(to).map(key => [key, mix(from[key], to[key], progress)]));
+  }
+
+  function openLeadPose(geometry, ms) {
+    const { from, to, side, rebound } = geometry;
+    const travel = 1 - (1 - clampUnit(ms / 169)) ** 3;
+    const fastGrowth = duration => 1 - (1 - clampUnit(ms / duration)) ** 2;
+    const horizontal = side === "left" || side === "right";
+    const seconds = Math.max(0, (ms - 169) / 1000);
+    const angle = Math.atan(1 / .35), frequency = angle / .058;
+    const decay = frequency * .35;
+    const amplitude = rebound * Math.exp(decay * .058) / Math.sin(angle);
+    const stretch = amplitude * Math.exp(-decay * seconds) * Math.sin(frequency * seconds)
+      * (1 - smooth((seconds - .155) / .036));
+    const width = mix(from.width, to.width, fastGrowth(horizontal ? 169 : 135)) + to.width * stretch;
+    const height = mix(from.height, to.height, fastGrowth(horizontal ? 135 : 169)) + to.height * stretch;
+    const radius = mix(from.radius, to.radius * (1 + stretch), smooth(ms / 169));
+    return {
+      cx: mix(from.cx, to.cx, travel), cy: mix(from.cy, to.cy, travel), width, height, radius,
+      depth: to.depth * smooth((ms - 105) / 90),
+      clarity: smooth((ms - 38) / 132), material: smooth(ms / 170),
+      sourceInk: 1 - smooth((ms - 12) / 78),
+    };
+  }
+
+  function readLeadPose(control) {
+    const { transition, geometry } = control;
+    if (transition?.animation?.playState === "paused") {
+      // Unregistered path properties switch at the midpoint between samples.
+      const index = Math.round(transition.animation.currentTime * transition.steps / transition.duration);
+      return transition.poses[Math.min(index, transition.steps)];
+    }
+    return geometry.to;
+  }
+
+  function animateLead(control, open, sample, finish) {
+    const duration = open ? leadOpenDuration : leadCloseDuration;
+    const steps = Math.ceil(duration / 8);
+    const poses = Array.from({ length: steps + 1 }, (_, index) => sample(duration * index / steps));
+    motion.overlay(control.leadPanel, open, () => {
+      control.transition = null;
+      finish();
+    }, {
+      keyframes: poses.map(pose => leadPoseStyles(control.geometry, pose)),
+      duration, easing: "linear", padDroppedFrames: true,
+    });
+    const animation = control.leadPanel.getAnimations().find(effect => effect.effect.target === control.leadPanel);
+    if (animation) control.transition = { animation, poses, duration, steps };
   }
 
   function closeLead(restoreFocus = false) {
@@ -159,20 +236,26 @@
       conceal();
       return;
     }
-    motion.overlay(leadPanel, false, conceal, {
-      keyframes: [{ transform: getComputedStyle(leadPanel).transform }, { transform: collapsedLead }],
-      duration: 220,
-    });
+    const start = readLeadPose(control);
+    measureLead(control);
+    animateLead(control, false, ms => blendLead(start, control.geometry.from, smooth(ms / leadCloseDuration)), conceal);
+  }
+
+  function leadViewport(gutter) {
+    const viewport = window.visualViewport;
+    const left = (viewport?.offsetLeft ?? 0) + gutter;
+    const top = (viewport?.offsetTop ?? 0) + gutter;
+    return {
+      left, top,
+      right: left + (viewport?.width ?? innerWidth) - gutter * 2,
+      bottom: top + (viewport?.height ?? innerHeight) - gutter * 2,
+    };
   }
 
   function placeLead(control) {
     const { lead, leadPanel } = control;
-    const viewport = window.visualViewport;
-    const gutter = 8;
-    const left = (viewport?.offsetLeft ?? 0) + gutter;
-    const top = (viewport?.offsetTop ?? 0) + gutter;
-    const right = left + (viewport?.width ?? innerWidth) - gutter * 2;
-    const bottom = top + (viewport?.height ?? innerHeight) - gutter * 2;
+    // Reserve room on all sides so the whole bubble can grow around its center.
+    const { left, top, right, bottom } = leadViewport(leadGutter + leadScaleClearance);
     const anchor = lead.firstElementChild.getBoundingClientRect();
     const gap = 10;
     const width = Math.min(244, right - left);
@@ -184,8 +267,7 @@
       : anchor.left - gap - width >= left ? "left"
       : roomBelow >= roomAbove ? "below" : "above";
     const horizontal = side === "right" || side === "left";
-    // Reserve room for the overshoot even when the portrait menu has to scroll.
-    const availableHeight = horizontal ? bottom - top : Math.max(roomAbove, roomBelow) - leadOvershoot;
+    const availableHeight = horizontal ? bottom - top : Math.max(roomAbove, roomBelow);
     leadPanel.style.setProperty("--alert-menu-max-body", `${Math.max(0, Math.min(availableHeight, 420) - 2)}px`);
     const height = leadPanel.offsetHeight;
     const x = side === "right" ? anchor.right + gap : side === "left" ? anchor.left - gap - width : anchor.left;
@@ -195,7 +277,7 @@
     leadPanel.style.left = `${panelLeft}px`;
     leadPanel.style.top = `${panelTop}px`;
     leadPanel.dataset.side = side;
-    paintLead(control);
+    measureLead(control);
   }
 
   function openLead(control, options) {
@@ -210,7 +292,7 @@
     const { lead, leadPanel } = control;
     const supportsPopover = typeof leadPanel.showPopover === "function";
     const start = supportsPopover && leadPanel.matches(":popover-open")
-      ? getComputedStyle(leadPanel).transform : collapsedLead;
+      ? readLeadPose(control) : null;
     motion.settleWithin(leadPanel);
     leadPanel.replaceChildren(picker.element);
     leadPicker = control;
@@ -218,15 +300,21 @@
       const outline = icon("");
       outline.setAttribute("class", "alert-lead-bubble-rim");
       outline.removeAttribute("viewBox");
-      leadPanel.append(outline);
+      const source = node("span", "alert-lead-source-copy");
+      source.setAttribute("aria-hidden", "true");
+      leadPanel.append(outline, source);
       leadPanel.setAttribute("popover", "manual");
       leadPanel.hidden = leadPanel.inert = false;
       leadPanel.showPopover();
       lead.setAttribute("aria-expanded", "true");
       placeLead(control);
-      motion.overlay(leadPanel, true, () => {
+      const geometry = control.geometry;
+      animateLead(control, true, ms => {
+        if (start && ms < 169) return blendLead(start, geometry.to, smooth(ms / 169));
+        return openLeadPose(geometry, ms);
+      }, () => {
         if (leadPicker === control) placeLead(control);
-      }, { keyframes: leadSpring(leadPanel, start), duration: 860, easing: "linear", padDroppedFrames: true });
+      });
       leadSize.observe(leadPanel);
     } else {
       motion.setExpanded(leadPanel, true, { trigger: lead, reveal: picker.revealTarget });

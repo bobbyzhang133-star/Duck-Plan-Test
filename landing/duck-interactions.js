@@ -43,11 +43,10 @@
       return taskControl ? () => restoreCompletionFocus(focused, keyboard, view) : null;
     },
     forCheckbox: checkbox => checkboxOperations.get(checkbox),
-    preserveBulkList: list => listMotion.preserveEmptyList(list),
     forBulkCompletion: callback => {
       cancelCompletions({ flush: false });
-      if (document.body.dataset.view === "tasks") { listMotion.replaceSurface(callback); return; }
-      listMotion.capture({ sectionsOnly: true });
+      if (document.body.dataset.view === "tasks" && document.querySelector("#all-task-list").hidden) { listMotion.replaceSurface(callback); return; }
+      listMotion.capture();
       callback();
       listMotion.play();
     },
@@ -242,13 +241,8 @@
     return duck;
   }
 
-  function fadeCompletionLabels(card, task) {
+  function fadeCompletionLabels(task) {
     const targets = new Set();
-    const section = card?.closest("#daily-task-panel .task-section,#view-tasks .task-section");
-    if (section && !section.matches(".overdue-section,.completed-section")
-      && ![...section.querySelectorAll("input[data-task-id]")].some(input => !input.checked)) {
-      targets.add(section.querySelector(".task-section-heading"));
-    }
     if (Model.taskTiming(task).overdue && unfinishedOverdueTasks().length === 1) {
       document.querySelectorAll("[data-complete-overdue]").forEach(button => {
         if (button.checkVisibility?.() !== false && !button.closest("[hidden]")) targets.add(button);
@@ -274,7 +268,7 @@
       replacement = [...scope.querySelectorAll(selector)].find(button => button.dataset.editTask === checkbox.dataset.editTask && visible(button));
     } else replacement = matches.find(input => input.dataset.taskId === checkbox.dataset.taskId);
     replacement ||= matches[0];
-    const selector = view === "calendar" ? "#plan-selected-date,[data-collapse]" : view === "home" ? ".dashboard-completed > summary" : ".filter-chip.active,[data-task-layout][aria-pressed=true]";
+    const selector = view === "calendar" ? "#plan-selected-date" : view === "home" ? ".dashboard-completed > summary" : ".filter-chip.active,[data-task-layout][aria-pressed=true]";
     const fallback = [...scope.querySelectorAll(selector)].find(element => element.checkVisibility?.() !== false);
     (replacement || fallback)?.focus({ preventScroll: true });
   }
@@ -294,7 +288,7 @@
     const card = checkbox.closest(".daily-task-card,.all-task-row,.matrix-task-card");
     const cardRect = card?.getBoundingClientRect();
     const echo = motionAllowed() && cardRect?.width ? completionEcho(card, cardRect) : null;
-    const labelFades = echo ? fadeCompletionLabels(card, task) : [];
+    const labelFades = echo ? fadeCompletionLabels(task) : [];
     const controls = echo ? [...card.querySelectorAll("input,button,a,[tabindex]")].map(element => [element, element.getAttribute("tabindex")]) : [];
     const previousBusy = card?.getAttribute("aria-busy");
     // Click feedback starts now, independently of saving or the outgoing card's render hold.

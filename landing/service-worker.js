@@ -1,4 +1,4 @@
-const CACHE_VERSION = "duckplan-app-original-duck-preview-v356";
+const CACHE_VERSION = "duckplan-app-original-duck-preview-v367";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -29,7 +29,6 @@ const APP_SHELL = [
   "./duck-interactions.js",
   "./completion-render-hold.js",
   "./completion-list-motion.js",
-  "./task-list-groups.js",
   "./task-pages.js",
   "./ui-expansion-motion.js",
   "./task-list-categories.css",

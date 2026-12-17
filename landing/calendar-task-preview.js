@@ -521,7 +521,7 @@
       actions.append(edit, remove, completeButton);
       card.append(heading, status, dates, series, warning, notesSection, error, study, studyLink, actions, confirmation);
       const context = { id, source, workDate: previous?.kind === "work" ? previous.date : workDate, kind, owner: ownerKey(), view: viewKey(), generation: ++generation, element,
-        launcherClass: ["task-select", "task-edit", "schedule-item", "upcoming-item"].find(name => source?.classList?.contains(name)),
+        launcherClass: ["task-row-info", "task-select", "task-edit", "schedule-item", "upcoming-item"].find(name => source?.classList?.contains(name)),
         returnDayList: previous?.type === "day-list" ? { date: previous.date, kind: previous.kind, phone: previous.phoneSource } : null,
         workStack: source?.closest?.(".calendar-work-stack-disclosure")?.previousElementSibling?.dataset.calendarWorkStack,
         fields: { title, meta, classBadge: classLabel, status, work, due, workValue, dueValue, dueLabel, addWork, addDue, jumpWork, jumpDue, series, warning, notesSection, notes, error, edit, study, studyLink,

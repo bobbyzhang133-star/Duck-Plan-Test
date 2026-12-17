@@ -178,13 +178,9 @@
     if (!details) { frames[0].opacity = fromOpacity; frames[1].opacity = open ? 1 : 0; }
     const scrollDistance = Math.abs(revealScroll - initialScroll);
     const timing = { duration: duration(), easing: easing(), fill: "both" };
-    if (element.id === "task-alarm-options") {
-      timing.duration = 380;
-      timing.easing = "cubic-bezier(.3,.6,.3,1)";
-    }
+    if (element.id === "task-alarm-options") timing.duration = 380;
     if (scrollDistance > 0) {
       timing.duration = Math.max(timing.duration, Math.min(440, 240 + scrollDistance * .55));
-      timing.easing = "cubic-bezier(.25,0,.25,1)";
     }
     if (editorDisclosure) {
       element.style.setProperty("--disclosure-duration", `${timing.duration}ms`);

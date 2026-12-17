@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="./calendar-date-clarity.css?v=335" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=ocs-work-study" />
     <link rel="stylesheet" href="./calendar-relationships.css?v=228" />
-    <link rel="stylesheet" href="./task-editor.css?v=333" />
-    <link rel="stylesheet" href="./alert-offset-picker.css?v=345" />
-    <link rel="stylesheet" href="./task-list-categories.css?v=356" />
+    <link rel="stylesheet" href="./task-editor.css?v=360" />
+    <link rel="stylesheet" href="./alert-offset-picker.css?v=353" />
+    <link rel="stylesheet" href="./task-list-categories.css?v=367" />
     <link rel="stylesheet" href="./planner-actions.css?v=notification-mail-20261202" />
     <meta name="application-name" content="DuckPlan" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -112,11 +112,8 @@
               <div class="task-category-progress" id="task-category-progress" role="progressbar" aria-label="Selected day's task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
               <div class="task-row-commands" role="group" aria-label="Task details" hidden><button type="button" class="secondary-button" data-task-rows="expand" aria-controls="calendar-tasks-panel">Expand all</button><button type="button" class="secondary-button" data-task-rows="collapse" aria-controls="calendar-tasks-panel">Collapse all</button></div>
               <div id="calendar-tutorial-practice-task" hidden></div>
-              <div class="task-section overdue-section" id="overdue-section" data-category-tone="overdue"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="overdue-task-list" data-collapse="overdue"><span><span class="status-dot overdue-dot"></span>Overdue</span><strong id="overdue-count">0</strong></button><button class="secondary-button overdue-complete-button" type="button" data-button-icon="check-all" data-complete-overdue hidden>Complete all overdue</button><div class="daily-task-list" id="overdue-task-list"></div></div>
-              <div class="task-section" data-category-tone="scheduled"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="scheduled-task-list" data-collapse="scheduled"><span><span class="status-dot scheduled-dot"></span>Scheduled</span><strong id="scheduled-count">0</strong></button><div class="daily-task-list" id="scheduled-task-list"></div></div>
-              <div class="task-section backlog-section" data-category-tone="neutral"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="backlog-task-list" data-collapse="backlog"><span><span class="status-dot due-dot"></span>Unscheduled</span><strong id="backlog-count">0</strong></button><div class="daily-task-list" id="backlog-task-list"></div></div>
-              <div class="task-section" data-category-tone="due"><button class="task-section-heading" type="button" aria-expanded="true" aria-controls="unscheduled-task-list" data-collapse="unscheduled"><span><span class="status-dot due-dot"></span>Due this day</span><strong id="unscheduled-count">0</strong></button><div class="daily-task-list" id="unscheduled-task-list"></div></div>
-              <div class="task-section completed-section" data-category-tone="completed"><button class="task-section-heading" type="button" aria-expanded="false" aria-controls="completed-task-list" data-collapse="completed"><span><span class="status-dot completed-dot"></span>Completed</span><strong id="completed-count">0</strong></button><div class="daily-task-list" id="completed-task-list" hidden></div></div>
+              <button class="secondary-button overdue-complete-button" type="button" data-button-icon="check-all" data-complete-overdue hidden>Complete all overdue</button>
+              <div class="daily-task-list" id="calendar-task-list"></div>
               <div class="daily-empty" id="daily-empty" hidden><span class="empty-duck" data-duck-state="swimming" aria-hidden="true"></span><h3>Clear day ahead.</h3><p>Click a calendar slot or plan a task when you are ready.</p></div>
               </div>
               <div id="calendar-assignment-templates" role="tabpanel" aria-labelledby="calendar-templates-tab" tabindex="0" hidden inert></div>
@@ -157,7 +154,7 @@
           <div id="assignment-templates"></div>
           <div class="task-layout-switch" role="group" aria-label="Task display"><button type="button" data-task-layout="list" data-button-icon="list" aria-pressed="true">List</button><button type="button" data-task-layout="matrix" data-button-icon="matrix" aria-pressed="false">Eisenhower matrix</button></div>
           <div class="panel-heading task-heading"><div><p class="section-kicker">Everything in one place</p><h2>Tasks</h2><p class="task-category-summary" id="task-category-summary" aria-live="polite"></p></div></div>
-          <div class="task-category-toolbar"><div class="filter-row" role="group" aria-label="Filter tasks"><button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">Active <span data-task-filter-count="all">0</span></button><button class="filter-chip" type="button" data-filter="today" aria-pressed="false">Today <span data-task-filter-count="today">0</span></button><button class="filter-chip" type="button" data-filter="upcoming" aria-pressed="false">Upcoming <span data-task-filter-count="upcoming">0</span></button><button class="filter-chip" type="button" data-filter="done" aria-pressed="false">Done <span data-task-filter-count="done">0</span></button></div><label class="task-group-control" id="task-group-control"><span>Group by</span><select id="task-grouping" aria-label="Group tasks by"><option value="plan">Plan</option><option value="class">Class</option><option value="priority">Priority</option></select></label></div>
+          <div class="task-category-toolbar"><div class="filter-row" role="group" aria-label="Filter tasks"><button class="filter-chip active" type="button" data-filter="all" aria-pressed="true"><span id="task-filter-all-label">All</span> <span data-task-filter-count="all">0</span></button><button class="filter-chip" type="button" data-filter="today" aria-pressed="false">Today <span data-task-filter-count="today">0</span></button><button class="filter-chip" type="button" data-filter="upcoming" aria-pressed="false">Upcoming <span data-task-filter-count="upcoming">0</span></button><button class="filter-chip" type="button" data-filter="done" aria-pressed="false">Done <span data-task-filter-count="done">0</span></button></div></div>
           <button class="secondary-button overdue-complete-button" type="button" data-button-icon="check-all" data-complete-overdue hidden>Complete all overdue</button>
           <div class="task-row-commands" role="group" aria-label="Task details" hidden><button type="button" class="secondary-button" data-task-rows="expand" aria-controls="all-task-list">Expand all</button><button type="button" class="secondary-button" data-task-rows="collapse" aria-controls="all-task-list">Collapse all</button></div>
           <div id="task-pages-top"></div><div class="task-list expanded" id="all-task-list"></div><div class="empty-state" id="task-empty" hidden><span class="empty-duck" data-duck-state="encouraging" aria-hidden="true"></span><h3>A little room to plan.</h3><p>Try another filter or add a new task.</p></div>
@@ -481,7 +478,7 @@
     <script src="./ical-parser.js?v=317"></script>
     <script src="./cloud-config.js"></script>
     <script src="./planner-store.js?v=318"></script>
-    <script src="./ui-expansion-motion.js?v=346"></script>
+    <script src="./ui-expansion-motion.js?v=360"></script>
     <script src="./planner-library.js?v=315"></script>
     <script src="./calendar-library-tabs.js?v=expand-close-final-20261123"></script>
     <script src="./task-matrix.js?v=233"></script>
@@ -492,10 +489,10 @@
     <script src="./work-alert-controller.js?v=before-work-alerts-20261130"></script>
     <script src="./reminder-ledger.js?v=2"></script>
     <script src="./browser-notifications.js?v=app-1"></script>
-    <script src="./motion-tokens.js?v=content-morph-20261115"></script>
+    <script src="./motion-tokens.js?v=360"></script>
     <script src="./view-transitions.js?v=fluid-slide-20261113"></script>
     <script src="./popup-motion.js?v=297"></script>
-    <script src="./calendar-task-preview.js?v=ocs-course-home"></script>
+    <script src="./calendar-task-preview.js?v=361"></script>
     <script src="./page-navigation-feedback.js?v=two-button-rules-1"></script>
     <script src="./button-interactions.js?v=local-buttons-1"></script>
     <script src="./phone-navigation.js?v=phone-navigation-20261112"></script>
@@ -507,7 +504,6 @@
     <script src="./completion-render-hold.js?v=original-preview-slide-20261121"></script>
     <script src="./completion-list-motion.js?v=bulk-overdue-20261124"></script>
     <script src="./completion-demo.js?v=312"></script>
-    <script src="./task-list-groups.js?v=233"></script>
     <script src="./task-pages.js?v=226"></script>
     <script src="./scroll-wheel.js?v=1"></script>
     <script src="./task-timing-panel.js?v=297"></script>
@@ -516,14 +512,14 @@
     <script src="./task-date-calendar.js?v=1"></script>
     <script src="./task-date-picker.js?v=combined-deadline-timing-20261130"></script>
     <script src="./alert-offset-picker.js?v=341"></script>
-    <script src="./alert-time-picker.js?v=345"></script>
+    <script src="./alert-time-picker.js?v=353"></script>
     <script src="./account-ocs-link.js?v=1"></script>
-    <script src="./app.js?v=356"></script>
+    <script src="./app.js?v=367"></script>
     <script src="./account-entry.js?v=interactive-account-opening"></script>
     <script src="./task-editor.js?v=324"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
     <script src="./planner-presentation.js?v=316"></script>
-    <script src="./duck-interactions.js?v=233"></script>
+    <script src="./duck-interactions.js?v=359"></script>
     <script src="./planner-clarity.js?v=324"></script>
     <script src="./calendar-tutorial.js?v=317"></script>
   </body>
