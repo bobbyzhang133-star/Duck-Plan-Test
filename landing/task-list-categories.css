@@ -20,10 +20,11 @@
 }
 .motion-preview #view-tasks .task-category-toolbar .filter-chip.active { color: var(--ink-deep); border-color: var(--line); background: var(--card); box-shadow: 0 1px 3px #30291908; }
 [data-task-filter-count] { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.motion-preview #view-tasks #all-task-list { display: grid; gap: 8px; }
+.motion-preview #view-tasks #all-task-list { display: grid; gap: 10px; }
 .motion-preview #view-tasks #all-task-list[hidden] { display: none; }
 .motion-preview #view-tasks #all-task-list .compact-task-row { margin: 0; }
 .motion-preview #daily-task-panel .overdue-complete-button { margin-inline-start: 0; }
+.motion-preview #daily-task-panel #calendar-task-list { gap: 10px; }
 
 @media (max-width: 700px) {
   .motion-preview #view-tasks .task-category-toolbar .filter-row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 100%; gap: 2px; }
@@ -98,50 +99,33 @@
   stroke-width: 1.35;
   stroke-dasharray: 4 5;
 }
-.task-unscheduled-outline rect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: 9px;
+.compact-task-row:is([data-task-edge="top"],[data-task-edge="middle"]) > .task-unscheduled-outline {
+  inset-block-end: 0;
+  height: calc(100% + 1px);
 }
-
 .motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group {
-  position: relative;
   display: grid;
   gap: 0;
   min-width: 0;
-  border: 1px solid color-mix(in srgb,var(--task-status-color) 42%,var(--line));
-  border-radius: 10px;
 }
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-class] {
-  --task-status-color: var(--course-color);
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-edge="top"] {
+  border-block-end-width: 0;
+  border-radius: 10px 10px 0 0;
 }
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group:is([data-task-tone="due"],[data-task-tone="overdue"]) {
-  --task-deadline-ink: #985046;
-  border-color: color-mix(in srgb,var(--task-deadline-ink) 82%,var(--card));
-}
-:root[data-theme="dark"] .motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group:is([data-task-tone="due"],[data-task-tone="overdue"]) {
-  --task-deadline-ink: #edac9c;
-}
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-tone="neutral"] {
-  border-color: transparent;
-  --task-status-color: var(--muted);
-}
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group[data-task-tone="neutral"][data-task-class] {
-  --task-status-color: var(--course-color);
-}
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-tone] {
-  border: 0;
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-edge="middle"] {
+  border-block-end-width: 0;
   border-radius: 0;
-  margin: 0;
 }
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row:first-of-type { border-radius: 9px 9px 0 0; }
-.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row:last-of-type { border-radius: 0 0 9px 9px; }
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-edge="bottom"] {
+  border-radius: 0 0 10px 10px;
+}
 .motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row + .compact-task-row {
-  border-block-start: 1px solid color-mix(in srgb,var(--task-status-color) 25%,var(--line));
+  border-block-start-color: var(--line);
 }
-.task-card-group > .task-unscheduled-outline { z-index: 1; }
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row[data-task-deadline-only] + .compact-task-row,
+.motion-preview :is(#daily-task-panel,#view-tasks) .task-card-group > .compact-task-row + .compact-task-row[data-task-deadline-only] {
+  border-block-start-color: color-mix(in srgb,var(--task-deadline-ink) 36%,var(--line));
+}
 
 .task-row-commands {
   display: flex;
@@ -193,6 +177,12 @@
   white-space: nowrap;
   font-size: 14px;
   line-height: 18px;
+}
+.motion-preview :is(#daily-task-panel,#view-tasks) .compact-task-row > .task-select[aria-expanded="true"] .task-title {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 .task-row-cue {
   overflow: hidden;
